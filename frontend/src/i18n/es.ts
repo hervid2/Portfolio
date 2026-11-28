@@ -8,10 +8,20 @@ export const esDictionary: AppDictionary = {
     contact: "Contacto"
   },
   hero: {
-    role: "Desarrollador Full-stack",
-    statement: "Construyo soluciones de software elegantes y eficientes para la web y escritorio.",
+    role: "Desarrollador Full Stack",
+    stack: "TypeScript · React/Next.js · Node.js/NestJS · PostgreSQL · Java/Spring Boot · AWS",
+    statement:
+      "Aplicaciones web a la medida, de punta a punta: pienso como el cliente, decido como ingeniero y sumo IA.",
     ctaPrimary: "Ver mi trabajo",
     ctaSecondary: "Contáctame"
+  },
+  contactActions: {
+    downloadCv: "Descargar CV",
+    downloadCvAccessibleName: "Descargar CV (PDF, se abre en una pestaña nueva)",
+    copyEmail: "Copiar correo",
+    emailCopied: "¡Copiado!",
+    emailCopiedAnnouncement: "Correo copiado al portapapeles",
+    copyEmailError: "No se pudo copiar. Selecciona el correo para copiarlo."
   },
   portfolio: {
     title: "Mi Portafolio",

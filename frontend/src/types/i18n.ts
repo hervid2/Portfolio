@@ -9,9 +9,18 @@ export interface AppDictionary {
   };
   hero: {
     role: string;
+    stack: string;
     statement: string;
     ctaPrimary: string;
     ctaSecondary: string;
+  };
+  contactActions: {
+    downloadCv: string;
+    downloadCvAccessibleName: string;
+    copyEmail: string;
+    emailCopied: string;
+    emailCopiedAnnouncement: string;
+    copyEmailError: string;
   };
   portfolio: {
     title: string;

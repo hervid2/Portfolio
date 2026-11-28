@@ -98,3 +98,67 @@ describe("AC-001-11 spec 001 copy K-01 … K-04 is pinned to the approved litera
     );
   });
 });
+
+/** K-02: the stack line, identical in EN and ES (spec 002 §7). */
+const HERO_STACK =
+  "TypeScript · React/Next.js · Node.js/NestJS · PostgreSQL · Java/Spring Boot · AWS";
+
+describe("AC-002-01 spec 002 hero copy K-01 … K-03 is pinned to the approved literals", () => {
+  it("AC-002-01 en hero role, stack and statement match spec §7 exactly", () => {
+    const { role, stack, statement } = enDictionary.hero;
+    expect(role).toBe("Full Stack Developer");
+    expect(stack).toBe(HERO_STACK);
+    expect(statement).toBe(
+      "Custom web apps, end to end: I think like the client, decide like an engineer " +
+        "and add AI where it pays off."
+    );
+  });
+
+  it("AC-002-01 es hero role, stack and statement match spec §7 exactly", () => {
+    const { role, stack, statement } = esDictionary.hero;
+    expect(role).toBe("Desarrollador Full Stack");
+    expect(stack).toBe(HERO_STACK);
+    expect(statement).toBe(
+      "Aplicaciones web a la medida, de punta a punta: pienso como el cliente, " +
+        "decido como ingeniero y sumo IA."
+    );
+  });
+
+  it("AC-002-01 contactActions copy K-05 … K-10 matches spec §7 in en and es", () => {
+    expect(enDictionary.contactActions).toEqual({
+      downloadCv: "Download CV",
+      downloadCvAccessibleName: "Download CV (PDF, opens in a new tab)",
+      copyEmail: "Copy email",
+      emailCopied: "Copied!",
+      emailCopiedAnnouncement: "Email copied to the clipboard",
+      copyEmailError: "Couldn't copy. Select the email to copy it."
+    });
+    expect(esDictionary.contactActions).toEqual({
+      downloadCv: "Descargar CV",
+      downloadCvAccessibleName: "Descargar CV (PDF, se abre en una pestaña nueva)",
+      copyEmail: "Copiar correo",
+      emailCopied: "¡Copiado!",
+      emailCopiedAnnouncement: "Correo copiado al portapapeles",
+      copyEmailError: "No se pudo copiar. Selecciona el correo para copiarlo."
+    });
+  });
+
+  it("AC-002-01 hero CTA labels K-04 and K-11 stay unchanged", () => {
+    expect(enDictionary.hero.ctaPrimary).toBe("View My Work");
+    expect(enDictionary.hero.ctaSecondary).toBe("Get in Touch");
+    expect(esDictionary.hero.ctaPrimary).toBe("Ver mi trabajo");
+    expect(esDictionary.hero.ctaSecondary).toBe("Contáctame");
+  });
+});
+
+describe("AC-002-02 hero copy drops the desktop claim", () => {
+  it.each([
+    ["en", enDictionary],
+    ["es", esDictionary]
+  ])("AC-002-02 no %s hero string contains 'desktop' or 'escritorio'", (_language, dictionary) => {
+    const offending = Object.entries(dictionary.hero).filter(([, value]) =>
+      /desktop|escritorio/.test(value.toLowerCase())
+    );
+    expect(offending).toEqual([]);
+  });
+});

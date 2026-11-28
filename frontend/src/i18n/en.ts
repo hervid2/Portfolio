@@ -8,10 +8,20 @@ export const enDictionary: AppDictionary = {
     contact: "Get in Touch"
   },
   hero: {
-    role: "Full-stack Developer",
-    statement: "I build elegant and efficient software solutions for the web and desktop.",
+    role: "Full Stack Developer",
+    stack: "TypeScript · React/Next.js · Node.js/NestJS · PostgreSQL · Java/Spring Boot · AWS",
+    statement:
+      "Custom web apps, end to end: I think like the client, decide like an engineer and add AI where it pays off.",
     ctaPrimary: "View My Work",
     ctaSecondary: "Get in Touch"
+  },
+  contactActions: {
+    downloadCv: "Download CV",
+    downloadCvAccessibleName: "Download CV (PDF, opens in a new tab)",
+    copyEmail: "Copy email",
+    emailCopied: "Copied!",
+    emailCopiedAnnouncement: "Email copied to the clipboard",
+    copyEmailError: "Couldn't copy. Select the email to copy it."
   },
   portfolio: {
     title: "My Portfolio",
