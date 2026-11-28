@@ -1,8 +1,9 @@
 # Tasks — Spec 002
 > [P] = parallelizable (does not share files with other pending [P] tasks).
 
-Source: `specs/002-hero-contact-ctas/plan.md` (Draft, awaiting G-Plan) · Spec: `spec.md` v1.0
-(Approved, G-Spec 2026-11-28) · Written: 2026-11-28.
+Source: `specs/002-hero-contact-ctas/plan.md` (Approved, G-Plan 2026-11-28, Hernán: D-1 = A,
+D-2 = A, D-3 = A, D-4 pre-approved) · Spec: `spec.md` v1.1 (G-Spec 2026-11-28; AC-002-10 amended
+by T-00) · Written: 2026-11-28.
 
 **Conventions for every task**
 - One task = one commit: `<type>(<scope>): <description> [T-NN]` (Conventional Commits), ending
@@ -26,14 +27,14 @@ Source: `specs/002-hero-contact-ctas/plan.md` (Draft, awaiting G-Plan) · Spec: 
 
 ## Phase 0 — Spec and baseline
 
-- [ ] **T-00** ⛔ (only if D-1 = A) — Amend AC-002-10 in the spec (v1.1, Art. 13). Replace "by
+- [x] **T-00** (D-1 = A, approved G-Plan 2026-11-28) — Amend AC-002-10 in the spec (v1.1, Art. 13). Replace "by
   click, by Enter and by Space (`user.keyboard`)" with "by click on a native
   `<button type="button">` (Enter / Space activation is verified in the browser by AC-002-15 and
   AC-002-17)", and add a change-log row · AC: AC-002-10 · Files:
   `specs/002-hero-contact-ctas/spec.md` · Verify:
   `grep -n "native \`<button type=\"button\">\`" specs/002-hero-contact-ctas/spec.md && grep -n "^| 1.1 |" specs/002-hero-contact-ctas/spec.md`
   · Depends on: G-Plan (D-1)
-- [ ] **T-01** ⛔ (D-3) — Record the "before" baseline in a new
+- [ ] **T-01** (D-3 = A approved G-Plan 2026-11-28) — Record the "before" baseline in a new
   `specs/002-hero-contact-ctas/baseline.md`, measured on the current branch head before any code
   task:
   - Lighthouse mobile, 3 runs on `npm run preview --prefix frontend`, run as
@@ -87,7 +88,7 @@ Source: `specs/002-hero-contact-ctas/plan.md` (Draft, awaiting G-Plan) · Spec: 
   `frontend/src/hooks/useCopyToClipboard.test.ts` · Verify:
   `npm test --prefix frontend -- src/hooks/useCopyToClipboard.test.ts && grep -n "await navigator.clipboard.writeText" frontend/src/hooks/useCopyToClipboard.ts`
   · Depends on: —
-- [ ] **T-04b** ⛔ (only if D-1 = B) — Add `@testing-library/user-event` `14.6.10` as an exact
+- [ ] ~~**T-04b**~~ **Dropped** (D-1 = A at G-Plan 2026-11-28; no user-event) — Add `@testing-library/user-event` `14.6.10` as an exact
   devDependency (`npm install -D --save-exact @testing-library/user-event@14.6.10 --prefix frontend`),
   update `testing-conventions` rule 3 to allow it for keyboard activation, and regenerate the
   Claude adapters (`node .harness/sync-claude-code.mjs`) · AC: AC-002-10 · Files:
@@ -108,13 +109,13 @@ Source: `specs/002-hero-contact-ctas/plan.md` (Draft, awaiting G-Plan) · Spec: 
   - text, button and empty status region before activation;
   - a click calls the mocked `writeText(PUBLIC_EMAIL)` once per activation and shows K-08 / K-09;
   - clipboard undefined and a rejected write → K-10, email still rendered, retry;
-  - per D-1: the native-button assertion (A) or `user.keyboard("{Enter}")` and `(" ")` (B).
+  - the control is a native `<button type="button">` activated with `fireEvent.click` (D-1 = A).
 
   · AC: AC-002-09, AC-002-10, AC-002-11 · Files:
   `frontend/src/components/ui/CopyEmailControl.tsx`,
   `frontend/src/components/ui/CopyEmailControl.test.tsx` · Verify:
   `npm test --prefix frontend -- src/components/ui/CopyEmailControl.test.tsx && ! grep -nE "green-|red-|mailto:" frontend/src/components/ui/CopyEmailControl.tsx`
-  · Depends on: T-02, T-03, T-04 (and T-00 or T-04b)
+  · Depends on: T-02, T-03, T-04, T-00
 - [ ] **T-06** — Create `components/ui/DownloadCvLink.tsx` (plan §1.4):
   - a `motion.a` with `href={cvUrl[language]}`, `target="_blank"`, `rel="noopener noreferrer"`;
   - `aria-label` K-06, text K-05, a `className` prop, and the shared hover presets.
@@ -224,7 +225,7 @@ Source: `specs/002-hero-contact-ctas/plan.md` (Draft, awaiting G-Plan) · Spec: 
 
 ## Phase E — WebKit and contingency
 
-- [ ] **T-12** ⛔ (D-2) — Install WebKit at the MCP's exact Playwright version:
+- [ ] **T-12** (D-2 = A approved G-Plan 2026-11-28) — Install WebKit at the MCP's exact Playwright version:
   `npx -y playwright@1.66.0-alpha-2026-11-18 install webkit` (ASM-002-15).
   - Add the `playwright-webkit` server (`["-y", "@playwright/mcp@0.0.86", "--browser", "webkit",
     "--isolated"]`) to the table and the `json mcp` block of `.harness/mcp.md`, dated with
@@ -235,7 +236,7 @@ Source: `specs/002-hero-contact-ctas/plan.md` (Draft, awaiting G-Plan) · Spec: 
   · AC: AC-002-17 (enabler) · Files: `.harness/mcp.md`, `.mcp.json` · Verify:
   `ls "$LOCALAPPDATA/ms-playwright" | grep -i webkit && grep -n '"--browser", "webkit"' .mcp.json`
   · Depends on: G-Plan (D-2)
-- [ ] **T-13** ⛔ (D-4; conditional) — Only if the T-09 "after" Lighthouse LCP element is the
+- [ ] **T-13** (D-4 pre-approved G-Plan 2026-11-28; conditional) — Only if the T-09 "after" Lighthouse LCP element is the
   role, the stack line or the statement:
   - give that element the h1 treatment (no stagger delay: `transition={{ delay: 0 }}` on that
     element only, plan §1.7);
@@ -287,3 +288,5 @@ Source: `specs/002-hero-contact-ctas/plan.md` (Draft, awaiting G-Plan) · Spec: 
 - G-Merge has no `api/` change, so no droplet deploy. Vercel auto-deploys the frontend.
 
 ## Evidence
+- G-Plan approved by Hernán 2026-11-28: D-1 = A, D-2 = A, D-3 = A, D-4 pre-approved; T-04b dropped.
+- T-00 ✅ (this commit) · `grep -n 'native \`<button type="button">\`' specs/002-hero-contact-ctas/spec.md` → AC-002-10 line; spec v1.1 row present

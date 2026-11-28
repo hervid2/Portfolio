@@ -1,6 +1,7 @@
 # Plan — Spec 002
 Spec: `specs/002-hero-contact-ctas/spec.md` v1.0 (Approved, G-Spec 2026-11-28) ·
-Planned: 2026-11-28 · Status: Draft, awaiting G-Plan
+Planned: 2026-11-28 · Status: Approved (G-Plan 2026-11-28, Hernán; D-1 … D-4 as recommended) ·
+Spec now v1.1 (AC-002-10 amended by T-00)
 
 Checked on 2026-11-28 (Art. 14):
 - `npm view @playwright/mcp@0.0.86 dependencies` → `playwright` and `playwright-core`
@@ -326,7 +327,7 @@ asserted with `toBeInTheDocument` + DOM order (`compareDocumentPosition`), not `
 | AC-002-07 | `HeroSection.test.tsx`: CTA list in order K-04, K-05, K-11 in EN and ES; "View my work" / "Get in Touch" call `scrollIntoView` on `#portfolio` / `#contact` (spy on `Element.prototype.scrollIntoView`; jsdom does not implement it) | T-08 |
 | AC-002-08 | `sections/ContactAlternatives.test.tsx`: the AC-002-05 / -06 assertions inside the card. The test renders `ContactAlternatives`, the card that `ContactSection` renders, because `ContactSection` pulls in Turnstile and the form hook (R-6) | T-09 |
 | AC-002-09 | `CopyEmailControl.test.tsx` (text, K-07, empty `status` before activation); `HeroSection.test.tsx` and `ContactAlternatives.test.tsx` (no `a[href^="mailto:"]`); plus `grep -rn "mailto:" frontend/src` empty | T-05, T-08, T-09 |
-| AC-002-10 | `useCopyToClipboard.test.ts` (fake timers: 2000 ms, restart, `vi.getTimerCount()` 0 after unmount); `CopyEmailControl.test.tsx` (`writeText` called with `PUBLIC_EMAIL` once per activation, K-08, K-09 in the status region; native `<button type="button">` per D-1 A, or `user.keyboard("{Enter}")` / `(" ")` per D-1 B); `ContactAlternatives.test.tsx` renders the hero and the card together and checks the card still shows K-07 after a hero copy | T-04, T-05, T-09 |
+| AC-002-10 | `useCopyToClipboard.test.ts` (fake timers: 2000 ms, restart, `vi.getTimerCount()` 0 after unmount); `CopyEmailControl.test.tsx` (`writeText` called with `PUBLIC_EMAIL` once per activation, K-08, K-09 in the status region; native `<button type="button">` activated by click, D-1 = A; Enter / Space in AC-002-15 / -17); `ContactAlternatives.test.tsx` renders the hero and the card together and checks the card still shows K-07 after a hero copy | T-04, T-05, T-09 |
 | AC-002-11 | `useCopyToClipboard.test.ts` + `CopyEmailControl.test.tsx`: `navigator.clipboard` undefined (`vi.stubGlobal` / `Object.defineProperty`) and `writeText` rejecting → K-10 in the status region, email still rendered, retry calls `writeText` again; ES strings | T-04, T-05 |
 | AC-002-12 | `data/contact.test.ts`: `PUBLIC_EMAIL === "hdcardonab@gmail.com"` | T-02 |
 | AC-002-13 | `HeroSection.test.tsx`: renders with `navigator.clipboard` undefined, no throw | T-08 |
@@ -373,6 +374,8 @@ None. Pre-rendering (ADR-0003) is respected by keeping `navigator` out of render
 architecture decision: the scheduled link check is a CI job, not an architectural component.
 
 ## 10. Decisions for Hernán at G-Plan
+All four approved by Hernán at G-Plan on 2026-11-28 with the recommended option: **D-1 = A**,
+**D-2 = A**, **D-3 = A**, **D-4 = pre-approved**. T-04b is dropped; T-00 applies D-1.
 | ID | Decision | Options | Recommended |
 |---|---|---|---|
 | D-1 | How to prove Enter / Space in component tests (AC-002-10) | A: native `<button>` assertion + browser checks AC-002-15 / -17; AC-002-10 reworded (spec v1.1). B: add `@testing-library/user-event@14.6.10` (dev) and update the testing skill | **A**: no dependency; browsers guarantee keyboard activation of a native button, and two browser passes already check it |

@@ -1,5 +1,5 @@
 # Spec 002 — Hero and contact CTAs
-Status: Approved (G-Spec 2026-11-28) · Version: 1.0 · Branch: feat/002-hero-contact-ctas ·
+Status: Planned (G-Spec 2026-11-28, G-Plan 2026-11-28) · Version: 1.1 · Branch: feat/002-hero-contact-ctas ·
 FR: FR-010, FR-011, FR-017 · BR: BR-001, BR-005, BR-006 · NFR: NFR-001, NFR-002, NFR-003,
 NFR-004, NFR-006, NFR-007, NFR-008, NFR-009, NFR-011, NFR-012, NFR-013 · Backlog: PO-1, PO-7 ·
 Screens: UI-01, UI-04 · Depends on: 000
@@ -408,7 +408,9 @@ and the `IntersectionObserver` stub never fires (CL-07). Visual visibility is AC
   `role="status"` element before any activation, and no element in either section has an `href`
   starting with `mailto:`.
 - **AC-002-10** (C) — Given a working clipboard (mocked `navigator.clipboard.writeText`), when the
-  hero "Copy email" button is activated by click, by Enter and by Space (`user.keyboard`), then
+  hero "Copy email" control, a native `<button type="button">`, is activated by click (Enter /
+  Space activation of the native button is verified in the browser by AC-002-15 in Chromium and
+  AC-002-17 in WebKit; plan D-1 = A), then
   `writeText` is called with `PUBLIC_EMAIL` once per activation, the button shows K-08, and its
   status region contains K-09; after 2000 ms (fake timers) the button shows K-07 again; a second
   activation inside the window restarts the 2000 ms; after unmounting inside the window,
@@ -513,3 +515,4 @@ open question remains.
 | 0.1 | 2026-11-28 | Initial draft from the roadmap row, FR-010/011/017, BR-005/006, the UI brief, the discovery brief, the current hero and contact code, and the profile README (fetched 2026-11-28, commit `20ff39c`) | — |
 | 0.2 | 2026-11-28 | Applied Hernán's answers to OQ-002-01 … OQ-002-09 and CL-01 … CL-16. K-03 shortened (EN 110 / ES 109 chars, sign-off pending as OQ-002-10); hero keeps "Get in Touch" (three CTAs, 360 px row rule, fold check); ASM-009 confirmed with download evidence; CV link check = weekly workflow plus manual per release, CV URLs only, with title check; DEBT-026 / DEBT-027 and doc updates listed as plan tasks; LCP measured not assumed; token-only colors; single status region; stable copy footprint; `writeText` first awaited call in one `try / catch`; NFR-007 one-off exception for AC-002-15, AC-002-17 and the AC-002-14b record; new AC-002-14a/14b and WebKit AC-002-17; ASM-002-10 … 15 added; D-7 … D-9 recorded. Same day: Hernán confirmed both PDFs are in the right language (§8.2) and approved the WebKit download, so AC-002-17 is no longer conditional (ASM-002-15: install by a plan task with the pinned Playwright version) | Answers: Hernán 2026-11-28 · G-Spec pending |
 | 1.0 | 2026-11-28 | Approved at G-Spec with changes: K-03 replaced by Hernán's option B (EN 107 / ES 104 chars; client work and AI, README "Client work" and lines 21, 27, 96); the product-kind wording is dropped from the hero; §5 BR-006 trace and D-5 updated; OQ-002-10 closed; OQ-002-11 records the approved one-off NFR-007 exception (AC-002-14b recorded part, AC-002-15, AC-002-17). Status → Approved | Hernán (G-Spec 2026-11-28) |
+| 1.1 | 2026-11-28 | G-Plan approved (D-1 … D-4 as recommended). AC-002-10 amended per D-1 = A (T-00): the component test checks a native `<button type="button">` activated by click; Enter / Space activation is verified in the browser passes AC-002-15 (Chromium) and AC-002-17 (WebKit). No new dependency. Status → Planned | Hernán (G-Plan 2026-11-28) |
