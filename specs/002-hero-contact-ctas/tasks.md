@@ -34,7 +34,7 @@ by T-00) · Written: 2026-11-28.
   `specs/002-hero-contact-ctas/spec.md` · Verify:
   `grep -n "native \`<button type=\"button\">\`" specs/002-hero-contact-ctas/spec.md && grep -n "^| 1.1 |" specs/002-hero-contact-ctas/spec.md`
   · Depends on: G-Plan (D-1)
-- [ ] **T-01** (D-3 = A approved G-Plan 2026-11-28) — Record the "before" baseline in a new
+- [x] **T-01** (D-3 = A approved G-Plan 2026-11-28) — Record the "before" baseline in a new
   `specs/002-hero-contact-ctas/baseline.md`, measured on the current branch head before any code
   task:
   - Lighthouse mobile, 3 runs on `npm run preview --prefix frontend`, run as
@@ -290,3 +290,4 @@ by T-00) · Written: 2026-11-28.
 ## Evidence
 - G-Plan approved by Hernán 2026-11-28: D-1 = A, D-2 = A, D-3 = A, D-4 pre-approved; T-04b dropped.
 - T-00 ✅ (this commit) · `grep -n 'native \`<button type="button">\`' specs/002-hero-contact-ctas/spec.md` → AC-002-10 line; spec v1.1 row present
+- T-01 ✅ (this commit) · `grep -cE "^\| run [123] \|" specs/002-hero-contact-ctas/baseline.md` → 3; `grep -n "Initial JS"` → line 55 · median LCP 6778 ms (hero h1), CLS 0.000, initial JS 96.80 kB gzip · baseline misses NFR-001: escalated
