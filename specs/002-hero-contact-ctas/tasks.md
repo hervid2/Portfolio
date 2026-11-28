@@ -116,7 +116,7 @@ by T-00) · Written: 2026-11-28.
   `frontend/src/components/ui/CopyEmailControl.test.tsx` · Verify:
   `npm test --prefix frontend -- src/components/ui/CopyEmailControl.test.tsx && ! grep -nE "green-|red-|mailto:" frontend/src/components/ui/CopyEmailControl.tsx`
   · Depends on: T-02, T-03, T-04, T-00
-- [ ] **T-06** — Create `components/ui/DownloadCvLink.tsx` (plan §1.4):
+- [x] **T-06** — Create `components/ui/DownloadCvLink.tsx` (plan §1.4):
   - a `motion.a` with `href={cvUrl[language]}`, `target="_blank"`, `rel="noopener noreferrer"`;
   - `aria-label` K-06, text K-05, a `className` prop, and the shared hover presets.
 
@@ -301,4 +301,5 @@ by T-00) · Written: 2026-11-28.
 - T-03 ✅ (this commit) · red first (5 failed) → `npm test --prefix frontend -- src/i18n/dictionaries.test.ts` → 13 passed; `! grep -niE "desktop|escritorio"` en.ts/es.ts → no match · format:check, lint, typecheck, test (233 passed), build green
 - T-04 ✅ (this commit) · red first (module missing) → `npm test --prefix frontend -- src/hooks/useCopyToClipboard.test.ts` → 7 passed; mutation (unmount cleanup removed) → 1 failed; `grep -n "await navigator.clipboard.writeText"` → line 45 · format:check, lint, typecheck, test (240 passed), build green
 - T-05 ✅ (this commit) · red first (module missing) → `npm test --prefix frontend -- src/components/ui/CopyEmailControl.test.tsx` → 11 passed; mutation (status role only when not idle) → 2 failed; `! grep -nE "green-|red-|mailto:"` → no match · button `min-w-40` (est. ~146 px for "Copiar correo" + icon; confirmed in browser at T-08/T-09) · format:check, lint, typecheck, test (251 passed), build green
+- T-06 ✅ (this commit) · red first (module missing) → `npm test --prefix frontend -- src/components/ui/DownloadCvLink.test.tsx` → 3 passed; mutation (`href={cvUrl.en}`) → 2 failed; `grep -n 'rel="noopener noreferrer"'` → line 25 · format:check, lint, typecheck, test (254 passed), build green
 - Spec v1.2, Hernán option A, 2026-11-28: the T-01 baseline already fails NFR-001 (median mobile LCP 6778 ms, LCP element = hero h1, `60b36f4`). AC-002-15 judges LCP as no regression (median ≤ 7456 ms, CLS ≤ 0.1, element recorded; 6-run rule); NFR-001 tracked as DEBT-028 (added by T-14), fixed in spec 004. T-09 and T-13 updated accordingly.
