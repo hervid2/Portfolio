@@ -1,5 +1,5 @@
 # Spec 002 — Hero and contact CTAs
-Status: Planned (G-Spec 2026-11-28, G-Plan 2026-11-28) · Version: 1.1 · Branch: feat/002-hero-contact-ctas ·
+Status: Planned (G-Spec 2026-11-28, G-Plan 2026-11-28) · Version: 1.2 · Branch: feat/002-hero-contact-ctas ·
 FR: FR-010, FR-011, FR-017 · BR: BR-001, BR-005, BR-006 · NFR: NFR-001, NFR-002, NFR-003,
 NFR-004, NFR-006, NFR-007, NFR-008, NFR-009, NFR-011, NFR-012, NFR-013 · Backlog: PO-1, PO-7 ·
 Screens: UI-01, UI-04 · Depends on: 000
@@ -350,11 +350,18 @@ the data, and a different file under the same id.
 - **D-9 (unverified, CL-16):** iOS Safari data detectors may turn the plain-text email into a
   tappable link. Optional owner check (AC-002-17 note); if it happens and Hernán minds, a
   `format-detection` meta belongs to spec 005.
+- **D-10 (NFR-001 not met, out of scope):** the T-01 baseline (`baseline.md`, commit `60b36f4`)
+  already fails NFR-001 on mobile: median LCP 6778 ms (runs 1944 / 6778 / 6962 ms), CLS 0.000.
+  The LCP element is the hero h1 in every run, and the time is all render delay: the h1 fades in
+  from `opacity: 0` after the CSR bundle's long tasks. Spec 002 does not fix it; it is judged by
+  no regression (AC-002-15). Logged as DEBT-028 (plan task T-14) and fixed in spec 004
+  (pre-rendered h1 without the `opacity: 0` entry, measured against NFR-001). Hernán, option A,
+  2026-11-28.
 
 ## 9. Applicable non-functional requirements
 | NFR | How it applies here | Verified by |
 |---|---|---|
-| NFR-001 | Lighthouse mobile on `vite preview`, before and after, same machine: LCP ≤ 2.5 s and CLS ≤ 0.1. The actual LCP element and time are recorded. If the LCP element is a delayed stagger child (e.g. the statement), the plan removes that element's entrance delay, as for the h1 (CL-02) | AC-002-15 |
+| NFR-001 | **Not met before or after 002** (T-01 baseline: median mobile LCP 6778 ms, LCP element = hero h1, render delay of its `opacity: 0` fade-in after the CSR bundle; D-10, DEBT-028, fix in spec 004). Spec 002 is judged by **no regression** against that baseline (AC-002-15): median LCP ≤ 7456 ms, CLS ≤ 0.1, LCP element recorded. If the criterion fails and the after LCP element is a delayed stagger child (role, stack line, statement), the plan removes that element's entrance delay (T-13, CL-02) | AC-002-15 |
 | NFR-002 | No new runtime dependency; initial JS gzip grows < 10 % vs the spec 000 baseline | AC-002-16 |
 | NFR-003 | Keyboard reachable controls, visible focus, accessible names (K-06), status region (K-09, K-10), AA contrast in both themes; axe attempted on hero and contact | Component tests + AC-002-15 |
 | NFR-004 | The confirmation is a text change; no new non-essential animation beyond the shared presets | AC-002-15 |
@@ -458,8 +465,18 @@ and the `IntersectionObserver` stub never fires (CL-07). Visual visibility is AC
   - with emulated `prefers-reduced-motion: reduce` the confirmation still appears;
   - axe is attempted on the hero and contact (0 serious / critical); if it is blocked, a manual
     a11y pass and the reason are recorded, as in spec 001;
-  - Lighthouse mobile before and after: LCP element, LCP time (≤ 2.5 s) and CLS (≤ 0.1) recorded
-    (NFR-001).
+  - **LCP no-regression** (spec v1.2; replaces "LCP ≤ 2.5 s"): run the T-01 command
+    (`npx -y lighthouse@12.8.2 http://localhost:4173 --form-factor=mobile
+    --only-categories=performance --output=json --quiet`) 3 times against
+    `npm run preview --prefix frontend` on the same machine. It passes if the median simulated
+    LCP is ≤ 7456 ms (the T-01 before-median of 6778 ms + 10 %), CLS is ≤ 0.1 in every run, and
+    each run's LCP element is recorded. If the median exceeds 7456 ms, one more set of 3 runs is
+    allowed, and the median of all 6 decides.
+    - Tolerance: the T-01 slow-mode runs (canonical 6778 / 6962 ms, supplementary 6866 /
+      7122 ms) spread 344 ms, about 5 % of 6778 ms; +10 % is about twice that spread.
+    - The 6-run rule exists because the runs are bimodal (about 1.9 s or about 6.8–7.0 s), so 3
+      runs can land on either side by chance.
+    - NFR-001 (LCP ≤ 2.5 s) is not met before or after 002 (D-10, DEBT-028).
   Screenshots or snapshots are recorded in `validation.md`.
 - **AC-002-16** (regression) — Given every code task, when `format:check`, `lint`, `typecheck`,
   `test` and `build` run with `--prefix frontend`, then all pass, the initial JS gzip grows < 10 %
@@ -516,3 +533,4 @@ open question remains.
 | 0.2 | 2026-11-28 | Applied Hernán's answers to OQ-002-01 … OQ-002-09 and CL-01 … CL-16. K-03 shortened (EN 110 / ES 109 chars, sign-off pending as OQ-002-10); hero keeps "Get in Touch" (three CTAs, 360 px row rule, fold check); ASM-009 confirmed with download evidence; CV link check = weekly workflow plus manual per release, CV URLs only, with title check; DEBT-026 / DEBT-027 and doc updates listed as plan tasks; LCP measured not assumed; token-only colors; single status region; stable copy footprint; `writeText` first awaited call in one `try / catch`; NFR-007 one-off exception for AC-002-15, AC-002-17 and the AC-002-14b record; new AC-002-14a/14b and WebKit AC-002-17; ASM-002-10 … 15 added; D-7 … D-9 recorded. Same day: Hernán confirmed both PDFs are in the right language (§8.2) and approved the WebKit download, so AC-002-17 is no longer conditional (ASM-002-15: install by a plan task with the pinned Playwright version) | Answers: Hernán 2026-11-28 · G-Spec pending |
 | 1.0 | 2026-11-28 | Approved at G-Spec with changes: K-03 replaced by Hernán's option B (EN 107 / ES 104 chars; client work and AI, README "Client work" and lines 21, 27, 96); the product-kind wording is dropped from the hero; §5 BR-006 trace and D-5 updated; OQ-002-10 closed; OQ-002-11 records the approved one-off NFR-007 exception (AC-002-14b recorded part, AC-002-15, AC-002-17). Status → Approved | Hernán (G-Spec 2026-11-28) |
 | 1.1 | 2026-11-28 | G-Plan approved (D-1 … D-4 as recommended). AC-002-10 amended per D-1 = A (T-00): the component test checks a native `<button type="button">` activated by click; Enter / Space activation is verified in the browser passes AC-002-15 (Chromium) and AC-002-17 (WebKit). No new dependency. Status → Planned | Hernán (G-Plan 2026-11-28) |
+| 1.2 | 2026-11-28 | T-01 found the before baseline already fails NFR-001 (median mobile LCP 6778 ms, LCP element = hero h1). Hernán, option A: AC-002-15 judges LCP as no regression (median of 3 Lighthouse 12.8.2 mobile runs ≤ 7456 ms = before-median + 10 %, justified by the 344 ms slow-mode spread; one extra set of 3 allowed, 6-run median decides; CLS ≤ 0.1; LCP element recorded). §9 NFR-001 row and new §8.3 D-10; NFR-001 tracked as DEBT-028 for spec 004 | Hernán (2026-11-28) |

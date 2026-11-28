@@ -136,11 +136,25 @@ ContactSection,ContactAlternatives}.tsx`, `components/ui/{CredentialRow,Credenti
 - Before (T-01) and after (T-09): Lighthouse mobile on `npm run preview --prefix frontend`, same
   machine, 3 runs each, median reported, run with `npx -y lighthouse@12.8.2` (D-3). Record the
   LCP element, LCP time and CLS.
-- **Pre-approved contingency (T-13, conditional):** if the after-run LCP element is a delayed
-  stagger child (role, stack line or statement), that element gets the h1 treatment. It moves out
-  of the stagger delay and keeps `fadeUpVariants`, with `transition={{ delay: 0 }}` on that
-  element only. Then re-measure. If the LCP is the h1 or passes NFR-001, T-13 is skipped and the
-  reason is recorded.
+- **Criterion (spec v1.2, Hernán option A, 2026-11-28):** the before baseline already fails
+  NFR-001 (median 6778 ms, LCP element = hero h1, `baseline.md`), so 002 is judged by **no
+  regression**:
+  - after-median simulated LCP ≤ **7456 ms** (6778 ms + 10 %);
+  - CLS ≤ 0.1 in every run;
+  - each run's LCP element recorded;
+  - if the median is above 7456 ms, one more set of 3 runs, and the 6-run median decides.
+
+  The tolerance and the 6-run rule are justified in spec AC-002-15: a 344 ms slow-mode spread,
+  and runs that fall in two modes. NFR-001 itself is DEBT-028 (spec 004).
+- **Pre-approved contingency (T-13, conditional, D-4):** triggered only if the no-regression
+  criterion fails **and** the after LCP element is a delayed stagger child (role, stack line or
+  statement).
+  - That element gets the h1 treatment: it moves out of the stagger delay and keeps
+    `fadeUpVariants`, with `transition={{ delay: 0 }}` on that element only. Then re-measure
+    with the same criterion.
+  - If the criterion fails with the h1 as the LCP element, T-13 does not apply (the h1 has no
+    stagger delay; its fade-in is DEBT-028): stop and escalate.
+  - If the criterion passes, T-13 is skipped and the reason is recorded.
 
 ### 1.8 CV link check (NFR-013; spec §8.2, flow D)
 - **`utils/cvLinkCheck.ts`** (new, pure and typed):
@@ -361,7 +375,7 @@ These tools are downloaded, not added as dependencies. Each needs Hernán's go-a
 | R-2 | Google answers GitHub runners with an anti-bot page or 429 → weekly false alarms | ASM-002-13: re-run with dispatch, check by hand; AC-002-14a proves the checker tells a 429 from a real break |
 | R-3 | GitHub disables the scheduled workflow after 60 days without repository activity | ASM-002-12; documented in the workflow header and the validation |
 | R-4 | Drive's HTML for a Node `fetch` (no browser UA) may differ from the browser page (title missing) | T-11 runs the live check locally before commit; if the title is absent for Node, stop and escalate (do not loosen §8.2 silently) |
-| R-5 | Lighthouse variance between runs | 3 runs each, median, same machine, same build mode |
+| R-5 | Lighthouse variance between runs (T-01: bimodal, about 1.9 s or about 6.8–7.0 s) | 3 runs each, median, same machine, same build mode; +10 % tolerance; one extra set of 3 allowed (6-run median) |
 | R-6 | `ContactSection` cannot be rendered in jsdom without Turnstile and the form hook | AC-002-08 is tested on `ContactAlternatives`; the full section is covered by the browser check AC-002-15 |
 | R-7 | The WebKit build must match the Playwright that drives it; spec 004 brings its own Playwright | Install from the MCP's exact version (§1.9); spec 004 re-installs browsers for its pinned version |
 | R-8 | Parallel agents in one checkout break `node_modules` (MEMORY) | [P] is logical only; implementer runs tasks one at a time |

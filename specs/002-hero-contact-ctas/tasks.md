@@ -181,7 +181,9 @@ by T-00) · Written: 2026-11-28.
     `LanguageProvider`, copy in the hero, and the card still shows K-07.
 
   Then run the "after" Lighthouse mobile (3 runs, the T-01 command) and append the results to
-  `baseline.md` · AC: AC-002-08, AC-002-09, AC-002-10, AC-002-15 (LCP input) · Files:
+  `baseline.md`, judged by the spec v1.2 no-regression criterion: median LCP ≤ 7456 ms, CLS
+  ≤ 0.1 in every run, LCP element per run. If the median is above 7456 ms, run 3 more
+  (`after run 4…6`), and the 6-run median decides. Record pass or fail and the element · AC: AC-002-08, AC-002-09, AC-002-10, AC-002-15 (LCP input) · Files:
   `frontend/src/components/sections/ContactAlternatives.tsx`,
   `frontend/src/components/sections/ContactAlternatives.test.tsx`,
   `specs/002-hero-contact-ctas/baseline.md` · Verify:
@@ -236,8 +238,10 @@ by T-00) · Written: 2026-11-28.
   · AC: AC-002-17 (enabler) · Files: `.harness/mcp.md`, `.mcp.json` · Verify:
   `ls "$LOCALAPPDATA/ms-playwright" | grep -i webkit && grep -n '"--browser", "webkit"' .mcp.json`
   · Depends on: G-Plan (D-2)
-- [ ] **T-13** (D-4 pre-approved G-Plan 2026-11-28; conditional) — Only if the T-09 "after" Lighthouse LCP element is the
-  role, the stack line or the statement:
+- [ ] **T-13** (D-4 pre-approved G-Plan 2026-11-28; conditional) — Only if the T-09 result
+  fails the no-regression criterion (spec v1.2) **and** the "after" LCP element is the role,
+  the stack line or the statement (if it fails with the h1 as LCP: stop and escalate; that is
+  DEBT-028):
   - give that element the h1 treatment (no stagger delay: `transition={{ delay: 0 }}` on that
     element only, plan §1.7);
   - re-run the 3 Lighthouse runs and append them to `baseline.md`.
@@ -247,7 +251,7 @@ by T-00) · Written: 2026-11-28.
   `frontend/src/components/sections/HeroSection.test.tsx` (only if a test must assert the
   change), `specs/002-hero-contact-ctas/baseline.md` · Verify:
   `grep -cE "^\| contingency run [123] \|" specs/002-hero-contact-ctas/baseline.md` → 3, median
-  LCP ≤ 2500 ms and CLS ≤ 0.1 · Depends on: T-09
+  LCP ≤ 7456 ms and CLS ≤ 0.1 (no-regression criterion) · Depends on: T-09
 
 ## Phase F — Documentation
 
@@ -256,14 +260,16 @@ by T-00) · Written: 2026-11-28.
     `/view` titles, PDF downloads 36,886 B EN / 39,977 B ES, content language checked by Hernán)";
   - in `docs/roadmap.md`, add DEBT-026 (credentials-dialog copy has no error handling, D-4,
     target 004 with DEBT-025) and DEBT-027 (light-theme hover of `btn-secondary` and the
-    contact chips 3.35:1, D-7, target 004 with DEBT-021);
+    contact chips 3.35:1, D-7, target 004 with DEBT-021) and DEBT-028 ("NFR-001 fails on
+    mobile (baseline median LCP 6.8 s, h1 fade-in rendered after the CSR bundle) — fix in spec
+    004: pre-rendered h1 without opacity-0 entry, measured against NFR-001");
   - in `docs/requirements/non-functional.md`, replace the NFR-013 "Verification method" with
     the plan §1.11 text.
 
   · AC: — (spec §2 Docs; OQ-002-03, -07, -08, -09) · Files: `docs/discovery/brief.md`,
   `docs/roadmap.md`, `docs/requirements/non-functional.md` · Verify:
-  `grep -n "ASM-009.*Confirmed" docs/discovery/brief.md && grep -cE "^\| DEBT-02[67] \|" docs/roadmap.md`
-  → 2 `&& grep -n "cv-link-check.yml" docs/requirements/non-functional.md` · Depends on: —
+  `grep -n "ASM-009.*Confirmed" docs/discovery/brief.md && grep -cE "^\| DEBT-02[678] \|" docs/roadmap.md`
+  → 3 `&& grep -n "cv-link-check.yml" docs/requirements/non-functional.md` · Depends on: —
 - [ ] **T-15** — Make the harness docs:
   - `docs/glossary.md`: a "CV link check" row;
   - `docs/architecture/overview.md` "Testing strategy": the live link check, its config, script
@@ -294,3 +300,4 @@ by T-00) · Written: 2026-11-28.
 - T-02 ✅ (this commit) · red first (module missing) → `npm test --prefix frontend -- src/data/contact.test.ts` → 5 passed; `grep -c "AC-002-04\|AC-002-12"` → 7 · format:check, lint, typecheck, test (227 passed), build green
 - T-03 ✅ (this commit) · red first (5 failed) → `npm test --prefix frontend -- src/i18n/dictionaries.test.ts` → 13 passed; `! grep -niE "desktop|escritorio"` en.ts/es.ts → no match · format:check, lint, typecheck, test (233 passed), build green
 - T-04 ✅ (this commit) · red first (module missing) → `npm test --prefix frontend -- src/hooks/useCopyToClipboard.test.ts` → 7 passed; mutation (unmount cleanup removed) → 1 failed; `grep -n "await navigator.clipboard.writeText"` → line 45 · format:check, lint, typecheck, test (240 passed), build green
+- Spec v1.2, Hernán option A, 2026-11-28: the T-01 baseline already fails NFR-001 (median mobile LCP 6778 ms, LCP element = hero h1, `60b36f4`). AC-002-15 judges LCP as no regression (median ≤ 7456 ms, CLS ≤ 0.1, element recorded; 6-run rule); NFR-001 tracked as DEBT-028 (added by T-14), fixed in spec 004. T-09 and T-13 updated accordingly.
