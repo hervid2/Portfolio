@@ -72,7 +72,7 @@ by T-00) · Written: 2026-11-28.
 
 ## Phase B — Copy behavior and shared controls
 
-- [ ] **T-04** [P] — Create `hooks/useCopyToClipboard.ts` (plan §1.3):
+- [x] **T-04** [P] — Create `hooks/useCopyToClipboard.ts` (plan §1.3):
   - `try { await navigator.clipboard.writeText(text) … } catch`, with `writeText` as the first
     awaited call;
   - a 2000 ms timer in a ref, restarted on every success;
@@ -293,3 +293,4 @@ by T-00) · Written: 2026-11-28.
 - T-01 ✅ (this commit) · `grep -cE "^\| run [123] \|" specs/002-hero-contact-ctas/baseline.md` → 3; `grep -n "Initial JS"` → line 55 · median LCP 6778 ms (hero h1), CLS 0.000, initial JS 96.80 kB gzip · baseline misses NFR-001: escalated
 - T-02 ✅ (this commit) · red first (module missing) → `npm test --prefix frontend -- src/data/contact.test.ts` → 5 passed; `grep -c "AC-002-04\|AC-002-12"` → 7 · format:check, lint, typecheck, test (227 passed), build green
 - T-03 ✅ (this commit) · red first (5 failed) → `npm test --prefix frontend -- src/i18n/dictionaries.test.ts` → 13 passed; `! grep -niE "desktop|escritorio"` en.ts/es.ts → no match · format:check, lint, typecheck, test (233 passed), build green
+- T-04 ✅ (this commit) · red first (module missing) → `npm test --prefix frontend -- src/hooks/useCopyToClipboard.test.ts` → 7 passed; mutation (unmount cleanup removed) → 1 failed; `grep -n "await navigator.clipboard.writeText"` → line 45 · format:check, lint, typecheck, test (240 passed), build green
