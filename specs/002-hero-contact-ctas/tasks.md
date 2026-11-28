@@ -97,7 +97,7 @@ by T-00) · Written: 2026-11-28.
   · Verify:
   `npm ls @testing-library/user-event --prefix frontend | grep "14.6.10" && grep -n "user-event" .claude/skills/testing-conventions/SKILL.md`
   · Depends on: G-Plan (D-1)
-- [ ] **T-05** — Create `components/ui/CopyEmailControl.tsx` (plan §1.4):
+- [x] **T-05** — Create `components/ui/CopyEmailControl.tsx` (plan §1.4):
   - the address as plain text, then a native `<button type="button">` with the copy glyph
     (`currentColor`, `aria-hidden`), label K-07 / K-08;
   - one `role="status"` region, empty on mount: K-09 `sr-only` on success, K-10 visible
@@ -300,4 +300,5 @@ by T-00) · Written: 2026-11-28.
 - T-02 ✅ (this commit) · red first (module missing) → `npm test --prefix frontend -- src/data/contact.test.ts` → 5 passed; `grep -c "AC-002-04\|AC-002-12"` → 7 · format:check, lint, typecheck, test (227 passed), build green
 - T-03 ✅ (this commit) · red first (5 failed) → `npm test --prefix frontend -- src/i18n/dictionaries.test.ts` → 13 passed; `! grep -niE "desktop|escritorio"` en.ts/es.ts → no match · format:check, lint, typecheck, test (233 passed), build green
 - T-04 ✅ (this commit) · red first (module missing) → `npm test --prefix frontend -- src/hooks/useCopyToClipboard.test.ts` → 7 passed; mutation (unmount cleanup removed) → 1 failed; `grep -n "await navigator.clipboard.writeText"` → line 45 · format:check, lint, typecheck, test (240 passed), build green
+- T-05 ✅ (this commit) · red first (module missing) → `npm test --prefix frontend -- src/components/ui/CopyEmailControl.test.tsx` → 11 passed; mutation (status role only when not idle) → 2 failed; `! grep -nE "green-|red-|mailto:"` → no match · button `min-w-40` (est. ~146 px for "Copiar correo" + icon; confirmed in browser at T-08/T-09) · format:check, lint, typecheck, test (251 passed), build green
 - Spec v1.2, Hernán option A, 2026-11-28: the T-01 baseline already fails NFR-001 (median mobile LCP 6778 ms, LCP element = hero h1, `60b36f4`). AC-002-15 judges LCP as no regression (median ≤ 7456 ms, CLS ≤ 0.1, element recorded; 6-run rule); NFR-001 tracked as DEBT-028 (added by T-14), fixed in spec 004. T-09 and T-13 updated accordingly.
