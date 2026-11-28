@@ -1,0 +1,289 @@
+# Tasks — Spec 002
+> [P] = parallelizable (does not share files with other pending [P] tasks).
+
+Source: `specs/002-hero-contact-ctas/plan.md` (Draft, awaiting G-Plan) · Spec: `spec.md` v1.0
+(Approved, G-Spec 2026-11-28) · Written: 2026-11-28.
+
+**Conventions for every task**
+- One task = one commit: `<type>(<scope>): <description> [T-NN]` (Conventional Commits), ending
+  with the attribution line from the session. Branch `feat/002-hero-contact-ctas`; never push
+  without asking.
+- All `Verify` commands run from the repository root in Git Bash.
+- Every code task (T-02 … T-11, T-13) also passes these five commands with `--prefix frontend`:
+  `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`
+  (AGENTS.md; AC-002-16). They are implied and not repeated in each `Verify`.
+- Write the failing test first (GENESIS §C.2), then the change; the commit holds both.
+- Tests follow the `testing-conventions` skill: AC id in `describe` / `it`, copy from the
+  dictionaries and `data/contact.ts`, `fireEvent` only (unless D-1 = B), no network.
+- Strings follow the `i18n-dictionaries` skill; UI classes follow `ui-tokens-motion` (tokens and
+  the Tailwind scale only).
+- [P] is logical only. Commit-producing agents run **one at a time** in this checkout (MEMORY.md:
+  parallel agents break `node_modules`).
+- **Files:** each task lists every file it may touch. Any other file → stop and ask Hernán
+  first; record the dated approval here as a lettered task (coordinator Procedure 5).
+- **Human gates:** ⛔ marks a task that needs Hernán's G-Plan decision (D-1 … D-4) before it
+  starts.
+
+## Phase 0 — Spec and baseline
+
+- [ ] **T-00** ⛔ (only if D-1 = A) — Amend AC-002-10 in the spec (v1.1, Art. 13). Replace "by
+  click, by Enter and by Space (`user.keyboard`)" with "by click on a native
+  `<button type="button">` (Enter / Space activation is verified in the browser by AC-002-15 and
+  AC-002-17)", and add a change-log row · AC: AC-002-10 · Files:
+  `specs/002-hero-contact-ctas/spec.md` · Verify:
+  `grep -n "native \`<button type=\"button\">\`" specs/002-hero-contact-ctas/spec.md && grep -n "^| 1.1 |" specs/002-hero-contact-ctas/spec.md`
+  · Depends on: G-Plan (D-1)
+- [ ] **T-01** ⛔ (D-3) — Record the "before" baseline in a new
+  `specs/002-hero-contact-ctas/baseline.md`, measured on the current branch head before any code
+  task:
+  - Lighthouse mobile, 3 runs on `npm run preview --prefix frontend`, run as
+    `npx -y lighthouse@12.8.2 http://localhost:4173 --form-factor=mobile --only-categories=performance --output=json --quiet`;
+  - for each run: the LCP element, LCP (ms) and CLS, then the median;
+  - the initial JS / CSS gzip from `npm run build --prefix frontend` (method of `overview.md`
+    "Bundle baseline").
+
+  · AC: AC-002-15 (LCP part), AC-002-16 (bundle part) · Files:
+  `specs/002-hero-contact-ctas/baseline.md` · Verify:
+  `grep -cE "^\| run [123] \|" specs/002-hero-contact-ctas/baseline.md` → 3, and
+  `grep -n "Initial JS" specs/002-hero-contact-ctas/baseline.md` · Depends on: G-Plan (D-3)
+
+## Phase A — Data and copy
+
+- [ ] **T-02** [P] — Create `data/contact.ts` with `PUBLIC_EMAIL`, `cvUrl: Record<Language, string>`
+  and `CV_FILE_NAME` (plan §1.1), plus tests for AC-002-04 (BR-005 URLs, exact) and AC-002-12
+  (README email) · AC: AC-002-04, AC-002-12 · Files: `frontend/src/data/contact.ts`,
+  `frontend/src/data/contact.test.ts` · Verify:
+  `npm test --prefix frontend -- src/data/contact.test.ts && grep -c "AC-002-04\|AC-002-12" frontend/src/data/contact.test.ts`
+  · Depends on: —
+- [ ] **T-03** [P] — Dictionary changes (plan §1.2). In `AppDictionary`, `en.ts` and `es.ts`, in
+  the same commit:
+  - add `hero.stack`;
+  - set the new `hero.role` and `hero.statement` (K-01 … K-03 exactly as spec §7);
+  - add the `contactActions` group (K-05 … K-10, EN/ES).
+
+  Extend `dictionaries.test.ts` with AC-002-01 (exact values) and AC-002-02 (no
+  "desktop" / "escritorio" under `hero`). `hero.ctaPrimary` and `hero.ctaSecondary` stay
+  unchanged · AC: AC-002-01, AC-002-02 · Files: `frontend/src/types/i18n.ts`,
+  `frontend/src/i18n/en.ts`, `frontend/src/i18n/es.ts`, `frontend/src/i18n/dictionaries.test.ts`
+  · Verify:
+  `npm test --prefix frontend -- src/i18n/dictionaries.test.ts && ! grep -niE "desktop|escritorio" frontend/src/i18n/en.ts frontend/src/i18n/es.ts`
+  · Depends on: —
+
+## Phase B — Copy behavior and shared controls
+
+- [ ] **T-04** [P] — Create `hooks/useCopyToClipboard.ts` (plan §1.3):
+  - `try { await navigator.clipboard.writeText(text) … } catch`, with `writeText` as the first
+    awaited call;
+  - a 2000 ms timer in a ref, restarted on every success;
+  - cleanup on unmount.
+
+  Tests with fake timers:
+  - success → `copied` → `idle` after 2000 ms; a second call restarts the window;
+  - unmount inside the window → `vi.getTimerCount()` is 0;
+  - `navigator.clipboard` undefined → `error`; `writeText` rejects → `error`; the next call
+    retries.
+
+  · AC: AC-002-10, AC-002-11 · Files: `frontend/src/hooks/useCopyToClipboard.ts`,
+  `frontend/src/hooks/useCopyToClipboard.test.ts` · Verify:
+  `npm test --prefix frontend -- src/hooks/useCopyToClipboard.test.ts && grep -n "await navigator.clipboard.writeText" frontend/src/hooks/useCopyToClipboard.ts`
+  · Depends on: —
+- [ ] **T-04b** ⛔ (only if D-1 = B) — Add `@testing-library/user-event` `14.6.10` as an exact
+  devDependency (`npm install -D --save-exact @testing-library/user-event@14.6.10 --prefix frontend`),
+  update `testing-conventions` rule 3 to allow it for keyboard activation, and regenerate the
+  Claude adapters (`node .harness/sync-claude-code.mjs`) · AC: AC-002-10 · Files:
+  `frontend/package.json`, `frontend/package-lock.json`,
+  `.harness/skills/testing-conventions/SKILL.md`, `.claude/skills/testing-conventions/SKILL.md`
+  · Verify:
+  `npm ls @testing-library/user-event --prefix frontend | grep "14.6.10" && grep -n "user-event" .claude/skills/testing-conventions/SKILL.md`
+  · Depends on: G-Plan (D-1)
+- [ ] **T-05** — Create `components/ui/CopyEmailControl.tsx` (plan §1.4):
+  - the address as plain text, then a native `<button type="button">` with the copy glyph
+    (`currentColor`, `aria-hidden`), label K-07 / K-08;
+  - one `role="status"` region, empty on mount: K-09 `sr-only` on success, K-10 visible
+    (`text-text-secondary`) on error;
+  - a min-width from the Tailwind scale that fits "Copiar correo" + icon, and `min-h-10` on the
+    status region.
+
+  Tests in EN and ES:
+  - text, button and empty status region before activation;
+  - a click calls the mocked `writeText(PUBLIC_EMAIL)` once per activation and shows K-08 / K-09;
+  - clipboard undefined and a rejected write → K-10, email still rendered, retry;
+  - per D-1: the native-button assertion (A) or `user.keyboard("{Enter}")` and `(" ")` (B).
+
+  · AC: AC-002-09, AC-002-10, AC-002-11 · Files:
+  `frontend/src/components/ui/CopyEmailControl.tsx`,
+  `frontend/src/components/ui/CopyEmailControl.test.tsx` · Verify:
+  `npm test --prefix frontend -- src/components/ui/CopyEmailControl.test.tsx && ! grep -nE "green-|red-|mailto:" frontend/src/components/ui/CopyEmailControl.tsx`
+  · Depends on: T-02, T-03, T-04 (and T-00 or T-04b)
+- [ ] **T-06** — Create `components/ui/DownloadCvLink.tsx` (plan §1.4):
+  - a `motion.a` with `href={cvUrl[language]}`, `target="_blank"`, `rel="noopener noreferrer"`;
+  - `aria-label` K-06, text K-05, a `className` prop, and the shared hover presets.
+
+  Tests:
+  - EN href / target / rel / name;
+  - switching to ES updates href, label and name without a remount;
+  - stored `"es"` before render → ES URL on the first render.
+
+  · AC: AC-002-05, AC-002-06 · Files:
+  `frontend/src/components/ui/DownloadCvLink.tsx`,
+  `frontend/src/components/ui/DownloadCvLink.test.tsx` · Verify:
+  `npm test --prefix frontend -- src/components/ui/DownloadCvLink.test.tsx && grep -n 'rel="noopener noreferrer"' frontend/src/components/ui/DownloadCvLink.tsx`
+  · Depends on: T-02, T-03
+
+## Phase C — Hero and contact
+
+- [ ] **T-07** — Change `HeroIntro`:
+  - the role from `hero.role`;
+  - a new stack paragraph (`mt-3 text-sm text-text-secondary`) from `hero.stack`;
+  - statement classes `mx-auto mt-5 max-w-2xl text-lg text-text-secondary md:mt-7 md:text-xl`.
+
+  Create `HeroSection.test.tsx` with AC-002-03 (h1 → role → stack → statement in DOM order, EN
+  then ES, same nodes, no remount) · AC: AC-002-03 · Files:
+  `frontend/src/components/sections/HeroIntro.tsx`,
+  `frontend/src/components/sections/HeroSection.test.tsx` · Verify:
+  `npm test --prefix frontend -- src/components/sections/HeroSection.test.tsx && grep -n "hero.stack" frontend/src/components/sections/HeroIntro.tsx`
+  · Depends on: T-03
+- [ ] **T-08** — Change `HeroActions` and `HeroSection`:
+  - **`HeroActions` (plan §1.5):** CTAs in the order View my work (`btn-primary`) →
+    `DownloadCvLink` (`btn-secondary`) → Get in Touch (`btn-secondary`). Each adds
+    `px-4 md:px-6`; the group uses `mt-8 gap-3 md:mt-10 md:gap-4`. The existing scroll behavior
+    stays.
+  - **`HeroSection`:** adds the `CopyEmailControl` row as a `fadeUpVariants` child after the
+    CTAs, centered.
+  - **Tests (extend `HeroSection.test.tsx`):**
+    - AC-002-05: the link is inside `#home` on the first render;
+    - AC-002-07: the CTA order K-04, K-05, K-11 in EN and ES, and the `scrollIntoView` spy
+      targets `#portfolio` / `#contact`;
+    - AC-002-09: no `a[href^="mailto:"]`;
+    - AC-002-10: a hero copy shows K-08;
+    - AC-002-13: renders with `navigator.clipboard` undefined.
+  - **Browser fold re-measure:** Playwright MCP on `npm run dev`, 360×640 EN/ES, both themes.
+    The "Download CV" box must lie inside the viewport and share row 1 with "View my work".
+    Record the boxes in the commit body. If it fails, apply the pre-approved fallback row
+    (plan §1.5) in this same task (D-4).
+
+  · AC: AC-002-05, AC-002-07, AC-002-09, AC-002-10, AC-002-13, AC-002-15 (fold input) ·
+  Files: `frontend/src/components/sections/HeroActions.tsx`,
+  `frontend/src/components/sections/HeroSection.tsx`,
+  `frontend/src/components/sections/HeroSection.test.tsx`, `frontend/src/components/sections/HeroIntro.tsx`
+  (only for the fallback row's statement / stack classes) · Verify:
+  `npm test --prefix frontend -- src/components/sections/HeroSection.test.tsx && ! grep -rn "mailto:" frontend/src`
+  · Depends on: T-05, T-06, T-07
+- [ ] **T-09** — Change `ContactAlternatives` (plan §1.6):
+  - chips row: `DownloadCvLink` (chip classes) → GitHub → LinkedIn;
+  - then `CopyEmailControl`, left-aligned, inside the card.
+
+  Create `ContactAlternatives.test.tsx`:
+  - AC-002-08: the AC-002-05 / -06 assertions inside the card, EN and ES;
+  - AC-002-09: email text, K-07, no `mailto:`;
+  - AC-002-10 independence: render `HeroSection` and `ContactAlternatives` under one
+    `LanguageProvider`, copy in the hero, and the card still shows K-07.
+
+  Then run the "after" Lighthouse mobile (3 runs, the T-01 command) and append the results to
+  `baseline.md` · AC: AC-002-08, AC-002-09, AC-002-10, AC-002-15 (LCP input) · Files:
+  `frontend/src/components/sections/ContactAlternatives.tsx`,
+  `frontend/src/components/sections/ContactAlternatives.test.tsx`,
+  `specs/002-hero-contact-ctas/baseline.md` · Verify:
+  `npm test --prefix frontend -- src/components/sections/ContactAlternatives.test.tsx && grep -cE "^\| after run [123] \|" specs/002-hero-contact-ctas/baseline.md`
+  → 3 · Depends on: T-08, T-01
+
+## Phase D — CV link check
+
+- [ ] **T-10** — Create `utils/cvLinkCheck.ts` (plan §1.8):
+  - `evaluateCvLinkResponse`: 200 + final URL `https://drive.google.com/file/d/<id>/view` +
+    `<title>` contains the file name;
+  - `checkCvLinks(fetchPage = defaultFetchPage)`, which reads `cvUrl` / `CV_FILE_NAME` from
+    `data/contact.ts`.
+
+  Unit tests with a fake `fetchPage`:
+  - it is called with exactly `cvUrl.en` and `cvUrl.es`;
+  - the pass case;
+  - failures for 404, a sign-in host, a 429 / anti-bot body, and the swapped file name.
+
+  · AC: AC-002-14a · Files: `frontend/src/utils/cvLinkCheck.ts`,
+  `frontend/src/utils/cvLinkCheck.test.ts` · Verify:
+  `npm test --prefix frontend -- src/utils/cvLinkCheck.test.ts && ! grep -n "drive.google.com/file/d/1" frontend/src/utils/cvLinkCheck.ts`
+  (no copied URL) · Depends on: T-02
+- [ ] **T-11** — Add the live runner and the workflow (plan §1.8):
+  - `utils/cvLinkCheck.live.ts`;
+  - `vitest.links.config.ts` (node env, no setup, `include: ["src/**/*.live.ts"]`);
+  - the `check:cv-links` script;
+  - a coverage exclude for `*.live.ts`;
+  - `tsconfig.node.json` includes the new config;
+  - `.github/workflows/cv-link-check.yml`: cron `0 13 * * 1` + `workflow_dispatch`,
+    `permissions: contents: read`, no secrets, Node from `.nvmrc`, `npm ci` + `npm run
+    check:cv-links` in `frontend`, and a header comment on the 60-day disable and false alarms.
+
+  Run the live check locally (network) and paste its output and date in the commit body (R-4: if
+  the title is missing for Node, stop and escalate) · AC: AC-002-14b (local run + workflow
+  shape) · Files: `frontend/src/utils/cvLinkCheck.live.ts`, `frontend/vitest.links.config.ts`,
+  `frontend/vitest.config.ts`, `frontend/tsconfig.node.json`, `frontend/package.json`,
+  `.github/workflows/cv-link-check.yml` · Verify:
+  `npm run check:cv-links --prefix frontend && grep -n "workflow_dispatch" .github/workflows/cv-link-check.yml && grep -n "cron: \"0 13 \* \* 1\"" .github/workflows/cv-link-check.yml && grep -n "contents: read" .github/workflows/cv-link-check.yml && ! grep -n "secrets\." .github/workflows/cv-link-check.yml && ! (npm test --prefix frontend 2>&1 | grep -q "cvLinkCheck.live")`
+  (the live file is not in the normal suite) · Depends on: T-10
+
+## Phase E — WebKit and contingency
+
+- [ ] **T-12** ⛔ (D-2) — Install WebKit at the MCP's exact Playwright version:
+  `npx -y playwright@1.66.0-alpha-2026-11-18 install webkit` (ASM-002-15).
+  - Add the `playwright-webkit` server (`["-y", "@playwright/mcp@0.0.86", "--browser", "webkit",
+    "--isolated"]`) to the table and the `json mcp` block of `.harness/mcp.md`, dated with
+    Hernán's approval.
+  - Regenerate `.mcp.json` with `node .harness/sync-claude-code.mjs`.
+  - Record in the commit body that AC-002-17 runs in a fresh session.
+
+  · AC: AC-002-17 (enabler) · Files: `.harness/mcp.md`, `.mcp.json` · Verify:
+  `ls "$LOCALAPPDATA/ms-playwright" | grep -i webkit && grep -n '"--browser", "webkit"' .mcp.json`
+  · Depends on: G-Plan (D-2)
+- [ ] **T-13** ⛔ (D-4; conditional) — Only if the T-09 "after" Lighthouse LCP element is the
+  role, the stack line or the statement:
+  - give that element the h1 treatment (no stagger delay: `transition={{ delay: 0 }}` on that
+    element only, plan §1.7);
+  - re-run the 3 Lighthouse runs and append them to `baseline.md`.
+
+  If not triggered, record "T-13 skipped: LCP element = <element>, median <ms>" in Evidence ·
+  AC: AC-002-15 (NFR-001) · Files: `frontend/src/components/sections/HeroIntro.tsx`,
+  `frontend/src/components/sections/HeroSection.test.tsx` (only if a test must assert the
+  change), `specs/002-hero-contact-ctas/baseline.md` · Verify:
+  `grep -cE "^\| contingency run [123] \|" specs/002-hero-contact-ctas/baseline.md` → 3, median
+  LCP ≤ 2500 ms and CLS ≤ 0.1 · Depends on: T-09
+
+## Phase F — Documentation
+
+- [ ] **T-14** [P] — Make the docs decided at G-Spec:
+  - in `docs/discovery/brief.md`, set ASM-009 to "Confirmed (Hernán, 2026-11-28; spec 002 §8.2:
+    `/view` titles, PDF downloads 36,886 B EN / 39,977 B ES, content language checked by Hernán)";
+  - in `docs/roadmap.md`, add DEBT-026 (credentials-dialog copy has no error handling, D-4,
+    target 004 with DEBT-025) and DEBT-027 (light-theme hover of `btn-secondary` and the
+    contact chips 3.35:1, D-7, target 004 with DEBT-021);
+  - in `docs/requirements/non-functional.md`, replace the NFR-013 "Verification method" with
+    the plan §1.11 text.
+
+  · AC: — (spec §2 Docs; OQ-002-03, -07, -08, -09) · Files: `docs/discovery/brief.md`,
+  `docs/roadmap.md`, `docs/requirements/non-functional.md` · Verify:
+  `grep -n "ASM-009.*Confirmed" docs/discovery/brief.md && grep -cE "^\| DEBT-02[67] \|" docs/roadmap.md`
+  → 2 `&& grep -n "cv-link-check.yml" docs/requirements/non-functional.md` · Depends on: —
+- [ ] **T-15** — Make the harness docs:
+  - `docs/glossary.md`: a "CV link check" row;
+  - `docs/architecture/overview.md` "Testing strategy": the live link check, its config, script
+    and workflow;
+  - `AGENTS.md` "Project commands": a row `npm run check:cv-links --prefix frontend` (network;
+    weekly in CI and manual per release).
+
+  · AC: — · Files: `docs/glossary.md`, `docs/architecture/overview.md`, `AGENTS.md` · Verify:
+  `grep -n "CV link check" docs/glossary.md && grep -n "check:cv-links" AGENTS.md docs/architecture/overview.md`
+  (CI's AC-000-12 harness guard stays green) · Depends on: T-11
+- [ ] **T-16** — Add the `docs/traceability.md` rows FR-010, FR-011, FR-017: the ACs, the test
+  files from plan §6, and the manual ACs pointing to `validation.md`. Status "🧪 Tested (spec
+  002)", to be confirmed at G-Merge · AC: — (DoD) · Files: `docs/traceability.md` · Verify:
+  `grep -nE "^\| FR-01(0|1|7) \|.*002.*AC-002" docs/traceability.md | wc -l` → 3 · Depends on:
+  T-02 … T-11, T-13
+
+## Validation inputs (not tasks; reviewer phase)
+- **AC-002-14b:** a local `npm run check:cv-links` run, recorded. The first green
+  `workflow_dispatch` run after merge is a G-Merge follow-up (ASM-002-14).
+- **AC-002-15:** Chromium pass per spec, using `baseline.md` (T-01, T-09, T-13).
+- **AC-002-17:** the WebKit pass in a fresh session with the `playwright-webkit` server (T-12).
+- G-Merge has no `api/` change, so no droplet deploy. Vercel auto-deploys the frontend.
+
+## Evidence
