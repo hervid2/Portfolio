@@ -133,7 +133,7 @@ by T-00) · Written: 2026-11-28.
 
 ## Phase C — Hero and contact
 
-- [ ] **T-07** — Change `HeroIntro`:
+- [x] **T-07** — Change `HeroIntro`:
   - the role from `hero.role`;
   - a new stack paragraph (`mt-3 text-sm text-text-secondary`) from `hero.stack`;
   - statement classes `mx-auto mt-5 max-w-2xl text-lg text-text-secondary md:mt-7 md:text-xl`.
@@ -302,4 +302,5 @@ by T-00) · Written: 2026-11-28.
 - T-04 ✅ (this commit) · red first (module missing) → `npm test --prefix frontend -- src/hooks/useCopyToClipboard.test.ts` → 7 passed; mutation (unmount cleanup removed) → 1 failed; `grep -n "await navigator.clipboard.writeText"` → line 45 · format:check, lint, typecheck, test (240 passed), build green
 - T-05 ✅ (this commit) · red first (module missing) → `npm test --prefix frontend -- src/components/ui/CopyEmailControl.test.tsx` → 11 passed; mutation (status role only when not idle) → 2 failed; `! grep -nE "green-|red-|mailto:"` → no match · button `min-w-40` (est. ~146 px for "Copiar correo" + icon; confirmed in browser at T-08/T-09) · format:check, lint, typecheck, test (251 passed), build green
 - T-06 ✅ (this commit) · red first (module missing) → `npm test --prefix frontend -- src/components/ui/DownloadCvLink.test.tsx` → 3 passed; mutation (`href={cvUrl.en}`) → 2 failed; `grep -n 'rel="noopener noreferrer"'` → line 25 · format:check, lint, typecheck, test (254 passed), build green
+- T-07 ✅ (this commit) · red first (stack line missing, 2 failed) → `npm test --prefix frontend -- src/components/sections/HeroSection.test.tsx` → 2 passed; mutation (stack after statement) → 2 failed; `grep -n "hero.stack"` → line 34 · format:check, lint, typecheck, test (256 passed), build green
 - Spec v1.2, Hernán option A, 2026-11-28: the T-01 baseline already fails NFR-001 (median mobile LCP 6778 ms, LCP element = hero h1, `60b36f4`). AC-002-15 judges LCP as no regression (median ≤ 7456 ms, CLS ≤ 0.1, element recorded; 6-run rule); NFR-001 tracked as DEBT-028 (added by T-14), fixed in spec 004. T-09 and T-13 updated accordingly.
