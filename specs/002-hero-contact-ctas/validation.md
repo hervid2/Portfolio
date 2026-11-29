@@ -735,8 +735,10 @@ Probe (scratch only): `writeText` held pending → `unmount()` → resolve →
   `writeText`), which survived the whole suite until the QS-02 test.
 - Pre-approving the conditional work (D-4) avoided an extra gate: T-13 was correctly skipped.
 
-**Proposed harness improvements (not applied; for Hernán's approval):**
-| # | File | Change |
+**Harness improvements: APPLIED (H-1 … H-7, Hernán approved 2026-11-29)** in commit
+`chore(harness): apply spec 002 retrospective improvements [002]` on `chore/002-closeout`; Claude
+Code adapters regenerated with `node .harness/sync-claude-code.mjs`.
+| # | File | Change (status: APPLIED 2026-11-29) |
 |---|---|---|
 | H-1 | `.harness/commands/sdd-plan.md` (and `.harness/agents/planner.md`, Rules) | Before G-Plan, measure the current value of every numeric NFR or AC the spec judges (LCP / CLS, bundle, fold boxes) with the method the AC names, and record it in the plan. If the baseline already fails its threshold, raise an OQ to Hernán before G-Plan instead of finding it at the first task |
 | H-2 | `.harness/commands/sdd-tasks.md` | Task-authoring self-check: every `Verify` must be satisfiable by its own exact wording. When a task fixes both exact text and a limit (length, count), compute it (`awk '{print length}'`, `wc`) while writing the task; no two assertions may contradict each other |

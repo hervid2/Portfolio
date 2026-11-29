@@ -39,3 +39,6 @@ never in `.mcp.json`.
 ## Rules
 - Credentials never go in `.mcp.json`. If a server ever needs a key, use `${VAR}` expansion and document the variable in `.env.example`, without its value.
 - Adding an MCP server needs Hernán's approval and an entry in this file.
+- MCP servers load only at session start. A plan that adds one states (a) that the validation
+  using it runs in a fresh session and (b) a fallback at the same pinned version (e.g. the
+  Playwright library or CLI), so the switch is planned, not a deviation (spec 002, D-2).

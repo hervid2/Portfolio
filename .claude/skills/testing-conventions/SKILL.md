@@ -87,6 +87,8 @@ description: Use when writing, changing or reviewing unit or component tests in 
    - Windows: run coverage from a `C:`-cased cwd (PowerShell). A lowercase `c:` cwd (e.g. cmd
      `cd /d c:\...`) makes v8 list each tested file twice (100 % and 0 % rows) and lowers
      "All files". It is a local artifact only; CI runs on Linux.
+   - Git Bash with a `/c/...` cwd (e.g. `cd /c/ADSO/...`) duplicates the rows the same way. Run
+     coverage from PowerShell in `C:\...`, or `cd C:/ADSO/...` first (spec 002).
 9. **Review check: constructors with logic carry JSDoc.** Lint never requires JSDoc on a
    constructor (`checkConstructors: false`; `eslint-plugin-jsdoc` cannot tell an empty
    constructor from one with logic, plan §1.2). So the reviewer checks every new or changed class
@@ -100,6 +102,12 @@ description: Use when writing, changing or reviewing unit or component tests in 
     word. For "no animation": `grep -n 'from "motion' <file>` must print nothing; a bare
     `grep motion` also matches comments and JSDoc (spec 001, T-08). Same for any other
     library: `from "<package>`.
+11. **Behavior is proven by tests, and tests are proven by mutation.**
+    - A behavioral rule (e.g. "`writeText` is the first awaited call") gets a behavioral test,
+      not a grep: a grep shows that a string exists, not where it runs (spec 002, QS-02).
+    - For every new AC test, apply one mutation to the code under test that must turn the test
+      red (e.g. drop a check, reorder an item, add an `await`). Revert it, and record the
+      mutation and its result in the task's Evidence line in `tasks.md`.
 
 ## Correct examples
 ```ts

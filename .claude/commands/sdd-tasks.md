@@ -15,5 +15,11 @@ Spec: $ARGUMENTS
    concrete verification command and dependencies; mark [P] only if no files are shared.
    "Library absent" greps match the import (`from "motion`), not the bare word (testing-conventions
    rule 10).
+   - Each `Verify` must pass with its own exact wording. When a task fixes both exact text and a
+     limit (length, count), compute it while writing (`awk '{ print length }'`, `wc`). No two
+     checks may contradict each other (spec 002 T-21: exact row text vs ≤ 100 chars).
+   - Browser evidence for an AC that names the built site runs on
+     `npm run build --prefix frontend && npm run preview --prefix frontend`, never
+     `npm run dev`. The dev server is only for probes labelled "exploratory".
 3. Every AC is covered by at least one task with a test.
 4. Close by requesting 🚦 G-Plan through the coordinator.
