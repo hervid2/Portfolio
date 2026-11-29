@@ -286,6 +286,136 @@ by T-00) · Written: 2026-11-28.
   `grep -nE "^\| FR-01(0|1|7) \|.*002.*AC-002" docs/traceability.md | wc -l` → 3 · Depends on:
   T-02 … T-11, T-13
 
+## Validation cycle 1 (fixes)
+**Decision:** Hernán, 2026-11-28. Validation came back with all three focuses APPROVED
+(compliance, e2e, quality-security; 0 blocker or major). He chose to fix the MINOR findings now
+(cycle 1 of max 3), with **C-01 option (a)**: the copy button takes the outlined contact chip
+look. The listed SUGGESTION items are fixed in the same tasks.
+
+Every file below is already in plan §2. `plan.md` and `tasks.md` are the spec's own documents.
+Same conventions as above:
+- one commit per task, ending `[T-NN]`;
+- red-first where a test is added;
+- the five `--prefix frontend` commands on every code task (T-17 … T-20).
+
+- [ ] **T-17** — Copy hook hardening (QS-01, QS-02, C-04 `copyText`).
+  - Add an `isMountedRef`: set `true` in the mount effect and `false` in its cleanup.
+  - After `await navigator.clipboard.writeText(text)`, return early when unmounted: no
+    `setCopyStatus`, no new timer. The same applies on the `catch` path.
+  - `writeText` stays the first awaited call.
+  - Add a JSDoc block to `copyText` (`@async`, `@returns`).
+  - **Tests:**
+    - (a) QS-01: a deferred `writeText` (a manually resolved promise) is still pending; unmount;
+      resolve; then `vi.getTimerCount()` is 0 and no state update runs. Red first: 1 timer left
+      today.
+    - (b) QS-02: call `copyText()` without awaiting, then assert synchronously that `writeText`
+      has been called once. This must fail under mutation M1 (an `await` before `writeText`);
+      record the mutation result in Evidence.
+  - AC: AC-002-10 · Findings: QS-01, QS-02, C-04 (part)
+  - Files: `frontend/src/hooks/useCopyToClipboard.ts`,
+    `frontend/src/hooks/useCopyToClipboard.test.ts`
+  - Verify: `npm test --prefix frontend -- src/hooks/useCopyToClipboard.test.ts && grep -n "isMountedRef" frontend/src/hooks/useCopyToClipboard.ts && grep -n "@async" frontend/src/hooks/useCopyToClipboard.ts`
+  - Depends on: —
+- [ ] **T-18** — Copy control fixes (C-01 (a), C-03 `CopyIcon`, C-05, E2E-01, C-08).
+  - **(C-01 a) chip look:**
+    - Move the outlined contact chip classes (today `CHIP_CLASSES` in `ContactAlternatives.tsx`)
+      into `CopyEmailControl.tsx` as an exported constant, `OUTLINED_CHIP_CLASSES`, unchanged.
+    - The copy button uses `OUTLINED_CHIP_CLASSES` plus `justify-center min-w-40 text-sm
+      text-text-secondary`, so it looks the same as the GitHub / LinkedIn chips in the card and
+      in the hero. It keeps `type="button"`.
+    - The old `COPY_BUTTON_CLASSES` (`rounded-lg`, `font-semibold`, `text-text-primary`) is
+      removed.
+  - **(C-08) class order:** order the string as layout → sizing → spacing → typography → colors →
+    borders → transitions (`inline-flex items-center justify-center gap-2 min-w-40 …`).
+  - **(C-03) one component per file:** `CopyIcon` becomes the render helper `renderCopyIcon()`,
+    as `CredentialRow` does.
+  - **(E2E-01) error spacing:** put `text-sm` on the `role="status"` div itself, so a 2-line K-10
+    is 40 px and fits `min-h-10`. Correct the "reserves two lines" comment to match.
+  - **(C-05) component test:** a fake-timer test on `CopyEmailControl`:
+    - click → K-08 → advance 2000 ms → K-07;
+    - a second click inside the window restarts the 2000 ms;
+    - unmount inside the window → `vi.getTimerCount()` is 0.
+  - **Extra asserts:** the button still has `type="button"`; no element of the control carries
+    `font-semibold`, `green-` or `red-`.
+  - AC: AC-002-09, AC-002-10, AC-002-11 · Findings: C-01, C-03 (part), C-05, C-08, E2E-01
+  - Files: `frontend/src/components/ui/CopyEmailControl.tsx`,
+    `frontend/src/components/ui/CopyEmailControl.test.tsx`
+  - Verify: `npm test --prefix frontend -- src/components/ui/CopyEmailControl.test.tsx && ! grep -nE "^function CopyIcon|COPY_BUTTON_CLASSES|font-semibold|green-|red-" frontend/src/components/ui/CopyEmailControl.tsx && grep -n 'role="status"' frontend/src/components/ui/CopyEmailControl.tsx | grep "text-sm"`
+  - Depends on: T-17
+- [ ] **T-19** — Contact card and browser re-measure (C-03 `AlternativeContactChip`, C-01 shared
+  classes, fold re-check).
+  - **Code:**
+    - `ContactAlternatives` imports `OUTLINED_CHIP_CLASSES` from `CopyEmailControl.tsx` and
+      deletes its local `CHIP_CLASSES`, leaving one source for the chip look.
+    - `AlternativeContactChip` becomes the render helper `renderAlternativeContactChip(link)`.
+    - The `ContactAlternatives.test.tsx` suite runs unchanged and green.
+  - **Browser re-measure:** Playwright MCP on `npm run preview --prefix frontend`, Chromium.
+    - At 360×640, EN and ES, dark and light: the "Download CV" box lies fully inside the viewport
+      and shares row 1 with "View my work" (AC-002-15 fold rule).
+    - The Copy email button looks like the chips: same radius, weight and text color.
+    - Trigger the ES K-10 error at 360 px: the status region stays at 40 px and the profile links
+      do not move (E2E-01).
+    - Record the boxes and screenshot names in the commit body. If the fold fails, stop and
+      escalate; the §1.5 fallback is pre-approved (D-4) only for `HeroActions` / `HeroIntro`.
+  - AC: AC-002-08, AC-002-09, AC-002-15 (fold and E2E-01 re-check) · Findings: C-01, C-03
+    (part), E2E-01 (browser proof)
+  - Files: `frontend/src/components/sections/ContactAlternatives.tsx`
+  - Verify: `npm test --prefix frontend -- src/components/sections/ContactAlternatives.test.tsx && ! grep -nE "^function AlternativeContactChip|^const CHIP_CLASSES" frontend/src/components/sections/ContactAlternatives.tsx && grep -n "OUTLINED_CHIP_CLASSES" frontend/src/components/sections/ContactAlternatives.tsx`
+  - Depends on: T-18
+- [ ] **T-20** [P] — Add JSDoc `@async` to `defaultFetchPage`, `checkOne` and `checkCvLinks`
+  (`cvLinkCheck.ts` lines ~110, ~122, ~139). No behavior change.
+  - AC: AC-002-14a · Findings: C-04 (part)
+  - Files: `frontend/src/utils/cvLinkCheck.ts`
+  - Verify: `grep -c "@async" frontend/src/utils/cvLinkCheck.ts` → 3 `&& npm test --prefix frontend -- src/utils/cvLinkCheck.test.ts`
+  - Depends on: —
+- [ ] **T-21** [P] — Docs (C-02, E2E-02, C-09).
+  - **`docs/roadmap.md` DEBT-027:**
+    - Remove the `accent-cyan-strong` hint: it measures 4.32:1 on light `surface-base`, below AA.
+    - State that the fix needs a light-theme hover token measured at ≥ 4.5:1 on `surface-base`
+      and `surface-card`.
+    - Widen the scope to `btn-secondary`, the contact chips, the **Copy email** button and the
+      **Download CV** link, in the hero and the card.
+    - Measured values: 3.35:1 in the hero, 3.58:1 in the card.
+  - **`AGENTS.md` row:** "(network; weekly in CI, manual per release)", line ≤ 100 chars.
+  - Findings: C-02, E2E-02, C-09
+  - Files: `docs/roadmap.md`, `AGENTS.md`
+  - Verify: `! grep -n "DEBT-027.*accent-cyan-strong" docs/roadmap.md && grep -n "DEBT-027.*Copy email.*Download CV\|DEBT-027.*Download CV.*Copy email" docs/roadmap.md && grep -n "weekly in CI, manual per release" AGENTS.md && awk 'length > 100 && /check:cv-links/' AGENTS.md | wc -l` → 0
+  - Depends on: —
+- [ ] **T-22** — Spec documents (C-10, C-06, C-11).
+  - **plan §1.8:** note that `checkCvLinks` returns `CvLinkReport[]`, a subtype of
+    `CvLinkResult` (the result plus the language and URL).
+  - **plan §1.4:** note that `select-all` on the email text is accepted (one tap or click selects
+    the whole address; it helps the manual-copy fallback, A7).
+  - **`tasks.md` header:** spec v1.2.
+  - Findings: C-10, C-06, C-11
+  - Files: `specs/002-hero-contact-ctas/plan.md`, `specs/002-hero-contact-ctas/tasks.md`
+  - Verify: `grep -n "CvLinkReport" specs/002-hero-contact-ctas/plan.md && grep -n "select-all" specs/002-hero-contact-ctas/plan.md && grep -n 'Spec: `spec.md` v1.2' specs/002-hero-contact-ctas/tasks.md`
+  - Depends on: —
+
+**Deferred (no task in 002)**
+
+To spec 004 (a11y and e2e pass):
+- **E2E-03:** WebKit Tab skips links by default. Enable the "Press Tab to highlight each item"
+  preference, or assert focusability with `.focus()`.
+- **E2E-04:** an explicit `focus-visible` ring token.
+- **E2E-05:** filter Turnstile `110200` console noise, or use the test sitekey in preview.
+- **DEBT-027:** fixed there as amended by T-21.
+
+To a later chore:
+- **QS-07:** `timeout-minutes` and `persist-credentials: false` in `cv-link-check.yml` and
+  `ci.yml`.
+- **QS-08:** a fetch timeout plus a malformed-URL test in `cvLinkCheck.ts`.
+- **QS-05:** shared test helpers in `src/test/`, and export the language storage key.
+- **QS-04:** document `process.stdout.write` as the runner's report channel.
+- **QS-09:** keep the redundant `aria-live` for older assistive technology.
+
+Others:
+- **C-07 / QS-03:** an `align` prop on `CopyEmailControl` instead of `[&>div]:justify-center`.
+  Not taken here, to keep `HeroSection.tsx` untouched in this cycle; later chore.
+- **QS-06:** the copy glyph is duplicated in `CredentialRow`. Consolidate with DEBT-025 /
+  DEBT-026.
+- **QS-10:** dev-only audit advisories, already covered by DEBT-009 / DEBT-007.
+
 ## Validation inputs (not tasks; reviewer phase)
 - **AC-002-14b:** a local `npm run check:cv-links` run, recorded. The first green
   `workflow_dispatch` run after merge is a G-Merge follow-up (ASM-002-14).
@@ -313,3 +443,4 @@ by T-00) · Written: 2026-11-28.
 - T-15 ✅ (this commit) · `grep -n "CV link check" docs/glossary.md` → line 22; `grep -n "check:cv-links" AGENTS.md docs/architecture/overview.md` → AGENTS.md:62, overview.md:89 (Testing strategy) · AC-000-12 harness guard (ci.yml commands run locally) → OK; new AGENTS.md row 96 chars · docs only: no code checks needed
 - T-16 ✅ (this commit) · `grep -nE "^\| FR-01(0|1|7) \|.*002.*AC-002" docs/traceability.md | wc -l` → 3 · every referenced file exists (8 test files, `cvLinkCheck.live.ts`, `cv-link-check.yml`); `specs/002-hero-contact-ctas/validation.md` pending (reviewers) · AC sets match each test file's AC ids (grep) · docs only: no code checks needed
 - Spec v1.2, Hernán option A, 2026-11-28: the T-01 baseline already fails NFR-001 (median mobile LCP 6778 ms, LCP element = hero h1, `60b36f4`). AC-002-15 judges LCP as no regression (median ≤ 7456 ms, CLS ≤ 0.1, element recorded; 6-run rule); NFR-001 tracked as DEBT-028 (added by T-14), fixed in spec 004. T-09 and T-13 updated accordingly.
+- Validation cycle 1 decision, Hernán 2026-11-28: all three focuses APPROVED (0 blocker/major); fix the MINOR findings now with C-01 option (a); fix tasks T-17 … T-22 added, suggestions for spec 004 / later chores deferred (see block).
