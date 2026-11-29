@@ -5,8 +5,8 @@
   first `cv-link-check` run 46225856773 green). Spec 001 Implemented 2026-11-27 (PR #8).
 - Next: spec 003 About and Skills alignment (PO-8, FR-018) via `/feature`. It must also fix
   "U.S. & Canada" → US, Canada and LATAM and the "Full-Stack" spelling (spec 002 D-1, CL-15).
-- Spec 002 retrospective: harness improvements H-1…H-7 proposed, **pending Hernán's approval**
-  (specs/002-*/validation.md, end). Not applied yet.
+- Spec 002 retrospective: harness improvements H-1…H-7 APPLIED 2026-11-29 (`9f6bc05`,
+  approved by Hernán; adapters regenerated).
 - Debts for spec 004: DEBT-021…028 (a11y, navbar 360 px, copy errors, light hover AA, LCP).
   Owner follow-ups OF-2…OF-4 open in `docs/roadmap.md`.
 - **main is protected** since 2026-11-26: required checks `frontend`, `api`; PR required (0
@@ -43,7 +43,7 @@
 
 ## Retrospectives (full text in specs/NNN-*/validation.md)
 - 001: APPLIED 2026-11-27. Still deferred: react/no-multi-comp.
-- 002: cycles 1/3; mutation found real gaps. Proposed H-1…H-7: baselines before G-Plan, satisfiable
+- 002: cycles 1/3; mutation found real gaps. APPLIED H-1…H-7: baselines before G-Plan, satisfiable
   verify steps, preview not dev, MCP fresh session, Git Bash coverage, mutation, parallel validate.
 
 ## Active blockers and open questions
