@@ -100,8 +100,8 @@
   - `email` (≤ 120)
   - `message` (text)
   - `submittedAt`
-  - `sourceIp?`
-  - `userAgent?`
+  - `sourceIp?`, `userAgent?`: nullable columns that are never written; not stored by decision
+    (OQ-005, DEBT-008).
   - Sensitivity: **confidential** (personal data).
 - **Invariants:** BR-003.
 - **Data owner / source of truth:** MySQL `contact_messages`.
@@ -141,5 +141,5 @@ stateDiagram-v2
 | Projects, case studies, maps, skills, CV links | Public | N/A | Versioned in git |
 | Demo credentials (fictional accounts) | Public | N/A | Versioned in git |
 | Testimonial (name + quote) | Public with consent | N/A | Until revoked |
-| Contact messages | Confidential | Per MySQL host (to confirm, OQ-005) | Undefined (OQ-005) |
+| Contact messages | Confidential | Per MySQL host (to confirm) | 90 days, then automatic deletion (OQ-005 resolved 2026-11-29; NFR-014, applied in spec 009) |
 | API secrets (SMTP, Turnstile, DB URL) | Restricted | Host env vars | N/A — never in repo |
