@@ -26,6 +26,7 @@ export interface CopyToClipboardResult {
 export function useCopyToClipboard(text: string): CopyToClipboardResult {
   const [copyStatus, setCopyStatus] = useState<CopyStatus>("idle");
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const isMountedRef = useRef(false);
 
   /**
    * Clears the pending confirmation timer, if any.
@@ -38,11 +39,26 @@ export function useCopyToClipboard(text: string): CopyToClipboardResult {
     timerRef.current = null;
   }, []);
 
-  useEffect(() => clearTimer, [clearTimer]);
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+      clearTimer();
+    };
+  }, [clearTimer]);
 
+  /**
+   * Writes the text to the clipboard and updates the status. `writeText` is called
+   * synchronously, as the first awaited call, so the user activation is kept. When the
+   * component unmounts while the write is pending, it sets no state and starts no timer.
+   *
+   * @async
+   * @returns A promise that settles when the write has finished; it never rejects.
+   */
   const copyText = useCallback(async (): Promise<void> => {
     try {
       await navigator.clipboard.writeText(text);
+      if (!isMountedRef.current) return;
       clearTimer();
       setCopyStatus("copied");
       timerRef.current = setTimeout(() => {
@@ -50,6 +66,7 @@ export function useCopyToClipboard(text: string): CopyToClipboardResult {
         setCopyStatus("idle");
       }, COPY_CONFIRMATION_MS);
     } catch {
+      if (!isMountedRef.current) return;
       clearTimer();
       setCopyStatus("error");
     }

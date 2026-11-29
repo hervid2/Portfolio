@@ -298,7 +298,7 @@ Same conventions as above:
 - red-first where a test is added;
 - the five `--prefix frontend` commands on every code task (T-17 … T-20).
 
-- [ ] **T-17** — Copy hook hardening (QS-01, QS-02, C-04 `copyText`).
+- [x] **T-17** — Copy hook hardening (QS-01, QS-02, C-04 `copyText`).
   - Add an `isMountedRef`: set `true` in the mount effect and `false` in its cleanup.
   - After `await navigator.clipboard.writeText(text)`, return early when unmounted: no
     `setCopyStatus`, no new timer. The same applies on the `catch` path.
@@ -444,3 +444,4 @@ Others:
 - T-16 ✅ (this commit) · `grep -nE "^\| FR-01(0|1|7) \|.*002.*AC-002" docs/traceability.md | wc -l` → 3 · every referenced file exists (8 test files, `cvLinkCheck.live.ts`, `cv-link-check.yml`); `specs/002-hero-contact-ctas/validation.md` pending (reviewers) · AC sets match each test file's AC ids (grep) · docs only: no code checks needed
 - Spec v1.2, Hernán option A, 2026-11-28: the T-01 baseline already fails NFR-001 (median mobile LCP 6778 ms, LCP element = hero h1, `60b36f4`). AC-002-15 judges LCP as no regression (median ≤ 7456 ms, CLS ≤ 0.1, element recorded; 6-run rule); NFR-001 tracked as DEBT-028 (added by T-14), fixed in spec 004. T-09 and T-13 updated accordingly.
 - Validation cycle 1 decision, Hernán 2026-11-28: all three focuses APPROVED (0 blocker/major); fix the MINOR findings now with C-01 option (a); fix tasks T-17 … T-22 added, suggestions for spec 004 / later chores deferred (see block).
+- T-17 ✅ (this commit) · red first (unmount while writeText pending → 1 timer left, 1 failed) → `npm test --prefix frontend -- src/hooks/useCopyToClipboard.test.ts` → 10 passed; mutation M1 (`await Promise.resolve()` before `writeText`) → 1 failed ("spy called 0 times"), reverted; `grep -n isMountedRef` → lines 29, 43, 45, 61, 69; `grep -n @async` → line 55 · format:check, lint, typecheck, test (287 passed), build green

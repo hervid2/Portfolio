@@ -26,6 +26,30 @@ function installWorkingClipboard() {
   return writeText;
 }
 
+/** A fake `writeText` whose promise the test settles by hand. */
+interface DeferredWriteText {
+  writeText: ReturnType<typeof vi.fn<(text: string) => Promise<void>>>;
+  resolve: () => void;
+  reject: (reason: Error) => void;
+}
+
+/**
+ * Installs a fake clipboard whose `writeText` stays pending until the test settles it.
+ *
+ * @returns The `writeText` mock and the functions that resolve or reject its promise.
+ */
+function deferWriteText(): DeferredWriteText {
+  let resolve: () => void = () => undefined;
+  let reject: (reason: Error) => void = () => undefined;
+  const promise = new Promise<void>((onResolve, onReject) => {
+    resolve = onResolve;
+    reject = onReject;
+  });
+  const writeText = vi.fn<(text: string) => Promise<void>>().mockReturnValue(promise);
+  setClipboard({ writeText });
+  return { writeText, resolve: () => resolve(), reject: (reason) => reject(reason) };
+}
+
 beforeEach(() => {
   vi.useFakeTimers();
 });
@@ -78,6 +102,34 @@ describe("AC-002-10 useCopyToClipboard (success path)", () => {
     unmount();
     expect(vi.getTimerCount()).toBe(0);
   });
+
+  it("AC-002-10 unmounting while writeText is pending starts no timer on resolve", async () => {
+    const pending = deferWriteText();
+    const { result, unmount } = renderHook(() => useCopyToClipboard(SAMPLE_TEXT));
+    let copyPromise: Promise<void> = Promise.resolve();
+    act(() => {
+      copyPromise = result.current.copyText();
+    });
+    unmount();
+    pending.resolve();
+    await copyPromise;
+    expect(vi.getTimerCount()).toBe(0);
+    expect(result.current.copyStatus).toBe("idle");
+  });
+
+  it("AC-002-10 calls writeText synchronously, before any other await", async () => {
+    const pending = deferWriteText();
+    const { result } = renderHook(() => useCopyToClipboard(SAMPLE_TEXT));
+    let copyPromise: Promise<void> = Promise.resolve();
+    act(() => {
+      copyPromise = result.current.copyText();
+    });
+    expect(pending.writeText).toHaveBeenCalledTimes(1);
+    expect(pending.writeText).toHaveBeenCalledWith(SAMPLE_TEXT);
+    pending.resolve();
+    await act(() => copyPromise);
+    expect(result.current.copyStatus).toBe("copied");
+  });
 });
 
 describe("AC-002-11 useCopyToClipboard (error path)", () => {
@@ -120,5 +172,19 @@ describe("AC-002-11 useCopyToClipboard (error path)", () => {
     await act(() => result.current.copyText());
     expect(result.current.copyStatus).toBe("error");
     expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it("AC-002-11 unmounting while writeText is pending ignores a later rejection", async () => {
+    const pending = deferWriteText();
+    const { result, unmount } = renderHook(() => useCopyToClipboard(SAMPLE_TEXT));
+    let copyPromise: Promise<void> = Promise.resolve();
+    act(() => {
+      copyPromise = result.current.copyText();
+    });
+    unmount();
+    pending.reject(new Error("denied"));
+    await copyPromise;
+    expect(vi.getTimerCount()).toBe(0);
+    expect(result.current.copyStatus).toBe("idle");
   });
 });
