@@ -255,7 +255,7 @@ by T-00) · Written: 2026-11-28.
 
 ## Phase F — Documentation
 
-- [ ] **T-14** [P] — Make the docs decided at G-Spec:
+- [x] **T-14** [P] — Make the docs decided at G-Spec:
   - in `docs/discovery/brief.md`, set ASM-009 to "Confirmed (Hernán, 2026-11-28; spec 002 §8.2:
     `/view` titles, PDF downloads 36,886 B EN / 39,977 B ES, content language checked by Hernán)";
   - in `docs/roadmap.md`, add DEBT-026 (credentials-dialog copy has no error handling, D-4,
@@ -309,4 +309,5 @@ by T-00) · Written: 2026-11-28.
 - T-11 ✅ (this commit) · live run 2026-11-29T00:02Z (Node 22.17.0, local) `npm run check:cv-links --prefix frontend` → 1 passed: `PASS en …/1GWU6MBvnigqTEpdCfcVcLMPqUa60Cf-7/view — 200, /view, title contains Hernan_Cardona_CV_EN_ATS.pdf` · `PASS es …/1SnzOeIDChiTw8Oiac2KDDpGBrh5jGRun/view — 200, /view, title contains Hernan_Cardona_CV_ES_ATS.pdf` (R-4 not triggered: Node fetch gets the title) · mutation (fake fetch → 404) → 1 failed, `FAIL en/es … status 404, expected 200` · workflow greps: `workflow_dispatch` l.17, `cron: "0 13 * * 1"` l.16, `contents: read` l.20, no `secrets.`, no `env` · `! (npm test --prefix frontend | grep -q cvLinkCheck.live)` → OK; coverage with/without the live file identical (61.26 / 76.92 / 67.03 / 61.26, `npx vitest run --coverage` in frontend), live file absent from lcov · format:check, lint, typecheck, test (284 passed), build green
 - T-12 ✅ (this commit) · `npm view @playwright/mcp@0.0.86 dependencies` → playwright / playwright-core `1.66.0-alpha-2026-11-18` (pin re-verified) · `npx -y playwright@1.66.0-alpha-2026-11-18 install webkit` (run in a scratch dir) → WebKit 27.2 (rev 2395, 62.8 MiB) in `%LOCALAPPDATA%\ms-playwright\webkit-2395` · launch: `npx -y playwright@1.66.0-alpha-2026-11-18 screenshot --browser webkit data:… ` → exit 0, page rendered · verify `ls … | grep -i webkit` → `webkit-2395/`; `grep -n '"--browser", "webkit"' .mcp.json` → line 12 · sync changed only `.mcp.json` (idempotent on re-run); no repo dependency added · the `playwright-webkit` server loads only after a session restart/reconnect: AC-002-17 runs in a fresh session
 - T-13 skipped — not triggered · T-09 after-runs median 4642 ms ≤ 7456 ms, LCP element = h1 (2382fa4); per plan §1.7 T-13 does not apply
+- T-14 ✅ (this commit) · `grep -n "ASM-009.*Confirmed" docs/discovery/brief.md` → line 215; `grep -cE "^\| DEBT-02[678] \|" docs/roadmap.md` → 3; `grep -n "cv-link-check.yml" docs/requirements/non-functional.md` → line 22 (NFR-013) · docs only: frontend `format:check` globs do not cover `docs/*.md`, no code checks needed
 - Spec v1.2, Hernán option A, 2026-11-28: the T-01 baseline already fails NFR-001 (median mobile LCP 6778 ms, LCP element = hero h1, `60b36f4`). AC-002-15 judges LCP as no regression (median ≤ 7456 ms, CLS ≤ 0.1, element recorded; 6-run rule); NFR-001 tracked as DEBT-028 (added by T-14), fixed in spec 004. T-09 and T-13 updated accordingly.
