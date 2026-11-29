@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { LanguageProvider } from "@/context/LanguageContext";
 import { skills } from "@/data/skills";
@@ -43,10 +43,15 @@ describe("AC-003-07 AboutSkillsGrid renders every skill chip", () => {
     });
   });
 
-  it("AC-003-07 the grid holds 72 chip images in total", () => {
+  it("AC-003-07 the rendered grid holds exactly 36 chips and 72 chip images", () => {
     renderGrid();
-    const total = skills.flatMap((skill) => screen.getAllByAltText(`${skill.label} icon`));
-    expect(total).toHaveLength(72);
+    // Counted from the DOM, not from `skills`, so a dropped or extra chip fails (C-01).
+    const grid = screen.getByText(skills[0].label).parentElement;
+    if (!grid) {
+      throw new Error("skills grid not rendered");
+    }
+    expect(grid.children).toHaveLength(36);
+    expect(within(grid).getAllByRole("img")).toHaveLength(72);
   });
 
   it("AC-003-07 every chip is compact below sm and keeps today's size from sm up", () => {

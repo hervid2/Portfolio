@@ -108,6 +108,9 @@ describe("AC-003-04 skills data and icon files", () => {
   it.each(NEW_ICON_SLUGS)("AC-003-04 new '%s' icon: light has no fill, dark is white", (slug) => {
     const light = readSvg(`${slug}.svg`);
     const dark = readSvg(`${slug}-dark.svg`);
+    // A file with no <svg> tag must fail here, not pass the "no fill" check vacuously (QS-02).
+    expect(light.svgTag).toMatch(/^<svg\b/);
+    expect(dark.svgTag).toMatch(/^<svg\b/);
     expect(light.svgTag).not.toMatch(/\bfill=/);
     expect(dark.svgTag).toMatch(/\bfill="white"/);
     expect(light.text).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
