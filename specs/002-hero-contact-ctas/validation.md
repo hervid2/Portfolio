@@ -688,3 +688,60 @@ Probe (scratch only): `writeText` held pending → `unmount()` → resolve →
    CV file id and `hdcardonab@gmail.com`; "for the web and desktop" is gone.
 5. Known and accepted for spec 004: DEBT-027 (light hover contrast), DEBT-028 (NFR-001 LCP),
    E2E-03 … E2E-05.
+
+## G-Merge close-out (2026-11-29)
+- PR #10 merged 2026-11-29T04:40:29Z as `3f01bc8` (head `26eef3d`): CI `frontend` and `api`
+  SUCCESS, Vercel preview SUCCESS.
+- Production (Vercel at `3f01bc8`, 2026-11-29T04:40:51Z) verified: the new copy, the EN CV id and
+  the public email are in the served bundle; the old statement is gone.
+- AC-002-14b is completed by the first `cv-link-check.yml` dispatch run (46225856773, EN / ES
+  PASS).
+- No `api/` change, so no droplet deploy.
+- The "Range" note above ("Branch not pushed; no PR yet") describes the state at validation
+  time.
+
+## Retrospective (GENESIS §C.9)
+1. **Missing or ambiguous instructions:**
+   - **Baselines measured too late.** The LCP baseline was measured only at T-01, after G-Plan,
+     and it already failed NFR-001 (median 6778 ms, h1 render delay). This forced a spec
+     amendment (v1.2, no-regression criterion, DEBT-028). Neither the plan command nor the
+     planner requires measuring numeric baselines before G-Plan.
+   - **Dev server instead of the built site.** The planner wrote the T-08 fold re-measure "on
+     `npm run dev`", while AC-002-15 requires the built site (`vite preview`). The e2e reviewer
+     re-ran everything on preview (`validation.md`, e2e environment), so no evidence was lost,
+     but the task wording was wrong.
+   - **New MCP server mid-session.** D-2 = A assumed the new `playwright-webkit` MCP server
+     could be used. MCP servers load only at session start, so the validation fell back to the
+     pinned Playwright library at the same version (deviation recorded; Hernán, option A).
+2. **Repeated errors:**
+   - **Task verify steps that cannot pass as written.** T-21 required the exact AGENTS.md wording
+     and a ≤ 100-char line, which conflict (the row is 106 chars); the coordinator amended the
+     verify step. Same family as spec 001's bare-`motion` grep.
+   - **Coverage duplicates in Git Bash.** Running coverage from Git Bash with a `/c/...` cwd
+     listed files twice, as the lowercase `c:` case in `testing-conventions` rule 8 does; the
+     rule names only cmd.
+3. **What can be made deterministic:** see the proposals below. None are applied; they need
+   Hernán's approval.
+4. **Correction cycles:** 1 of 3 at validation (13 selected items, all fixed in T-17 … T-22),
+   and at most 1 per task. No limit was reached. The API rate-limit interruption mid-task
+   resumed cleanly from the files (context travels through files).
+
+**What worked:**
+- Measuring the fold by DOM injection at plan time gave a concrete layout rule and a
+  pre-approved fallback, and T-08 / T-19 confirmed it on the real component.
+- The three validators wrote separate scratch files, consolidated once, with no write
+  conflicts.
+- Mutation spot-checks found real gaps: the T-10 host check, and M1 (an `await` before
+  `writeText`), which survived the whole suite until the QS-02 test.
+- Pre-approving the conditional work (D-4) avoided an extra gate: T-13 was correctly skipped.
+
+**Proposed harness improvements (not applied; for Hernán's approval):**
+| # | File | Change |
+|---|---|---|
+| H-1 | `.harness/commands/sdd-plan.md` (and `.harness/agents/planner.md`, Rules) | Before G-Plan, measure the current value of every numeric NFR or AC the spec judges (LCP / CLS, bundle, fold boxes) with the method the AC names, and record it in the plan. If the baseline already fails its threshold, raise an OQ to Hernán before G-Plan instead of finding it at the first task |
+| H-2 | `.harness/commands/sdd-tasks.md` | Task-authoring self-check: every `Verify` must be satisfiable by its own exact wording. When a task fixes both exact text and a limit (length, count), compute it (`awk '{print length}'`, `wc`) while writing the task; no two assertions may contradict each other |
+| H-3 | `.harness/commands/sdd-tasks.md` + `.harness/agents/reviewer.md` (e2e focus) | Browser evidence for an AC that names the built site uses `npm run build --prefix frontend && npm run preview --prefix frontend`, never `npm run dev`. `npm run dev` is allowed only for exploratory probes, which are labelled as such |
+| H-4 | `.harness/mcp.md` (Rules) + `.harness/agents/coordinator.md` | MCP servers load only at session start. Any plan that adds an MCP server states (a) that the validation runs in a fresh session and (b) the fallback at the same pinned version (e.g. the Playwright library or CLI), so that the switch is planned, not a deviation |
+| H-5 | `.harness/skills/testing-conventions/SKILL.md` rule 8 | Extend the Windows note: Git Bash with a `/c/...` cwd also duplicates coverage rows. Run coverage from PowerShell in `C:\…`, or `cd C:/ADSO/...` first |
+| H-6 | `.harness/skills/testing-conventions/SKILL.md` (new rule 11) + `.harness/agents/implementer.md` | A behavioral rule (e.g. "`writeText` is the first await") is proven by a behavioral test, not a grep. For every new AC test, run one mutation that must turn it red, and record the result in the task Evidence (done ad hoc in 001 and 002; make it required) |
+| H-7 | `.harness/commands/sdd-validate.md` | Codify the parallel pattern: each focus writes `scratchpad/validation-<focus>.md`; the coordinator consolidates them into `validation.md` once, with one findings table per focus and a consolidated AC → evidence table |
