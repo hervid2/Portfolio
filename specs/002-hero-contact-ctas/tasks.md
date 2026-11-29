@@ -2,8 +2,8 @@
 > [P] = parallelizable (does not share files with other pending [P] tasks).
 
 Source: `specs/002-hero-contact-ctas/plan.md` (Approved, G-Plan 2026-11-28, Hernán: D-1 = A,
-D-2 = A, D-3 = A, D-4 pre-approved) · Spec: `spec.md` v1.1 (G-Spec 2026-11-28; AC-002-10 amended
-by T-00) · Written: 2026-11-28.
+D-2 = A, D-3 = A, D-4 pre-approved) · Spec: `spec.md` v1.2 (G-Spec 2026-11-28; AC-002-10 amended
+by T-00; AC-002-15 no-regression criterion, Hernán option A) · Written: 2026-11-28.
 
 **Conventions for every task**
 - One task = one commit: `<type>(<scope>): <description> [T-NN]` (Conventional Commits), ending
@@ -383,7 +383,7 @@ Same conventions as above:
   - Verify amended by coordinator 2026-11-29: option (a), docs table row exempt from the 100-char
     code limit (the row is 106 chars; it keeps the glossary label "CV link check").
   - Depends on: —
-- [ ] **T-22** — Spec documents (C-10, C-06, C-11).
+- [x] **T-22** — Spec documents (C-10, C-06, C-11).
   - **plan §1.8:** note that `checkCvLinks` returns `CvLinkReport[]`, a subtype of
     `CvLinkResult` (the result plus the language and URL).
   - **plan §1.4:** note that `select-all` on the email text is accepted (one tap or click selects
@@ -451,3 +451,4 @@ Others:
 - T-19 ✅ (this commit) · `npm test --prefix frontend -- src/components/sections/ContactAlternatives.test.tsx` → 7 passed (suite unchanged); `! grep -nE "^function AlternativeContactChip|^const CHIP_CLASSES"` → no match; `grep -n OUTLINED_CHIP_CLASSES` → lines 2, 43, 77 · browser (built site, `vite preview` :4173, Playwright MCP Chrome) 360×640 EN/ES × dark/light: hero "View my work" [x,y,w,h] 31,541,139,49 (EN) / 34,541,136,49 (ES), "Download CV" 182,541,132,49 (EN) / 181,541,130,49 (ES), bottom 590 ≤ 640, same row, in viewport in all 4; no horizontal scroll; copy button (hero + card) = card chips: radius 6px, weight 400, 14px, color text-secondary (dark rgb(196,202,216), light rgb(58,76,104)); ES K-10 forced (`navigator.clipboard.writeText` stubbed to reject): status 40 → 40 px, hero GitHub/LinkedIn top 845 → 845 (dark and light), card status 40 px; 1280×720 EN dark: hero row 1 at y 433, card chips row y 3777, no h-scroll; screenshots `.playwright-mcp/t19-360-{en,es}-{dark,light}.png`, `t19-360-es-dark-error.png`, `t19-1280-en-dark-card.png` (gitignored) · format:check, lint, typecheck, test (293 passed), build green
 - T-20 ✅ (this commit) · JSDoc only, no behavior change, no test added (nothing to make red) · `grep -c "@async" frontend/src/utils/cvLinkCheck.ts` → 3 (`defaultFetchPage`, `checkOne`, `checkCvLinks`) → `npm test --prefix frontend -- src/utils/cvLinkCheck.test.ts` → 12 passed · format:check, lint, typecheck, test (293 passed), build green
 - T-21 ✅ (this commit) · verify amended by coordinator 2026-11-29 (option (a): the AGENTS.md table row, 106 chars, is exempt from the 100-char code limit; glossary label "CV link check" kept; `awk` check struck) · `! grep -n "DEBT-027.*accent-cyan-strong" docs/roadmap.md` → no match; `grep -n "DEBT-027.*Copy email.*Download CV" docs/roadmap.md` → line 57; `grep -n "weekly in CI, manual per release" AGENTS.md` → line 62 · AC-000-12 harness guard (ci.yml) run locally → OK · docs only: no code checks needed
+- T-22 ✅ (this commit) · `grep -n "CvLinkReport" specs/002-hero-contact-ctas/plan.md` → lines 173–174 (§1.8 note, C-10); `grep -n "select-all" specs/002-hero-contact-ctas/plan.md` → line 76 (§1.4 note, C-06); header grep for "Spec: spec.md v1.2" in tasks.md → line 5 (C-11) · spec docs only: no code checks needed

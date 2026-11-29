@@ -73,6 +73,10 @@ ContactSection,ContactAlternatives}.tsx`, `components/ui/{CredentialRow,Credenti
   - Icon: the copy glyph shapes from `CredentialRow` (the `rect` + `path`), in `currentColor`,
     `aria-hidden="true"`. There is no green check mark: the success state is the label change
     (CL-03). The SVG is inlined in the component; `CredentialRow` is not touched.
+  - *Note (validation C-06, 2026-11-28):* `select-all` on the email text is accepted. One tap or
+    click selects the whole address, which helps the manual-copy fallback that K-10 asks for
+    (spec A7 only forbids `user-select: none`; this is CSS, not programmatic selection). The
+    trade-off is that partial selection is no longer possible.
   - Props: `className?: string` (the hero centers the row, the contact card left-aligns it).
   - It reads its strings from `useLanguage()` and `PUBLIC_EMAIL` from `data/contact.ts`.
 - **`DownloadCvLink.tsx`**: a `motion.a` with:
@@ -166,6 +170,9 @@ ContactSection,ContactAlternatives}.tsx`, `components/ui/{CredentialRow,Credenti
   - `checkCvLinks(fetchPage: FetchPage): Promise<CvLinkResult[]>` iterates `["en", "es"]` and
     reads `cvUrl` and `CV_FILE_NAME` by importing `data/contact.ts`. That import is how it "reads
     the URLs from the data file", with no second copy (CL-05). It extracts the id from the URL.
+  - *Note (validation C-10, 2026-11-28):* the implementation returns `Promise<CvLinkReport[]>`.
+    `CvLinkReport extends CvLinkResult` and adds `language` and `url`, so it is still assignable
+    to `CvLinkResult[]`; the live runner needs those fields for its per-language output.
   - The default `fetchPage` uses Node 22's global `fetch` (`redirect: "follow"`) and returns
     `response.status`, `response.url` and `await response.text()`.
 - **`utils/cvLinkCheck.test.ts`** (unit, AC-002-14a): uses a fake `fetchPage`, with no network.
