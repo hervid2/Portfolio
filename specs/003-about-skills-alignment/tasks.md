@@ -47,7 +47,7 @@ Source: `specs/003-about-skills-alignment/plan.md` (Approved, G-Plan 2026-11-29,
   `frontend/src/components/sections/AboutSection.test.tsx` · Verify:
   `npm test --prefix frontend -- src/components/sections/AboutSection.test.tsx && grep -n "dictionary.about.portraitAlt" frontend/src/components/sections/AboutBio.tsx && ! grep -n 'alt="Portrait' frontend/src/components/sections/AboutBio.tsx`
   · Depends on: T-01
-- [ ] **T-06** — New `ContactSection.test.tsx` (AC-003-09): `vi.stubEnv("VITE_TURNSTILE_SITE_KEY",
+- [x] **T-06** — New `ContactSection.test.tsx` (AC-003-09): `vi.stubEnv("VITE_TURNSTILE_SITE_KEY",
   "")` in `beforeEach`, `vi.unstubAllEnvs()` in `afterEach`; render inside `LanguageProvider`
   in EN, then switch to ES; the level-2 heading equals `contact.title` and the subtitle text
   equals `contact.subtitle` in the active language. Test only; no component change · AC:
@@ -147,3 +147,4 @@ Source: `specs/003-about-skills-alignment/plan.md` (Approved, G-Plan 2026-11-29,
 (filled by the implementer, one line per task: `T-NN ✅ <hash> · <command> → <result>`)
 - T-01 ✅ (this commit) · red first (6 failed: AC-003-01/02/03 en+es) → `npm test --prefix frontend -- src/i18n/dictionaries.test.ts` → 19 passed; `grep -c "AC-003-0[123]"` → 7; no "U.S." / "Full-Stack" / "Full-stack" in en.ts, es.ts · K-01 … K-06 cross-checked against the spec §7 table, 12/12 identical · mutations: EN `contact.title` "Full-Stack" → AC-003-01 + AC-003-03 red; EN `contact.subtitle` without "Girón," → AC-003-01 + AC-003-02 red; both reverted · format:check, lint, typecheck, test (299 passed), build green (initial JS 98.22 kB gzip)
 - T-02 ✅ (this commit) · red first (2 failed: no img named K-06 ES) → `npm test --prefix frontend -- src/components/sections/AboutSection.test.tsx` → 2 passed; `grep -n "dictionary.about.portraitAlt"` → line 21; no `alt="Portrait` left · mutation: alt hardcoded to the EN literal → both AC-003-08 tests red; reverted · format:check, lint, typecheck, test (301 passed), build green (initial JS 98.22 kB gzip)
+- T-06 ✅ (this commit) · test only, green on first run (component already reads the dictionary) → `npm test --prefix frontend -- src/components/sections/ContactSection.test.tsx` → 1 passed; `grep -c "AC-003-09"` → 2 · mutations: h2 renders `contact.altContactTitle` → red; ContactSection pinned to `enDictionary` (ignores the language) → red; both reverted (an ES `contact.title` value change stays green by design: copy is pinned by AC-003-01) · format:check, lint, typecheck, test (302 passed), build green (initial JS 98.22 kB gzip)
