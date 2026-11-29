@@ -192,7 +192,7 @@ by T-00) · Written: 2026-11-28.
 
 ## Phase D — CV link check
 
-- [ ] **T-10** — Create `utils/cvLinkCheck.ts` (plan §1.8):
+- [x] **T-10** — Create `utils/cvLinkCheck.ts` (plan §1.8):
   - `evaluateCvLinkResponse`: 200 + final URL `https://drive.google.com/file/d/<id>/view` +
     `<title>` contains the file name;
   - `checkCvLinks(fetchPage = defaultFetchPage)`, which reads `cvUrl` / `CV_FILE_NAME` from
@@ -238,7 +238,7 @@ by T-00) · Written: 2026-11-28.
   · AC: AC-002-17 (enabler) · Files: `.harness/mcp.md`, `.mcp.json` · Verify:
   `ls "$LOCALAPPDATA/ms-playwright" | grep -i webkit && grep -n '"--browser", "webkit"' .mcp.json`
   · Depends on: G-Plan (D-2)
-- [ ] **T-13** (D-4 pre-approved G-Plan 2026-11-28; conditional) — Only if the T-09 result
+- [x] ~~**T-13**~~ **Skipped — not triggered** (D-4 pre-approved G-Plan 2026-11-28; conditional) — Only if the T-09 result
   fails the no-regression criterion (spec v1.2) **and** the "after" LCP element is the role,
   the stack line or the statement (if it fails with the h1 as LCP: stop and escalate; that is
   DEBT-028):
@@ -305,4 +305,6 @@ by T-00) · Written: 2026-11-28.
 - T-07 ✅ (this commit) · red first (stack line missing, 2 failed) → `npm test --prefix frontend -- src/components/sections/HeroSection.test.tsx` → 2 passed; mutation (stack after statement) → 2 failed; `grep -n "hero.stack"` → line 34 · format:check, lint, typecheck, test (256 passed), build green
 - T-08 ✅ (this commit) · red first (9 failed) → `npm test --prefix frontend -- src/components/sections/HeroSection.test.tsx` → 11 passed; mutation (Download CV moved after Get in Touch) → 3 failed; `! grep -rn "mailto:" frontend/src` → no match · fold (Playwright MCP, Chrome, `npm run dev`, boxes l,t,r,b px, primary classes, no fallback, `HeroIntro.tsx` untouched): 360×640 EN dark/light: View my work 31,541,170,590 · Download CV 182,541,314,590 (row 1, inside) · Get in Touch 111,602,235,651 (row 2) · email row 675–797; ES dark/light: 34,541,169,590 · 181,541,312,590 · 112,602,233,651; scrollY 0, scrollWidth 345 ≤ 360 in all four; 1280×720 EN/ES dark/light: CTAs one row 433–482, email row 506–592 (inside); scrollWidth 1266 · copy click (360 ES/EN, 1280 EN/ES): CTA, button and profile-link boxes identical before / "Copied!" / reverted, clipboard = PUBLIC_EMAIL · email row centered at 360 via hero-only `[&>div]:justify-center` (wraps to two lines: text 86–259, button 93–253) · format:check, lint, typecheck, test (265 passed), build green
 - T-09 ✅ (this commit) · red first (7 failed) → `npm test --prefix frontend -- src/components/sections/ContactAlternatives.test.tsx` → 7 passed; mutation (Download CV chip moved after LinkedIn) → 1 failed; `grep -cE "^\| after run [123] \|" baseline.md` → 3 · Lighthouse after (3 runs): LCP 2914 / 7252 / 4642 ms, median **4642 ms ≤ 7456 ms PASS**, CLS 0.000 all runs, LCP element = hero `h1` all runs → T-13 not triggered · bundle (clean export): initial JS 97.98 kB gzip (+1.18 kB vs 96.80), CSS 4.42 kB (+0.14), budget < 106.28 kB PASS · browser (Playwright MCP, Chrome, `npm run dev`) 360×640 and 1280×720, EN/ES, dark/light: chips Download CV → GitHub → LinkedIn, CV href per language, email + button left-aligned inside the card, scrollWidth 345 / 1266; card copy → "Copied!"/"¡Copiado!" + status K-09, clipboard = PUBLIC_EMAIL, button box unchanged, reverts after 2 s; hero copy → hero "Copied!" while card stays K-07 with empty status (independent) · format:check, lint, typecheck, test (272 passed), build green
+- T-10 ✅ (this commit) · red first (module missing) → `npm test --prefix frontend -- src/utils/cvLinkCheck.test.ts` → 12 passed; mutations: title check removed → 4 failed, always `cvUrl.en` → 2 failed, host check removed → 1 failed (test added for the /view path on another host); `! grep -n "drive.google.com/file/d/1"` cvLinkCheck.ts → no match; `checkCvLinks` returns `CvLinkReport[]` (= `CvLinkResult` + language, url) · format:check, lint, typecheck, test (284 passed), build green
+- T-13 skipped — not triggered · T-09 after-runs median 4642 ms ≤ 7456 ms, LCP element = h1 (2382fa4); per plan §1.7 T-13 does not apply
 - Spec v1.2, Hernán option A, 2026-11-28: the T-01 baseline already fails NFR-001 (median mobile LCP 6778 ms, LCP element = hero h1, `60b36f4`). AC-002-15 judges LCP as no regression (median ≤ 7456 ms, CLS ≤ 0.1, element recorded; 6-run rule); NFR-001 tracked as DEBT-028 (added by T-14), fixed in spec 004. T-09 and T-13 updated accordingly.
