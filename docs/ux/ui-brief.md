@@ -23,7 +23,7 @@
 | UI-01 | Home — Hero | Visitor | Identity, positioning, CTAs (View work, Download CV, Copy email) | FR-001, FR-010, FR-011, FR-017 | Must |
 | UI-02 | Home — Portfolio grid + cards | Visitor | Projects with kind label, actions, filter | FR-004–FR-007, FR-014–FR-016, FR-019, FR-022 | Must |
 | UI-03 | Home — About + Skills | Visitor | Bio, location, market, skills | FR-009, FR-018 | Should |
-| UI-04 | Home — Contact | Visitor | Form + CV + copy email + social links | FR-008, FR-010, FR-011 | Must |
+| UI-04 | Home — Contact | Visitor | Form + CV + copy email + social links | FR-008, FR-010, FR-011, FR-018 | Must |
 | UI-05 | Case study page (`/case-studies/<slug>`) | Visitor | Long-form narrative | FR-013, FR-021 | Must |
 | UI-06 | Architecture map modal | Visitor | Interactive map with views | FR-022 | Should |
 | UI-07 | Credentials modal (existing) | Visitor | Demo accounts | FR-006 | Should |
@@ -65,7 +65,7 @@ flowchart LR
 - **Languages:** EN (default) and ES.
 - **Dates:** "Jun–Oct 2026" style in EN, "jun–oct 2026" in ES.
 - **Currencies / units:** N/A.
-- **Time zone shown:** UTC-5 (About).
+- **Time zone shown:** UTC-5 (About, Contact).
 
 ## 8. Assets and links
 - The approved mockup: referenced in `rules/portfolio_rules.md`.
