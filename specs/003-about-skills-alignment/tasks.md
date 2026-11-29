@@ -26,7 +26,7 @@ Source: `specs/003-about-skills-alignment/plan.md` (Approved, G-Plan 2026-11-29,
 
 ## Phase 1 — Copy
 
-- [ ] **T-01** [P] — Add `portraitAlt: string` to `about` in `AppDictionary`; set
+- [x] **T-01** [P] — Add `portraitAlt: string` to `about` in `AppDictionary`; set
   `about.bioParagraphOne/Two/Three`, `about.portraitAlt`, `contact.title` and
   `contact.subtitle` in EN and ES to the exact spec §7 strings (K-01 … K-06, typographic ’).
   Tests first in `dictionaries.test.ts`: AC-003-01 (literal K-01 … K-06 per language), AC-003-02
@@ -145,3 +145,4 @@ Source: `specs/003-about-skills-alignment/plan.md` (Approved, G-Plan 2026-11-29,
 
 ## Evidence
 (filled by the implementer, one line per task: `T-NN ✅ <hash> · <command> → <result>`)
+- T-01 ✅ (this commit) · red first (6 failed: AC-003-01/02/03 en+es) → `npm test --prefix frontend -- src/i18n/dictionaries.test.ts` → 19 passed; `grep -c "AC-003-0[123]"` → 7; no "U.S." / "Full-Stack" / "Full-stack" in en.ts, es.ts · K-01 … K-06 cross-checked against the spec §7 table, 12/12 identical · mutations: EN `contact.title` "Full-Stack" → AC-003-01 + AC-003-03 red; EN `contact.subtitle` without "Girón," → AC-003-01 + AC-003-02 red; both reverted · format:check, lint, typecheck, test (299 passed), build green (initial JS 98.22 kB gzip)

@@ -46,6 +46,7 @@ export interface AppDictionary {
     bioParagraphOne: string;
     bioParagraphTwo: string;
     bioParagraphThree: string;
+    portraitAlt: string;
     skillsTitle: string;
   };
   contact: {
