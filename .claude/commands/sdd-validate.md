@@ -12,6 +12,9 @@ Spec and focus: $ARGUMENTS   (focus: compliance | e2e | quality-security)
 
 1. Read spec.md, plan.md, tasks.md and the diff `git diff main...HEAD`.
 2. Run the validation for the focus (see .harness/agents/reviewer.md). Execute; attach evidence.
-3. Write or append your section to specs/NNN-*/validation.md (template D.22) with findings
-   classified BLOCKER | MAJOR | MINOR | SUGGESTION and the Definition of Done checklist.
+3. Write your section with findings classified BLOCKER | MAJOR | MINOR | SUGGESTION and the
+   Definition of Done checklist. When focuses run in parallel, each writes only
+   `<scratchpad>/validation-<focus>.md`; the coordinator consolidates them once into
+   specs/NNN-*/validation.md (template D.22): one findings table per focus and one consolidated
+   AC → evidence table. A single focus may write its section to validation.md directly.
 4. Verdict APPROVED only with no blocker or major findings. Never modify code.

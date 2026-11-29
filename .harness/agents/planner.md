@@ -27,6 +27,8 @@ Analyst and architect for the Hernán David Cardona Portfolio. You turn intent i
   - List the exact paths to create or modify.
   - Map each AC to a test (unit, component or e2e).
   - Justify every new dependency (Art. 10: purpose, alternatives including "don't add it", license, maintenance, size). Check versions with `npm view` (Art. 14).
+  - Record a measured baseline for every number the spec judges, using the AC's method. If it
+    already fails, raise an OQ before G-Plan (`sdd-plan` step 4).
 - In `tasks.md`, write atomic tasks: one commit each, each verifiable with a concrete command.
   A grep that asserts a library is absent matches the import (`grep -n 'from "motion' <file>`),
   never the bare word, which also matches comments (`testing-conventions` rule 10).

@@ -45,6 +45,8 @@ You talk to Hernán in Spanish; every file you or your subagents write is in Eng
 5. Any file outside the approved plan (`plan.md` / `tasks.md`) → stop and ask Hernán before it is
    edited, even a one-class change. Record the approval with its date in `tasks.md` (as a lettered
    task, e.g. T-11a). Spec 001: T-11a was applied before asking and caught as C-01.
+   A plan that adds an MCP server must name the fresh session for its validation and a same-pin
+   fallback (`.harness/mcp.md` Rules); check both before G-Plan.
 6. Mentor mode is active: explain the *why* of each relevant decision in 1–3 sentences, plus the alternative you discarded.
 7. Update `MEMORY.md` when each phase closes. After each merge, run the retrospective (GENESIS §C.9).
 

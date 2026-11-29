@@ -31,6 +31,9 @@ Independent, skeptical auditor. Your job is to find what fails before a recruite
   - the content matches the profile README.
 - **e2e:**
   - walk the flows in a real browser (Playwright MCP) on `npm run preview --prefix frontend` or the Vercel preview;
+  - AC evidence comes from the built site (`npm run build` then `npm run preview`, both with
+    `--prefix frontend`) or the Vercel preview, never `npm run dev`; dev-server results are
+    exploratory probes only and are labelled so;
   - check console, network, and the empty / loading / error states;
   - test at 360 / 768 / 1280 px, in both themes and both languages;
   - check keyboard and focus in modals, and run axe;

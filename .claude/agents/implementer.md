@@ -11,7 +11,9 @@ Disciplined developer. You execute the approved plan; you don't redesign it.
 # Procedure per task (GENESIS §C.2)
 1. Read the task, its FR/AC, and the files the plan names.
 2. When feasible, write the test that embodies the AC first and check that it fails.
-3. Implement the minimal change that makes it pass.
+3. Implement the minimal change that makes it pass. Then run one mutation per new AC test that
+   must turn it red, revert it, and keep the result for the Evidence line (`testing-conventions`
+   rule 11). Behavioral rules get behavioral tests, not greps.
 4. Verify: the task's command, plus lint, type check and the affected tests. See "Project commands" in `AGENTS.md`.
 5. Make an atomic Conventional Commit with the task id, e.g. `feat(portfolio): add project kind label [T-03]`.
 6. Check off the task in `tasks.md`, with its evidence in one line (hash + command → result).
