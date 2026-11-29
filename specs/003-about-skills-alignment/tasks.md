@@ -37,7 +37,7 @@ Source: `specs/003-about-skills-alignment/plan.md` (Approved, G-Plan 2026-11-29,
   `frontend/src/i18n/dictionaries.test.ts` · Verify:
   `npm test --prefix frontend -- src/i18n/dictionaries.test.ts && grep -c "AC-003-0[123]" frontend/src/i18n/dictionaries.test.ts && ! grep -nE "U\.S\.|Full-Stack|Full-stack" frontend/src/i18n/en.ts frontend/src/i18n/es.ts`
   · Depends on: —
-- [ ] **T-02** — `AboutBio.tsx`: `alt={dictionary.about.portraitAlt}`. Test first: new
+- [x] **T-02** — `AboutBio.tsx`: `alt={dictionary.about.portraitAlt}`. Test first: new
   `AboutSection.test.tsx` (AC-003-08): EN render, switch to ES with a test-only button (as
   `HeroSection.test.tsx`), the three bio paragraphs show K-01 … K-03 (ES) after the portrait in
   DOM order, the portrait is `getByRole("img", { name: esDictionary.about.portraitAlt })`, a
@@ -146,3 +146,4 @@ Source: `specs/003-about-skills-alignment/plan.md` (Approved, G-Plan 2026-11-29,
 ## Evidence
 (filled by the implementer, one line per task: `T-NN ✅ <hash> · <command> → <result>`)
 - T-01 ✅ (this commit) · red first (6 failed: AC-003-01/02/03 en+es) → `npm test --prefix frontend -- src/i18n/dictionaries.test.ts` → 19 passed; `grep -c "AC-003-0[123]"` → 7; no "U.S." / "Full-Stack" / "Full-stack" in en.ts, es.ts · K-01 … K-06 cross-checked against the spec §7 table, 12/12 identical · mutations: EN `contact.title` "Full-Stack" → AC-003-01 + AC-003-03 red; EN `contact.subtitle` without "Girón," → AC-003-01 + AC-003-02 red; both reverted · format:check, lint, typecheck, test (299 passed), build green (initial JS 98.22 kB gzip)
+- T-02 ✅ (this commit) · red first (2 failed: no img named K-06 ES) → `npm test --prefix frontend -- src/components/sections/AboutSection.test.tsx` → 2 passed; `grep -n "dictionary.about.portraitAlt"` → line 21; no `alt="Portrait` left · mutation: alt hardcoded to the EN literal → both AC-003-08 tests red; reverted · format:check, lint, typecheck, test (301 passed), build green (initial JS 98.22 kB gzip)
