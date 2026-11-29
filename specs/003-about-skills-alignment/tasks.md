@@ -1,0 +1,147 @@
+# Tasks — Spec 003
+> [P] = parallelizable (does not share files with other pending [P] tasks).
+
+Source: `specs/003-about-skills-alignment/plan.md` (G-Plan pending) · Spec: `spec.md` v1.3
+(Approved, G-Spec 2026-11-29, Hernán) · Written: 2026-11-29.
+
+**Conventions for every task**
+- One task = one commit: `<type>(<scope>): <description> [T-NN]`, ending with the attribution
+  line from the session. Branch `feat/003-about-skills-alignment`; never push without asking.
+- All `Verify` commands run from the repository root in Git Bash.
+- Every code task (T-01, T-02, T-04, T-05, T-06) also passes, with `--prefix frontend`:
+  `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`
+  (AGENTS.md; AC-003-11). They are implied and not repeated in each `Verify`. T-05 also records
+  the initial JS gzip from the build output in Evidence (< 106.28 kB; baseline 98.04 kB).
+- Write the failing test first (GENESIS §C.2), then the change; the commit holds both.
+- Tests follow `testing-conventions` (AC id in `describe` / `it`, `fireEvent` only, no network,
+  real `LanguageProvider`). AC-003-01 and AC-003-05 / -06 use literal expected values on
+  purpose (plan §1.1, §6.2). Strings follow `i18n-dictionaries`; data follows `project-data`
+  conventions for icons; classes follow `ui-tokens-motion` (Tailwind scale and tokens only).
+- Browser evidence uses `npm run build --prefix frontend && npm run preview --prefix frontend`,
+  never `npm run dev`; stop the preview by PID.
+- [P] is logical only. Commit-producing agents run **one at a time** in this checkout.
+- **Files:** each task lists every file it may touch. Any other file → stop and ask Hernán
+  first; record the dated approval here as a lettered task (coordinator Procedure 5).
+- ⛔ T-05 waits for G-Plan decision D-1 (A = classes as below; B = keep `gap-3` below `sm`).
+
+## Phase 1 — Copy
+
+- [ ] **T-01** [P] — Add `portraitAlt: string` to `about` in `AppDictionary`; set
+  `about.bioParagraphOne/Two/Three`, `about.portraitAlt`, `contact.title` and
+  `contact.subtitle` in EN and ES to the exact spec §7 strings (K-01 … K-06, typographic ’).
+  Tests first in `dictionaries.test.ts`: AC-003-01 (literal K-01 … K-06 per language), AC-003-02
+  (joined `about` / `contact` groups contain "Girón, Colombia (UTC-5)" and "the US, Canada and
+  LATAM" / "Estados Unidos, Canadá y LATAM"), AC-003-03 (no leaf contains "U.S."; every
+  `/full[\s-]?stack/gi` match equals "Full Stack") · AC: AC-003-01, AC-003-02, AC-003-03 ·
+  Files: `frontend/src/types/i18n.ts`, `frontend/src/i18n/en.ts`, `frontend/src/i18n/es.ts`,
+  `frontend/src/i18n/dictionaries.test.ts` · Verify:
+  `npm test --prefix frontend -- src/i18n/dictionaries.test.ts && grep -c "AC-003-0[123]" frontend/src/i18n/dictionaries.test.ts && ! grep -nE "U\.S\.|Full-Stack|Full-stack" frontend/src/i18n/en.ts frontend/src/i18n/es.ts`
+  · Depends on: —
+- [ ] **T-02** — `AboutBio.tsx`: `alt={dictionary.about.portraitAlt}`. Test first: new
+  `AboutSection.test.tsx` (AC-003-08): EN render, switch to ES with a test-only button (as
+  `HeroSection.test.tsx`), the three bio paragraphs show K-01 … K-03 (ES) after the portrait in
+  DOM order, the portrait is `getByRole("img", { name: esDictionary.about.portraitAlt })`, a
+  skill label is unchanged, the section node is the same (stayed mounted); with
+  `portfolio-language = "es"` stored, the first render is in ES · AC: AC-003-08 · Files:
+  `frontend/src/components/sections/AboutBio.tsx`,
+  `frontend/src/components/sections/AboutSection.test.tsx` · Verify:
+  `npm test --prefix frontend -- src/components/sections/AboutSection.test.tsx && grep -n "dictionary.about.portraitAlt" frontend/src/components/sections/AboutBio.tsx && ! grep -n 'alt="Portrait' frontend/src/components/sections/AboutBio.tsx`
+  · Depends on: T-01
+- [ ] **T-06** — New `ContactSection.test.tsx` (AC-003-09): `vi.stubEnv("VITE_TURNSTILE_SITE_KEY",
+  "")` in `beforeEach`, `vi.unstubAllEnvs()` in `afterEach`; render inside `LanguageProvider`
+  in EN, then switch to ES; the level-2 heading equals `contact.title` and the subtitle text
+  equals `contact.subtitle` in the active language. Test only; no component change · AC:
+  AC-003-09 · Files: `frontend/src/components/sections/ContactSection.test.tsx` · Verify:
+  `npm test --prefix frontend -- src/components/sections/ContactSection.test.tsx && grep -c "AC-003-09" frontend/src/components/sections/ContactSection.test.tsx`
+  · Depends on: T-01
+
+## Phase 2 — Skills
+
+- [ ] **T-03** [P] — Add the 4 Simple Icons files (plan §1.3): for each slug in `vercel railway
+  jest postman`, `curl -s https://cdn.jsdelivr.net/npm/simple-icons@16.37.0/icons/<slug>.svg`
+  saved unchanged as `<slug>.svg`, and a copy with `fill="white"` added on the `<svg>` element
+  as `<slug>-dark.svg` (ASM-001-16). No other file · AC: AC-003-04 (files) · Files:
+  `frontend/public/assets/icons/tech/{vercel,railway,jest,postman}.svg`,
+  `frontend/public/assets/icons/tech/{vercel,railway,jest,postman}-dark.svg` · Verify:
+  `cd frontend/public/assets/icons/tech && for s in vercel railway jest postman; do curl -s https://cdn.jsdelivr.net/npm/simple-icons@16.37.0/icons/$s.svg | cmp - $s.svg && grep -o '<svg[^>]*>' $s-dark.svg | grep -q 'fill="white"' && ! grep -qE '#[0-9a-fA-F]{3,8}' $s.svg $s-dark.svg || exit 1; done && echo ICONS-OK`
+  · Depends on: —
+- [ ] **T-04** — Replace `skills` with the 36 entries of spec §6, in that order, with explicit
+  `iconPath` / `iconPathDark` (plan §1.2; today's 16 ids kept). Test first: new
+  `data/skills.test.ts`:
+  - AC-003-04: unique ids and labels; every path exists under `frontend/public`; a literal
+    id → `{ iconPath, iconPathDark }` table from §6 equals the data (AWS and LLM tool calling →
+    `generic-tech`; Spring Boot and JavaScript → no `iconPathDark`); only `javascript` uses
+    `javascript.svg`; the 8 new SVGs: light `<svg>` tag has no `fill`, dark tag has
+    `fill="white"`, no hex color;
+  - AC-003-05: the 36 README labels hardcoded, grouped as on the README, with commit `20ff39c` in
+    a comment; set equality with the labels; `enDictionary.hero.stack` split on " · " and "/"
+    plus "Prisma" ⊂ labels;
+  - AC-003-06: a separate ordered literal list (§6) equals `skills.map((skill) => skill.label)`.
+  · AC: AC-003-04, AC-003-05, AC-003-06 · Files: `frontend/src/data/skills.ts`,
+  `frontend/src/data/skills.test.ts` · Verify:
+  `npm test --prefix frontend -- src/data/skills.test.ts && test "$(grep -c 'id: "' frontend/src/data/skills.ts)" -eq 36 && grep -c "AC-003-0[456]" frontend/src/data/skills.test.ts`
+  · Depends on: T-03
+- [ ] **T-05** ⛔ (D-1) — `AboutSkillsGrid.tsx`: chip class mobile-first
+  `px-3 py-1.5 text-xs` with `sm:px-4 sm:py-2 sm:text-sm` (rest of the class unchanged, class
+  order per the constitution); grid `gap-2 sm:gap-3` (D-1 = A; with D-1 = B, `gap-3`);
+  `SKILL_CHIP_STEP_SECONDS = 0.015`. Test first: new `AboutSkillsGrid.test.tsx` (AC-003-07),
+  inside `LanguageProvider`: each label appears once, in `skills` order (`compareDocumentPosition`);
+  `getAllByAltText(\`${label} icon\`)` returns exactly two images, `.theme-icon-dark` with `src`
+  = `iconPathDark ?? iconPath` and `.theme-icon-light` with `src` = `iconPath`; 72 chip images
+  in total; each chip's class contains `text-xs` and `sm:text-sm` · AC: AC-003-07 (and the
+  class-level part of the CL-03 check in AC-003-10) · Files:
+  `frontend/src/components/sections/AboutSkillsGrid.tsx`,
+  `frontend/src/components/sections/AboutSkillsGrid.test.tsx` · Verify:
+  `npm test --prefix frontend -- src/components/sections/AboutSkillsGrid.test.tsx && grep -n "SKILL_CHIP_STEP_SECONDS = 0.015" frontend/src/components/sections/AboutSkillsGrid.tsx && grep -n "sm:text-sm" frontend/src/components/sections/AboutSkillsGrid.tsx && grep -n "gap-2 sm:gap-3" frontend/src/components/sections/AboutSkillsGrid.tsx`
+  (with D-1 = B, the last grep is `grep -n "gap-3" …`) · Depends on: T-04, G-Plan (D-1)
+
+## Phase 3 — Docs
+
+- [ ] **T-07** — `docs/roadmap.md` (CL-08, CL-09, CL-10, CL-17):
+  - DEBT-010: update the count: "34 on `f4a3451` (spec 002 added 2 hero elements); after spec
+    003: <N>", where N is measured on build + preview at 1280×720 with emulated reduced motion
+    (elements with a non-identity computed transform after scrolling through every section,
+    1500 ms per section, as `specs/000-quality-baseline/visual-baseline.md` item 9; expected
+    54). Record the command and N in Evidence;
+  - DEBT-027: add "the skill chips (`accent-cyan` on `surface-muted`, light hover 3.14:1, spec
+    003)";
+  - new row DEBT-029: mixed icon styles on the skills grid and cards (JavaScript, Spring Boot,
+    MySQL are color logos among monochrome Simple Icons glyphs; Spring Data JPA uses
+    `spring.svg` while the README badge shows Hibernate) · Impact: visual inconsistency · Proposal:
+    monochrome Simple Icons files (and the Hibernate glyph) in spec 004 or later · Open.
+  · AC: — (spec §2 Docs) · Files: `docs/roadmap.md` · Verify:
+  `grep -E "^\| DEBT-010 \|.*spec 003" docs/roadmap.md && grep -E "^\| DEBT-027 \|.*3\.14:1" docs/roadmap.md && grep -E "^\| DEBT-029 \|.*Hibernate.*\| Open \|$" docs/roadmap.md`
+  · Depends on: T-05
+- [ ] **T-08** [P] — `docs/ux/ui-brief.md` (CL-13): UI-04 FR column
+  "FR-008, FR-010, FR-011, FR-018"; §7 "Time zone shown: UTC-5 (About, Contact)." · AC: — (spec
+  §2 Docs) · Files: `docs/ux/ui-brief.md` · Verify:
+  `grep -n "FR-008, FR-010, FR-011, FR-018" docs/ux/ui-brief.md && grep -n "Time zone shown:\*\* UTC-5 (About, Contact)" docs/ux/ui-brief.md`
+  · Depends on: —
+
+## Phase 4 — Validation and G-Merge
+
+- Validation (not a task; `/sdd-validate 003`, three focuses in parallel, plan §6.3 – §6.4):
+  AC-003-10 on build + preview, compared with plan §6.1; mutation spot-checks M1 … M5.
+- [ ] **T-09** — At G-Merge: `docs/traceability.md` rows: FR-009 → AC-003-04, AC-003-07,
+  tests `frontend/src/data/skills.test.ts`, `frontend/src/components/sections/AboutSkillsGrid.test.tsx`,
+  status tested (spec 003); FR-018 → AC-003-01 … AC-003-11, tests `dictionaries.test.ts`,
+  `skills.test.ts`, `AboutSkillsGrid.test.tsx`, `AboutSection.test.tsx`,
+  `ContactSection.test.tsx`, AC-003-10 manual, status implemented · AC: — (spec §2 Docs) ·
+  Files: `docs/traceability.md` · Verify:
+  `grep -E "^\| FR-009 \|.*AC-003-07" docs/traceability.md && grep -E "^\| FR-018 \|.*AC-003-01" docs/traceability.md`
+  · Depends on: validation APPROVED
+
+## AC coverage
+| AC | Task(s) |
+|---|---|
+| AC-003-01, AC-003-02, AC-003-03 | T-01 |
+| AC-003-04 | T-03 (files), T-04 (test) |
+| AC-003-05, AC-003-06 | T-04 |
+| AC-003-07 | T-05 |
+| AC-003-08 | T-02 |
+| AC-003-09 | T-06 |
+| AC-003-10 | Validation (manual, one-off NFR-007 exception) |
+| AC-003-11 | Every code task (five commands) + CI |
+
+## Evidence
+(filled by the implementer, one line per task: `T-NN ✅ <hash> · <command> → <result>`)
