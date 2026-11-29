@@ -16,4 +16,4 @@
 
 ## Segregation of duties and auditing
 - Actions that require dual approval: N/A — single-owner project.
-- Actions that generate an audit log entry: contact message creation stores `submittedAt`, `sourceIp` and `userAgent`. No other auditing applies (N/A — no authenticated users).
+- Actions that generate an audit log entry: contact message creation stores `submittedAt`. `sourceIp` and `userAgent` are not stored (OQ-005, DEBT-008). No other auditing applies (N/A — no authenticated users).

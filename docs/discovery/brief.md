@@ -114,7 +114,8 @@ Version: 1.0 · Status: Approved (G-Brief, 2026-11-26) · Date: 2026-11-26
     appears on their GitHub profile.
   - The demo credentials are public accounts with fictional data, published on purpose. They are
     not secrets (Art. 8 does not apply).
-  - The contact messages hold personal data (name, email). There is no retention policy (OQ-005).
+  - The contact messages hold personal data (name, email). They are kept for 90 days, then
+    deleted automatically (OQ-005, resolved 2026-11-29; NFR-014, applied in spec 009).
 - **Migration.** N/A.
 
 ## 7. Integrations
@@ -224,5 +225,5 @@ Version: 1.0 · Status: Approved (G-Brief, 2026-11-26) · Date: 2026-11-26
 | OQ-002 | Implementation of the maps: embed the existing HTML or build a native component from the `.architecture.json`? | Spec 007 (PO-12) | Hernán | G3 (ADR-0004) | Native React component (ADR-0004 Option A, 2026-11-26) |
 | OQ-003 | Should `oakfern_bank_dashboard` (technical assessment, Nov 2026) be added to the portfolio? | Roadmap | Hernán | G-Brief | No — out of scope; future idea in roadmap (2026-11-26) |
 | OQ-004 | Should the frontend move to `hernan-cardona.com` (custom domain)? It affects canonical URLs and `og:url` | Spec 004 | Hernán | Before spec 004 | Not now — `vercel.app` stays canonical; future idea in roadmap (2026-11-26) |
-| OQ-005 | What is the retention policy for the contact messages stored in MySQL? | NFR privacy | Hernán | G3 | |
+| OQ-005 | What is the retention policy for the contact messages stored in MySQL? | NFR privacy | Hernán | G3 | 90 days, then automatic deletion — resolved 2026-11-29. The email delivered to Hernán is the permanent archive; the DB copy is only a delivery-failure backup (spec 009 relies on "the message is already stored"). Data minimization: Colombian Ley 1581 de 2012 (finality and temporality principles) and GDPR for any EU senders. Discarded: keep forever (duplicates the email, more breach exposure); no DB storage (loses the backup spec 009 needs); 30 days (too little margin if Hernán does not check for a while). `sourceIp` and `userAgent` are not stored (DEBT-008). Implementation (scheduled deletion, form notice) in spec 009 (NFR-014) |
 | OQ-006 | What do "BA-5" and "LI-6" refer to in the external backlog? Assumed: LI-6 = the LinkedIn recommendation from the Sushi Burrito owner | — | Hernán | G-Brief | Confirmed: LI-6 = LinkedIn recommendation; BA-5 = location/market, resolved by ASM-006 (2026-11-26) |

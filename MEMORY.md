@@ -1,12 +1,11 @@
-# MEMORY — Hernán David Cardona Portfolio  (≤ 50 lines · updated: 2026-11-29, spec 002 closed)
+# MEMORY — Hernán David Cardona Portfolio  (≤ 50 lines · updated: 2026-11-29, OQ-005 resolved)
 
 ## Current status
 - **Stage:** G6 · Spec 002 **Implemented** (G-Merge 2026-11-29, PR #10 `3f01bc8`, prod verified;
   first `cv-link-check` run 46225856773 green). Spec 001 Implemented 2026-11-27 (PR #8).
 - Next: spec 003 About and Skills alignment (PO-8, FR-018) via `/feature`. It must also fix
   "U.S. & Canada" → US, Canada and LATAM and the "Full-Stack" spelling (spec 002 D-1, CL-15).
-- Spec 002 retrospective: harness improvements H-1…H-7 APPLIED 2026-11-29 (`9f6bc05`,
-  approved by Hernán; adapters regenerated).
+- Spec 002 retrospective H-1…H-7 APPLIED 2026-11-29 (`9f6bc05`, approved; adapters regenerated).
 - Debts for spec 004: DEBT-021…028 (a11y, navbar 360 px, copy errors, light hover AA, LCP).
   Owner follow-ups OF-2…OF-4 open in `docs/roadmap.md`.
 - **main is protected** since 2026-11-26: required checks `frontend`, `api`; PR required (0
@@ -16,6 +15,7 @@
 - ADR-0003: custom Vite SSG (Option C); React 18 and Vite 5 stay; upgrade optional (DEBT-007).
 - ADR-0004: native SVG architecture maps for all 4 projects (PO-12, new scope).
 - Mail: Resend primary; nodemailer must become a runtime fallback (spec 009, DEBT-020).
+- OQ-005 (2026-11-29): contact messages kept 90 days, then auto-deleted; no IP/UA (spec 009).
 - CV: Drive `/view` links by language (BR-005, ASM-009 confirmed). Email: copy button, no mailto.
 - Mobile LCP fails NFR-001 before any change (h1 fade-in after CSR bundle): specs judge LCP as
   no-regression vs baseline until spec 004 fixes it (DEBT-028).
@@ -47,4 +47,4 @@
   verify steps, preview not dev, MCP fresh session, Git Bash coverage, mutation, parallel validate.
 
 ## Active blockers and open questions
-- OQ-005: retention policy for contact messages.
+- None.
