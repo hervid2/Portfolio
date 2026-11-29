@@ -1,7 +1,7 @@
 # Tasks — Spec 003
 > [P] = parallelizable (does not share files with other pending [P] tasks).
 
-Source: `specs/003-about-skills-alignment/plan.md` (G-Plan pending) · Spec: `spec.md` v1.3
+Source: `specs/003-about-skills-alignment/plan.md` (Approved, G-Plan 2026-11-29, Hernán: D-1 = A) · Spec: `spec.md` v1.3
 (Approved, G-Spec 2026-11-29, Hernán) · Written: 2026-11-29.
 
 **Conventions for every task**
@@ -22,7 +22,7 @@ Source: `specs/003-about-skills-alignment/plan.md` (G-Plan pending) · Spec: `sp
 - [P] is logical only. Commit-producing agents run **one at a time** in this checkout.
 - **Files:** each task lists every file it may touch. Any other file → stop and ask Hernán
   first; record the dated approval here as a lettered task (coordinator Procedure 5).
-- ⛔ T-05 waits for G-Plan decision D-1 (A = classes as below; B = keep `gap-3` below `sm`).
+- G-Plan decision D-1 = A (Hernán, 2026-11-29): T-05 uses `text-xs px-3 py-1.5` and `gap-2` below `sm`.
 
 ## Phase 1 — Copy
 
@@ -81,9 +81,9 @@ Source: `specs/003-about-skills-alignment/plan.md` (G-Plan pending) · Spec: `sp
   `frontend/src/data/skills.test.ts` · Verify:
   `npm test --prefix frontend -- src/data/skills.test.ts && test "$(grep -c 'id: "' frontend/src/data/skills.ts)" -eq 36 && grep -c "AC-003-0[456]" frontend/src/data/skills.test.ts`
   · Depends on: T-03
-- [ ] **T-05** ⛔ (D-1) — `AboutSkillsGrid.tsx`: chip class mobile-first
+- [ ] **T-05** (D-1 = A, approved G-Plan 2026-11-29) — `AboutSkillsGrid.tsx`: chip class mobile-first
   `px-3 py-1.5 text-xs` with `sm:px-4 sm:py-2 sm:text-sm` (rest of the class unchanged, class
-  order per the constitution); grid `gap-2 sm:gap-3` (D-1 = A; with D-1 = B, `gap-3`);
+  order per the constitution); grid `gap-2 sm:gap-3` (D-1 = A);
   `SKILL_CHIP_STEP_SECONDS = 0.015`. Test first: new `AboutSkillsGrid.test.tsx` (AC-003-07),
   inside `LanguageProvider`: each label appears once, in `skills` order (`compareDocumentPosition`);
   `getAllByAltText(\`${label} icon\`)` returns exactly two images, `.theme-icon-dark` with `src`
@@ -93,7 +93,7 @@ Source: `specs/003-about-skills-alignment/plan.md` (G-Plan pending) · Spec: `sp
   `frontend/src/components/sections/AboutSkillsGrid.tsx`,
   `frontend/src/components/sections/AboutSkillsGrid.test.tsx` · Verify:
   `npm test --prefix frontend -- src/components/sections/AboutSkillsGrid.test.tsx && grep -n "SKILL_CHIP_STEP_SECONDS = 0.015" frontend/src/components/sections/AboutSkillsGrid.tsx && grep -n "sm:text-sm" frontend/src/components/sections/AboutSkillsGrid.tsx && grep -n "gap-2 sm:gap-3" frontend/src/components/sections/AboutSkillsGrid.tsx`
-  (with D-1 = B, the last grep is `grep -n "gap-3" …`) · Depends on: T-04, G-Plan (D-1)
+  · Depends on: T-04
 
 ## Phase 3 — Docs
 

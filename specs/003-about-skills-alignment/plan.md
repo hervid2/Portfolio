@@ -1,6 +1,6 @@
 # Plan — Spec 003
 Spec: `specs/003-about-skills-alignment/spec.md` v1.3 (Approved, G-Spec 2026-11-29, Hernán) ·
-Planned: 2026-11-29 · Status: Draft (G-Plan pending) · Branch: `feat/003-about-skills-alignment`
+Planned: 2026-11-29 · Status: Approved (G-Plan 2026-11-29, Hernán; D-1 = A) · Branch: `feat/003-about-skills-alignment`
 at `f4a3451`
 
 Checked on 2026-11-29 (Art. 14):
@@ -187,4 +187,4 @@ touched.
 ## 10. Decisions for Hernán at G-Plan
 | ID | Decision | Options | Recommended |
 |---|---|---|---|
-| D-1 | The measured compact grid is 553 px (with a 15 px desktop scrollbar) and 478 px (no scrollbar, as on a phone) at 360 px: at or below the ~550–650 px target, under the 700 px limit | A: accept `text-xs px-3 py-1.5` + `gap-2` as decided in CL-03. B: keep `gap-3` below `sm` to land closer to the target (the reviewer measured 650 px with the 15 px scrollbar for `text-xs px-3 py-1.5` alone, CL-03) | **A**: shorter is better for a recruiter on a phone; 700 px is the limit, 550–650 was an estimate |
+| D-1 | The measured compact grid is 553 px (with a 15 px desktop scrollbar) and 478 px (no scrollbar, as on a phone) at 360 px: at or below the ~550–650 px target, under the 700 px limit | A: accept `text-xs px-3 py-1.5` + `gap-2` as decided in CL-03. B: keep `gap-3` below `sm` to land closer to the target (the reviewer measured 650 px with the 15 px scrollbar for `text-xs px-3 py-1.5` alone, CL-03) | **A**: shorter is better for a recruiter on a phone; 700 px is the limit, 550–650 was an estimate. **Resolved 2026-11-29 (G-Plan, Hernán): A** — `text-xs px-3 py-1.5`, `gap-2` below `sm`; 478 px phone / 553 px with scrollbar, limit 700 px |
