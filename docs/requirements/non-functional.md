@@ -19,5 +19,5 @@
 | NFR-010 | Security | Contact API hardening (existing) | Helmet headers; CORS allow-list; 5 req / 15 min / IP; Zod validation; no stack traces in prod | Existing scripts + review | Must |
 | NFR-011 | Security | Embedded/external content is contained | External links `rel="noopener noreferrer"`; any iframe uses `sandbox` with minimum permissions | Review + lint rule | Must |
 | NFR-012 | Compatibility | Evergreen browsers | Last 2 versions of Chrome, Edge, Firefox, Safari; widths 360–1920 px | e2e on desktop + mobile viewports | Must |
-| NFR-013 | Reliability | External links stay alive | CV, live demo, repo and diagram URLs return 2xx/3xx | Link check (manual per release; automation decided in spec 002) | Should |
+| NFR-013 | Reliability | External links stay alive | CV, live demo, repo and diagram URLs return 2xx/3xx | CV URLs: weekly scheduled check + `workflow_dispatch` (`cv-link-check.yml`, spec 002) and manual per release; live demo, repo and diagram URLs: manual per release (demo audit) | Should |
 | NFR-014 | Security / privacy | Contact data retention | Retention period for `contact_messages` defined and applied (OQ-005) | Review | Could |

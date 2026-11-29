@@ -82,6 +82,13 @@ Set up in spec 000. Conventions (test names with AC ids, fakes, jsdom shims): th
   `coverage-frontend` / `coverage-api`), `build`, then guards (DEBT-005, `no-console` disables,
   this bundle baseline, harness docs, Prettier parity). Both jobs are required
   status checks on `main` (branch protection, AC-000-11, since 2026-11-26).
+- **Live CV link check** (spec 002, NFR-013) — outside `npm test`, because it needs the network.
+  The pure logic `frontend/src/utils/cvLinkCheck.ts` is unit-tested with a fake fetch
+  (`cvLinkCheck.test.ts`, in the normal suite). The live runner `cvLinkCheck.live.ts` runs only
+  with `frontend/vitest.links.config.ts` (Node environment, `include: src/**/*.live.ts`, no
+  coverage) through `npm run check:cv-links --prefix frontend`. The workflow
+  `.github/workflows/cv-link-check.yml` runs it weekly (Mondays 13:00 UTC) and on
+  `workflow_dispatch`; it is not a required check. It is also run by hand before each release.
 - **e2e** — Playwright with axe on desktop and mobile viewports: spec 004, together with the
   check that pre-rendered HTML holds the content (NFR-005). Not part of spec 000.
 

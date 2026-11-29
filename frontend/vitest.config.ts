@@ -19,7 +19,13 @@ export default mergeConfig(
         reporter: ["text", "lcov"],
         reportsDirectory: "./coverage",
         include: ["src/**/*.{ts,tsx}"],
-        exclude: ["src/**/*.test.{ts,tsx}", "src/test/**", "**/*.d.ts", "src/main.tsx"]
+        exclude: [
+          "src/**/*.test.{ts,tsx}",
+          "src/**/*.live.ts",
+          "src/test/**",
+          "**/*.d.ts",
+          "src/main.tsx"
+        ]
       }
     }
   })

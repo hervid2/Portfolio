@@ -5,6 +5,12 @@
       "command": "npx",
       "args": ["-y", "@playwright/mcp@0.0.86"],
       "env": {}
+    },
+    "playwright-webkit": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "@playwright/mcp@0.0.86", "--browser", "webkit", "--isolated"],
+      "env": {}
     }
   }
 }

@@ -2,10 +2,23 @@ import { motion } from "motion/react";
 import { HeroActions } from "@/components/sections/HeroActions";
 import { HeroIntro } from "@/components/sections/HeroIntro";
 import { HeroProfileLinks } from "@/components/sections/HeroProfileLinks";
-import { createStaggerContainer, LAYOUT_SPRING, REPLAY_VIEWPORT } from "@/utils/motionPresets";
+import { CopyEmailControl } from "@/components/ui/CopyEmailControl";
+import {
+  createStaggerContainer,
+  fadeUpVariants,
+  LAYOUT_SPRING,
+  REPLAY_VIEWPORT
+} from "@/utils/motionPresets";
 
 /**
- * Renders hero section with profile headline and CTA buttons.
+ * Centers the copy-email control in the hero column. `[&>div]:justify-center` also centers the
+ * email text and the button when they wrap onto two lines at 360 px; the contact card keeps
+ * its own left alignment because these classes are passed by the hero only.
+ */
+const HERO_EMAIL_ROW_CLASSES = "items-center [&>div]:justify-center";
+
+/**
+ * Renders hero section with profile headline, CTAs, the copy-email row and profile links.
  *
  * The hero shares the site-wide spring, travel distance and stagger rhythm with
  * the rest of the page, but not the card hover treatment, which belongs to
@@ -42,6 +55,9 @@ export function HeroSection(): JSX.Element {
         >
           <HeroIntro />
           <HeroActions />
+          <motion.div variants={fadeUpVariants} className="mt-6 flex justify-center">
+            <CopyEmailControl className={HERO_EMAIL_ROW_CLASSES} />
+          </motion.div>
           <HeroProfileLinks />
         </motion.div>
       </motion.div>
