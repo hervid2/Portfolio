@@ -280,7 +280,7 @@ by T-00) · Written: 2026-11-28.
   · AC: — · Files: `docs/glossary.md`, `docs/architecture/overview.md`, `AGENTS.md` · Verify:
   `grep -n "CV link check" docs/glossary.md && grep -n "check:cv-links" AGENTS.md docs/architecture/overview.md`
   (CI's AC-000-12 harness guard stays green) · Depends on: T-11
-- [ ] **T-16** — Add the `docs/traceability.md` rows FR-010, FR-011, FR-017: the ACs, the test
+- [x] **T-16** — Add the `docs/traceability.md` rows FR-010, FR-011, FR-017: the ACs, the test
   files from plan §6, and the manual ACs pointing to `validation.md`. Status "🧪 Tested (spec
   002)", to be confirmed at G-Merge · AC: — (DoD) · Files: `docs/traceability.md` · Verify:
   `grep -nE "^\| FR-01(0|1|7) \|.*002.*AC-002" docs/traceability.md | wc -l` → 3 · Depends on:
@@ -311,4 +311,5 @@ by T-00) · Written: 2026-11-28.
 - T-13 skipped — not triggered · T-09 after-runs median 4642 ms ≤ 7456 ms, LCP element = h1 (2382fa4); per plan §1.7 T-13 does not apply
 - T-14 ✅ (this commit) · `grep -n "ASM-009.*Confirmed" docs/discovery/brief.md` → line 215; `grep -cE "^\| DEBT-02[678] \|" docs/roadmap.md` → 3; `grep -n "cv-link-check.yml" docs/requirements/non-functional.md` → line 22 (NFR-013) · docs only: frontend `format:check` globs do not cover `docs/*.md`, no code checks needed
 - T-15 ✅ (this commit) · `grep -n "CV link check" docs/glossary.md` → line 22; `grep -n "check:cv-links" AGENTS.md docs/architecture/overview.md` → AGENTS.md:62, overview.md:89 (Testing strategy) · AC-000-12 harness guard (ci.yml commands run locally) → OK; new AGENTS.md row 96 chars · docs only: no code checks needed
+- T-16 ✅ (this commit) · `grep -nE "^\| FR-01(0|1|7) \|.*002.*AC-002" docs/traceability.md | wc -l` → 3 · every referenced file exists (8 test files, `cvLinkCheck.live.ts`, `cv-link-check.yml`); `specs/002-hero-contact-ctas/validation.md` pending (reviewers) · AC sets match each test file's AC ids (grep) · docs only: no code checks needed
 - Spec v1.2, Hernán option A, 2026-11-28: the T-01 baseline already fails NFR-001 (median mobile LCP 6778 ms, LCP element = hero h1, `60b36f4`). AC-002-15 judges LCP as no regression (median ≤ 7456 ms, CLS ≤ 0.1, element recorded; 6-run rule); NFR-001 tracked as DEBT-028 (added by T-14), fixed in spec 004. T-09 and T-13 updated accordingly.
