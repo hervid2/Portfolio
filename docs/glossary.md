@@ -19,6 +19,7 @@
 | Map view | `ArchitectureView` | A named guided focus over a subset of nodes (e.g. "A request") | Tour, step | FlyWorkFlow Archify JSON |
 | Testimonial | `Testimonial` | A short authorized quote from a client with name and role | Review, recommendation (in code) | PO-11 |
 | CV | `cvUrl` | The curriculum vitae PDF in the active language, hosted on Google Drive | Resume (in code, use `cv`) | PO-1 |
+| CV link check | `checkCvLinks` (`frontend/src/utils/cvLinkCheck.ts`); workflow `.github/workflows/cv-link-check.yml` | The scheduled (weekly) and manual check of the two CV URLs (EN, ES) under spec 002 §8.2: each must return 200 on the Drive `/view` page of the expected file id, with the expected file name in its `<title>`. Run with `npm run check:cv-links --prefix frontend`; it needs the network and is not part of `npm test` | CV ping, link test | Spec 002, NFR-013 |
 | Public email | `PUBLIC_EMAIL` | The contact email shown with a copy button | Mail | PO-1 |
 | Skill | `Skill` (`frontend/src/types/skill.ts`) | A technology shown in the About → Skills grid | Tech, tool | Existing code |
 | Language | `Language` = `"en" \| "es"` | UI language; persisted preference | Locale (in code), lang | Existing code |

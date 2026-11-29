@@ -270,7 +270,7 @@ by T-00) · Written: 2026-11-28.
   `docs/roadmap.md`, `docs/requirements/non-functional.md` · Verify:
   `grep -n "ASM-009.*Confirmed" docs/discovery/brief.md && grep -cE "^\| DEBT-02[678] \|" docs/roadmap.md`
   → 3 `&& grep -n "cv-link-check.yml" docs/requirements/non-functional.md` · Depends on: —
-- [ ] **T-15** — Make the harness docs:
+- [x] **T-15** — Make the harness docs:
   - `docs/glossary.md`: a "CV link check" row;
   - `docs/architecture/overview.md` "Testing strategy": the live link check, its config, script
     and workflow;
@@ -310,4 +310,5 @@ by T-00) · Written: 2026-11-28.
 - T-12 ✅ (this commit) · `npm view @playwright/mcp@0.0.86 dependencies` → playwright / playwright-core `1.66.0-alpha-2026-11-18` (pin re-verified) · `npx -y playwright@1.66.0-alpha-2026-11-18 install webkit` (run in a scratch dir) → WebKit 27.2 (rev 2395, 62.8 MiB) in `%LOCALAPPDATA%\ms-playwright\webkit-2395` · launch: `npx -y playwright@1.66.0-alpha-2026-11-18 screenshot --browser webkit data:… ` → exit 0, page rendered · verify `ls … | grep -i webkit` → `webkit-2395/`; `grep -n '"--browser", "webkit"' .mcp.json` → line 12 · sync changed only `.mcp.json` (idempotent on re-run); no repo dependency added · the `playwright-webkit` server loads only after a session restart/reconnect: AC-002-17 runs in a fresh session
 - T-13 skipped — not triggered · T-09 after-runs median 4642 ms ≤ 7456 ms, LCP element = h1 (2382fa4); per plan §1.7 T-13 does not apply
 - T-14 ✅ (this commit) · `grep -n "ASM-009.*Confirmed" docs/discovery/brief.md` → line 215; `grep -cE "^\| DEBT-02[678] \|" docs/roadmap.md` → 3; `grep -n "cv-link-check.yml" docs/requirements/non-functional.md` → line 22 (NFR-013) · docs only: frontend `format:check` globs do not cover `docs/*.md`, no code checks needed
+- T-15 ✅ (this commit) · `grep -n "CV link check" docs/glossary.md` → line 22; `grep -n "check:cv-links" AGENTS.md docs/architecture/overview.md` → AGENTS.md:62, overview.md:89 (Testing strategy) · AC-000-12 harness guard (ci.yml commands run locally) → OK; new AGENTS.md row 96 chars · docs only: no code checks needed
 - Spec v1.2, Hernán option A, 2026-11-28: the T-01 baseline already fails NFR-001 (median mobile LCP 6778 ms, LCP element = hero h1, `60b36f4`). AC-002-15 judges LCP as no regression (median ≤ 7456 ms, CLS ≤ 0.1, element recorded; 6-run rule); NFR-001 tracked as DEBT-028 (added by T-14), fixed in spec 004. T-09 and T-13 updated accordingly.

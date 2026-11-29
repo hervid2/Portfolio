@@ -59,6 +59,7 @@ Run from the repository root.
 | Install dependencies | `npm ci --prefix frontend` · `npm ci --prefix api` |
 | Development environment | `npm run dev --prefix frontend` (port 5173) · `npm run dev --prefix api` (port 4000) |
 | Tests (all / one file) | `npm test --prefix frontend` · `npm test --prefix frontend -- <path>` · `npm test --prefix api` |
+| CV link check | `npm run check:cv-links --prefix frontend` (network; weekly CI, per release) |
 | Lint | `npm run lint --prefix frontend` · `npm run lint --prefix api` |
 | Format / format check | `npm run format --prefix <pkg>` · `npm run format:check --prefix <pkg>` (`frontend` or `api`) |
 | Type check | `npm run typecheck --prefix frontend` · `npm run typecheck --prefix api` |
