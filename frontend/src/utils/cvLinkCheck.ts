@@ -104,6 +104,7 @@ export function evaluateCvLinkResponse(
 /**
  * Fetches a page with the global `fetch`, following redirects.
  *
+ * @async
  * @param url - The URL to request.
  * @returns The final status, the final URL and the body text.
  */
@@ -115,6 +116,7 @@ export async function defaultFetchPage(url: string): Promise<CvLinkResponse> {
 /**
  * Checks one language's CV link from `data/contact.ts`.
  *
+ * @async
  * @param language - The CV language.
  * @param fetchPage - The page fetcher.
  * @returns The report for that language.
@@ -133,6 +135,7 @@ async function checkOne(language: Language, fetchPage: FetchPage): Promise<CvLin
 /**
  * Checks the EN and ES CV links read from `data/contact.ts` (spec 002 §8.2).
  *
+ * @async
  * @param fetchPage - The page fetcher; the default uses the network.
  * @returns One report per language, EN first.
  */
