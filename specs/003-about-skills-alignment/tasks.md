@@ -57,7 +57,7 @@ Source: `specs/003-about-skills-alignment/plan.md` (Approved, G-Plan 2026-11-29,
 
 ## Phase 2 — Skills
 
-- [ ] **T-03** [P] — Add the 4 Simple Icons files (plan §1.3): for each slug in `vercel railway
+- [x] **T-03** [P] — Add the 4 Simple Icons files (plan §1.3): for each slug in `vercel railway
   jest postman`, `curl -s https://cdn.jsdelivr.net/npm/simple-icons@16.37.0/icons/<slug>.svg`
   saved unchanged as `<slug>.svg`, and a copy with `fill="white"` added on the `<svg>` element
   as `<slug>-dark.svg` (ASM-001-16). No other file · AC: AC-003-04 (files) · Files:
@@ -148,3 +148,4 @@ Source: `specs/003-about-skills-alignment/plan.md` (Approved, G-Plan 2026-11-29,
 - T-01 ✅ (this commit) · red first (6 failed: AC-003-01/02/03 en+es) → `npm test --prefix frontend -- src/i18n/dictionaries.test.ts` → 19 passed; `grep -c "AC-003-0[123]"` → 7; no "U.S." / "Full-Stack" / "Full-stack" in en.ts, es.ts · K-01 … K-06 cross-checked against the spec §7 table, 12/12 identical · mutations: EN `contact.title` "Full-Stack" → AC-003-01 + AC-003-03 red; EN `contact.subtitle` without "Girón," → AC-003-01 + AC-003-02 red; both reverted · format:check, lint, typecheck, test (299 passed), build green (initial JS 98.22 kB gzip)
 - T-02 ✅ (this commit) · red first (2 failed: no img named K-06 ES) → `npm test --prefix frontend -- src/components/sections/AboutSection.test.tsx` → 2 passed; `grep -n "dictionary.about.portraitAlt"` → line 21; no `alt="Portrait` left · mutation: alt hardcoded to the EN literal → both AC-003-08 tests red; reverted · format:check, lint, typecheck, test (301 passed), build green (initial JS 98.22 kB gzip)
 - T-06 ✅ (this commit) · test only, green on first run (component already reads the dictionary) → `npm test --prefix frontend -- src/components/sections/ContactSection.test.tsx` → 1 passed; `grep -c "AC-003-09"` → 2 · mutations: h2 renders `contact.altContactTitle` → red; ContactSection pinned to `enDictionary` (ignores the language) → red; both reverted (an ES `contact.title` value change stays green by design: copy is pinned by AC-003-01) · format:check, lint, typecheck, test (302 passed), build green (initial JS 98.22 kB gzip)
+- T-03 ✅ (this commit) · `curl -s https://cdn.jsdelivr.net/npm/simple-icons@16.37.0/icons/<slug>.svg` saved as `<slug>.svg`, `sed 's/<svg /<svg fill="white" /'` → `<slug>-dark.svg` (vercel, railway, jest, postman) · task Verify → `ICONS-OK` (light files byte-identical to the CDN via `cmp`; dark `<svg>` has `fill="white"`; no hex color; no CR, `eol=lf` is a no-op) · Verify can fail: hex fill in `jest-dark.svg` → red; one changed byte in `railway.svg` → red; both reverted · format:check, lint, typecheck, test (302 passed), build green (initial JS 98.22 kB gzip; 8 files in `dist/assets/icons/tech`)
