@@ -1,5 +1,5 @@
 import { motion } from "motion/react";
-import { CopyEmailControl } from "@/components/ui/CopyEmailControl";
+import { CopyEmailControl, OUTLINED_CHIP_CLASSES } from "@/components/ui/CopyEmailControl";
 import { DownloadCvLink } from "@/components/ui/DownloadCvLink";
 import { ThemeIcon } from "@/components/ui/ThemeIcon";
 import { useLanguage } from "@/hooks/useLanguage";
@@ -29,28 +29,18 @@ const ALTERNATIVE_CONTACT_LINKS: readonly AlternativeContactLink[] = [
   }
 ];
 
-/** Classes shared by every chip in the card (Download CV, GitHub, LinkedIn); unchanged. */
-const CHIP_CLASSES =
-  "inline-flex items-center gap-2 rounded-md border border-border-subtle px-3 py-2 " +
-  "transition-[color,border-color] duration-200 hover:border-accent-cyan " +
-  "hover:text-accent-cyan";
-
-interface AlternativeContactChipProps {
-  link: AlternativeContactLink;
-}
-
 /**
  * Renders one external profile chip (GitHub or LinkedIn) that opens in a new tab.
  *
- * @param props - Component props.
- * @param props.link - The profile link to render.
+ * @param link - The profile link to render; its label is also the React key.
  * @returns Chip anchor element.
  */
-function AlternativeContactChip({ link }: AlternativeContactChipProps): JSX.Element {
+function renderAlternativeContactChip(link: AlternativeContactLink): JSX.Element {
   return (
     <motion.a
+      key={link.label}
       href={link.href}
-      className={CHIP_CLASSES}
+      className={OUTLINED_CHIP_CLASSES}
       rel="noopener noreferrer"
       target="_blank"
       whileHover={{ y: HOVER_LIFT_Y_SMALL, transition: HOVER_SPRING }}
@@ -84,10 +74,8 @@ export function ContactAlternatives(): JSX.Element {
         {dictionary.contact.altContactTitle}
       </h3>
       <div className="mt-4 flex flex-wrap items-center gap-4 text-sm text-text-secondary">
-        <DownloadCvLink className={CHIP_CLASSES} />
-        {ALTERNATIVE_CONTACT_LINKS.map((link) => (
-          <AlternativeContactChip key={link.label} link={link} />
-        ))}
+        <DownloadCvLink className={OUTLINED_CHIP_CLASSES} />
+        {ALTERNATIVE_CONTACT_LINKS.map(renderAlternativeContactChip)}
       </div>
       <CopyEmailControl className="mt-4" />
     </motion.div>
