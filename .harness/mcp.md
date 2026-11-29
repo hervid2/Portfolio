@@ -3,6 +3,7 @@
 | Server | Purpose | Used by | Permissions / scope | Configuration | Approved |
 |---|---|---|---|---|---|
 | Playwright (`@playwright/mcp`) | A real browser for the e2e validation (GENESIS §C.3, Reviewer B), the PO-9 demo audit, screenshots, and checks for responsive layout, themes and accessibility | reviewer (e2e focus); coordinator for audits | Local only. Browses `localhost` previews, Vercel previews, production, and the 4 public demos. No credentials beyond the public demo accounts. Never used to log into Hernán's personal accounts | `.mcp.json` → `npx -y @playwright/mcp@0.0.86` (stdio, pinned). No env vars or secrets. The first run downloads the package, and Chromium if no Chrome is installed | Hernán, 2026-11-26 (G4.6) |
+| Playwright WebKit (`playwright-webkit`, `@playwright/mcp`) | WebKit as a Safari approximation for browser passes (spec 002 AC-002-17; real Safari stays untested, ASM-002-11) | reviewer (e2e focus) | Same as Playwright above. `--isolated`: in-memory profile, nothing persisted between sessions | `.mcp.json` → `npx -y @playwright/mcp@0.0.86 --browser webkit --isolated` (stdio, same pin). No env vars or secrets. Needs the WebKit build of the MCP's exact Playwright (`1.66.0-alpha-2026-11-18`, WebKit 27.2 rev 2395 in `%LOCALAPPDATA%\ms-playwright\webkit-2395`), installed with `npx -y playwright@1.66.0-alpha-2026-11-18 install webkit`; reinstall when the pin moves. Loads at session start: use a fresh session after adding it | Hernán, 2026-11-28 (spec 002 G-Plan, D-2 = A) |
 
 ## Generated `.mcp.json` (canonical source)
 `node .harness/sync-claude-code.mjs` writes the JSON block below verbatim to `.mcp.json`. Edit it here,
@@ -20,6 +21,12 @@ never in `.mcp.json`.
       "type": "stdio",
       "command": "npx",
       "args": ["-y", "@playwright/mcp@0.0.86"],
+      "env": {}
+    },
+    "playwright-webkit": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "@playwright/mcp@0.0.86", "--browser", "webkit", "--isolated"],
       "env": {}
     }
   }
