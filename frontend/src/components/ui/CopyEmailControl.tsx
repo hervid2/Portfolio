@@ -8,20 +8,27 @@ interface CopyEmailControlProps {
 }
 
 /**
- * Classes for the copy button. `min-w-40` fits the longest label ("Copiar correo") plus the
- * icon, so switching to "Copied!" or between languages never resizes the row (CL-12).
+ * Outlined contact chip look (the GitHub / LinkedIn chips), used by the copy button so both
+ * read as one set of controls; the single source for the contact chips (C-01 option a).
  */
-const COPY_BUTTON_CLASSES =
-  "inline-flex min-w-40 items-center justify-center gap-2 px-3 py-2 " +
-  "text-sm font-semibold text-text-primary rounded-lg border border-border-subtle " +
-  "transition-colors duration-200 hover:border-accent-cyan hover:text-accent-cyan";
+export const OUTLINED_CHIP_CLASSES =
+  "inline-flex items-center gap-2 rounded-md border border-border-subtle px-3 py-2 " +
+  "transition-[color,border-color] duration-200 hover:border-accent-cyan " +
+  "hover:text-accent-cyan";
+
+/**
+ * Classes the copy button adds to the chip look. `min-w-40` fits the longest label ("Copiar
+ * correo") plus the icon, so switching to "Copied!" or between languages never resizes the row
+ * (CL-12).
+ */
+const COPY_BUTTON_EXTRA_CLASSES = "justify-center min-w-40 text-sm text-text-secondary";
 
 /**
  * Renders the copy glyph (same shapes as `CredentialRow`), drawn in the text color.
  *
  * @returns Inline SVG icon, hidden from assistive technology.
  */
-function CopyIcon(): JSX.Element {
+function renderCopyIcon(): JSX.Element {
   return (
     <svg
       className="h-4 w-4 flex-shrink-0"
@@ -56,7 +63,7 @@ function renderStatusContent(
     return <span className="sr-only">{copy.emailCopiedAnnouncement}</span>;
   }
   if (copyStatus === "error") {
-    return <span className="text-sm text-text-secondary">{copy.copyEmailError}</span>;
+    return <span className="text-text-secondary">{copy.copyEmailError}</span>;
   }
   return null;
 }
@@ -65,8 +72,9 @@ function renderStatusContent(
  * Shows the public email as selectable text with a button that copies it to the clipboard.
  *
  * There is no mail-client link (copy only, by decision). The `role="status"` region is empty
- * from the first render and reserves two lines (`min-h-10`), so the announcement is reliable
- * and the error message never shifts the layout (CL-11, CL-12).
+ * from the first render. It sets `text-sm` itself (20 px lines), so `min-h-10` reserves exactly
+ * two lines: the announcement is reliable and a two-line error never shifts the layout
+ * (CL-11, CL-12, E2E-01).
  *
  * @param props - Component props.
  * @param props.className - Extra classes for the wrapper (alignment in the hero or the card).
@@ -82,12 +90,16 @@ export function CopyEmailControl({ className = "" }: CopyEmailControlProps): JSX
     <div className={`flex flex-col gap-2 ${className}`.trim()}>
       <div className="flex flex-wrap items-center gap-3">
         <span className="select-all text-base text-text-primary">{PUBLIC_EMAIL}</span>
-        <button type="button" onClick={() => void copyText()} className={COPY_BUTTON_CLASSES}>
-          <CopyIcon />
+        <button
+          type="button"
+          onClick={() => void copyText()}
+          className={`${OUTLINED_CHIP_CLASSES} ${COPY_BUTTON_EXTRA_CLASSES}`}
+        >
+          {renderCopyIcon()}
           <span>{buttonLabel}</span>
         </button>
       </div>
-      <div role="status" aria-live="polite" className="min-h-10">
+      <div role="status" aria-live="polite" className="min-h-10 text-sm">
         {renderStatusContent(copyStatus, copy)}
       </div>
     </div>

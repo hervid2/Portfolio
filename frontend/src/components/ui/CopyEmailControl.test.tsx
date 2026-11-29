@@ -1,11 +1,12 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, type RenderResult } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { LanguageProvider } from "@/context/LanguageContext";
 import { PUBLIC_EMAIL } from "@/data/contact";
+import { COPY_CONFIRMATION_MS } from "@/hooks/useCopyToClipboard";
 import { enDictionary } from "@/i18n/en";
 import { esDictionary } from "@/i18n/es";
 import type { AppDictionary, Language } from "@/types/i18n";
-import { CopyEmailControl } from "./CopyEmailControl";
+import { CopyEmailControl, OUTLINED_CHIP_CLASSES } from "./CopyEmailControl";
 
 /** Storage key the `LanguageProvider` reads the initial language from. */
 const LANGUAGE_STORAGE_KEY = "portfolio-language";
@@ -41,11 +42,11 @@ function installWorkingClipboard() {
  * Renders the control inside the real `LanguageProvider` in the given language.
  *
  * @param language - The language stored before the first render.
- * @returns Nothing.
+ * @returns The render result (for `unmount`).
  */
-function renderControl(language: Language): void {
+function renderControl(language: Language): RenderResult {
   window.localStorage.setItem(LANGUAGE_STORAGE_KEY, language);
-  render(
+  return render(
     <LanguageProvider>
       <CopyEmailControl />
     </LanguageProvider>
@@ -65,6 +66,7 @@ async function clickCopy(name: string): Promise<void> {
 }
 
 afterEach(() => {
+  vi.useRealTimers();
   setClipboard(undefined);
 });
 
@@ -162,4 +164,86 @@ describe("AC-002-11 CopyEmailControl (copy fails)", () => {
       );
     }
   );
+});
+
+/**
+ * Switches to fake timers. Call it after `renderControl`: jsdom queues a `setTimeout(0)` for
+ * the storage event that `localStorage.setItem` fires, which would otherwise be counted by
+ * `vi.getTimerCount()`.
+ *
+ * @returns Nothing.
+ */
+function enableFakeTimers(): void {
+  vi.useFakeTimers();
+}
+
+describe("AC-002-10 CopyEmailControl (confirmation window, fake timers)", () => {
+  const { copyEmail, emailCopied } = enDictionary.contactActions;
+
+  it("AC-002-10 shows K-08, then reverts to K-07 after 2000 ms", async () => {
+    installWorkingClipboard();
+    renderControl("en");
+    enableFakeTimers();
+    await clickCopy(copyEmail);
+    expect(screen.getByRole("button", { name: emailCopied })).toBeInTheDocument();
+    act(() => vi.advanceTimersByTime(COPY_CONFIRMATION_MS - 1));
+    expect(screen.getByRole("button", { name: emailCopied })).toBeInTheDocument();
+    act(() => vi.advanceTimersByTime(1));
+    expect(screen.getByRole("button", { name: copyEmail })).toBeInTheDocument();
+    expect(screen.getByRole("status")).toBeEmptyDOMElement();
+  });
+
+  it("AC-002-10 a second click inside the window restarts the 2000 ms", async () => {
+    installWorkingClipboard();
+    renderControl("en");
+    enableFakeTimers();
+    await clickCopy(copyEmail);
+    act(() => vi.advanceTimersByTime(1500));
+    await clickCopy(emailCopied);
+    act(() => vi.advanceTimersByTime(1500));
+    expect(screen.getByRole("button", { name: emailCopied })).toBeInTheDocument();
+    act(() => vi.advanceTimersByTime(COPY_CONFIRMATION_MS - 1500));
+    expect(screen.getByRole("button", { name: copyEmail })).toBeInTheDocument();
+  });
+
+  it("AC-002-10 unmounting inside the window leaves no pending timer", async () => {
+    installWorkingClipboard();
+    const { unmount } = renderControl("en");
+    enableFakeTimers();
+    await clickCopy(copyEmail);
+    expect(vi.getTimerCount()).toBe(1);
+    unmount();
+    expect(vi.getTimerCount()).toBe(0);
+  });
+});
+
+describe("AC-002-09 CopyEmailControl (outlined chip look, C-01)", () => {
+  it("AC-002-09 the copy button uses the outlined chip classes and keeps type button", () => {
+    renderControl("en");
+    const button = screen.getByRole("button", { name: enDictionary.contactActions.copyEmail });
+    const expected = [
+      ...OUTLINED_CHIP_CLASSES.split(" "),
+      "justify-center",
+      "min-w-40",
+      "text-sm",
+      "text-text-secondary"
+    ];
+    expect(button).toHaveClass(...expected);
+    expect(button).toHaveAttribute("type", "button");
+  });
+
+  it("AC-002-09 no element of the control carries font-semibold, green- or red-", () => {
+    renderControl("en");
+    const control = screen.getByRole("status").parentElement as HTMLElement;
+    const elements = [control, ...Array.from(control.querySelectorAll("*"))];
+    const classNames = elements.map((element) => element.getAttribute("class") ?? "");
+    for (const className of classNames) {
+      expect(className).not.toMatch(/font-semibold|green-|red-/);
+    }
+  });
+
+  it("AC-002-11 the status region sets text-sm itself, so two K-10 lines fit min-h-10", () => {
+    renderControl("en");
+    expect(screen.getByRole("status")).toHaveClass("min-h-10", "text-sm");
+  });
 });

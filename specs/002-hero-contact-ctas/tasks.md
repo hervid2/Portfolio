@@ -316,7 +316,7 @@ Same conventions as above:
     `frontend/src/hooks/useCopyToClipboard.test.ts`
   - Verify: `npm test --prefix frontend -- src/hooks/useCopyToClipboard.test.ts && grep -n "isMountedRef" frontend/src/hooks/useCopyToClipboard.ts && grep -n "@async" frontend/src/hooks/useCopyToClipboard.ts`
   - Depends on: —
-- [ ] **T-18** — Copy control fixes (C-01 (a), C-03 `CopyIcon`, C-05, E2E-01, C-08).
+- [x] **T-18** — Copy control fixes (C-01 (a), C-03 `CopyIcon`, C-05, E2E-01, C-08).
   - **(C-01 a) chip look:**
     - Move the outlined contact chip classes (today `CHIP_CLASSES` in `ContactAlternatives.tsx`)
       into `CopyEmailControl.tsx` as an exported constant, `OUTLINED_CHIP_CLASSES`, unchanged.
@@ -445,3 +445,4 @@ Others:
 - Spec v1.2, Hernán option A, 2026-11-28: the T-01 baseline already fails NFR-001 (median mobile LCP 6778 ms, LCP element = hero h1, `60b36f4`). AC-002-15 judges LCP as no regression (median ≤ 7456 ms, CLS ≤ 0.1, element recorded; 6-run rule); NFR-001 tracked as DEBT-028 (added by T-14), fixed in spec 004. T-09 and T-13 updated accordingly.
 - Validation cycle 1 decision, Hernán 2026-11-28: all three focuses APPROVED (0 blocker/major); fix the MINOR findings now with C-01 option (a); fix tasks T-17 … T-22 added, suggestions for spec 004 / later chores deferred (see block).
 - T-17 ✅ (this commit) · red first (unmount while writeText pending → 1 timer left, 1 failed) → `npm test --prefix frontend -- src/hooks/useCopyToClipboard.test.ts` → 10 passed; mutation M1 (`await Promise.resolve()` before `writeText`) → 1 failed ("spy called 0 times"), reverted; `grep -n isMountedRef` → lines 29, 43, 45, 61, 69; `grep -n @async` → line 55 · format:check, lint, typecheck, test (287 passed), build green
+- T-18 ✅ (this commit) · red first (3 failed: chip classes, `font-semibold`, status `text-sm`; the 3 fake-timer tests passed, as the behavior lives in the hook) → `npm test --prefix frontend -- src/components/ui/CopyEmailControl.test.tsx` → 17 passed; mutations in the hook (reverted): no `clearTimer` on unmount → 1 failed (unmount test), no `clearTimer` before restart → 1 failed (restart test); `! grep -nE "^function CopyIcon|COPY_BUTTON_CLASSES|font-semibold|green-|red-"` → no match; `grep -n 'role="status"' | grep text-sm` → line 102 · fake timers are enabled after `renderControl` (jsdom queues a `setTimeout(0)` storage event on `localStorage.setItem`) · button classes = `OUTLINED_CHIP_CLASSES` (unchanged copy) + `justify-center min-w-40 text-sm text-text-secondary` (the appended part is in constitution order) · format:check, lint, typecheck, test (293 passed), build green
