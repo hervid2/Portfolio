@@ -368,7 +368,7 @@ Same conventions as above:
   - Files: `frontend/src/utils/cvLinkCheck.ts`
   - Verify: `grep -c "@async" frontend/src/utils/cvLinkCheck.ts` → 3 `&& npm test --prefix frontend -- src/utils/cvLinkCheck.test.ts`
   - Depends on: —
-- [ ] **T-21** [P] — Docs (C-02, E2E-02, C-09).
+- [x] **T-21** [P] — Docs (C-02, E2E-02, C-09).
   - **`docs/roadmap.md` DEBT-027:**
     - Remove the `accent-cyan-strong` hint: it measures 4.32:1 on light `surface-base`, below AA.
     - State that the fix needs a light-theme hover token measured at ≥ 4.5:1 on `surface-base`
@@ -376,10 +376,12 @@ Same conventions as above:
     - Widen the scope to `btn-secondary`, the contact chips, the **Copy email** button and the
       **Download CV** link, in the hero and the card.
     - Measured values: 3.35:1 in the hero, 3.58:1 in the card.
-  - **`AGENTS.md` row:** "(network; weekly in CI, manual per release)", line ≤ 100 chars.
+  - **`AGENTS.md` row:** "(network; weekly in CI, manual per release)", ~~line ≤ 100 chars~~.
   - Findings: C-02, E2E-02, C-09
   - Files: `docs/roadmap.md`, `AGENTS.md`
-  - Verify: `! grep -n "DEBT-027.*accent-cyan-strong" docs/roadmap.md && grep -n "DEBT-027.*Copy email.*Download CV\|DEBT-027.*Download CV.*Copy email" docs/roadmap.md && grep -n "weekly in CI, manual per release" AGENTS.md && awk 'length > 100 && /check:cv-links/' AGENTS.md | wc -l` → 0
+  - Verify: `! grep -n "DEBT-027.*accent-cyan-strong" docs/roadmap.md && grep -n "DEBT-027.*Copy email.*Download CV\|DEBT-027.*Download CV.*Copy email" docs/roadmap.md && grep -n "weekly in CI, manual per release" AGENTS.md` ~~`&& awk 'length > 100 && /check:cv-links/' AGENTS.md | wc -l` → 0~~
+  - Verify amended by coordinator 2026-11-29: option (a), docs table row exempt from the 100-char
+    code limit (the row is 106 chars; it keeps the glossary label "CV link check").
   - Depends on: —
 - [ ] **T-22** — Spec documents (C-10, C-06, C-11).
   - **plan §1.8:** note that `checkCvLinks` returns `CvLinkReport[]`, a subtype of
@@ -448,3 +450,4 @@ Others:
 - T-18 ✅ (this commit) · red first (3 failed: chip classes, `font-semibold`, status `text-sm`; the 3 fake-timer tests passed, as the behavior lives in the hook) → `npm test --prefix frontend -- src/components/ui/CopyEmailControl.test.tsx` → 17 passed; mutations in the hook (reverted): no `clearTimer` on unmount → 1 failed (unmount test), no `clearTimer` before restart → 1 failed (restart test); `! grep -nE "^function CopyIcon|COPY_BUTTON_CLASSES|font-semibold|green-|red-"` → no match; `grep -n 'role="status"' | grep text-sm` → line 102 · fake timers are enabled after `renderControl` (jsdom queues a `setTimeout(0)` storage event on `localStorage.setItem`) · button classes = `OUTLINED_CHIP_CLASSES` (unchanged copy) + `justify-center min-w-40 text-sm text-text-secondary` (the appended part is in constitution order) · format:check, lint, typecheck, test (293 passed), build green
 - T-19 ✅ (this commit) · `npm test --prefix frontend -- src/components/sections/ContactAlternatives.test.tsx` → 7 passed (suite unchanged); `! grep -nE "^function AlternativeContactChip|^const CHIP_CLASSES"` → no match; `grep -n OUTLINED_CHIP_CLASSES` → lines 2, 43, 77 · browser (built site, `vite preview` :4173, Playwright MCP Chrome) 360×640 EN/ES × dark/light: hero "View my work" [x,y,w,h] 31,541,139,49 (EN) / 34,541,136,49 (ES), "Download CV" 182,541,132,49 (EN) / 181,541,130,49 (ES), bottom 590 ≤ 640, same row, in viewport in all 4; no horizontal scroll; copy button (hero + card) = card chips: radius 6px, weight 400, 14px, color text-secondary (dark rgb(196,202,216), light rgb(58,76,104)); ES K-10 forced (`navigator.clipboard.writeText` stubbed to reject): status 40 → 40 px, hero GitHub/LinkedIn top 845 → 845 (dark and light), card status 40 px; 1280×720 EN dark: hero row 1 at y 433, card chips row y 3777, no h-scroll; screenshots `.playwright-mcp/t19-360-{en,es}-{dark,light}.png`, `t19-360-es-dark-error.png`, `t19-1280-en-dark-card.png` (gitignored) · format:check, lint, typecheck, test (293 passed), build green
 - T-20 ✅ (this commit) · JSDoc only, no behavior change, no test added (nothing to make red) · `grep -c "@async" frontend/src/utils/cvLinkCheck.ts` → 3 (`defaultFetchPage`, `checkOne`, `checkCvLinks`) → `npm test --prefix frontend -- src/utils/cvLinkCheck.test.ts` → 12 passed · format:check, lint, typecheck, test (293 passed), build green
+- T-21 ✅ (this commit) · verify amended by coordinator 2026-11-29 (option (a): the AGENTS.md table row, 106 chars, is exempt from the 100-char code limit; glossary label "CV link check" kept; `awk` check struck) · `! grep -n "DEBT-027.*accent-cyan-strong" docs/roadmap.md` → no match; `grep -n "DEBT-027.*Copy email.*Download CV" docs/roadmap.md` → line 57; `grep -n "weekly in CI, manual per release" AGENTS.md` → line 62 · AC-000-12 harness guard (ci.yml) run locally → OK · docs only: no code checks needed
