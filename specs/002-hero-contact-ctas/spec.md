@@ -1,5 +1,6 @@
 # Spec 002 — Hero and contact CTAs
-Status: Planned (G-Spec 2026-11-28, G-Plan 2026-11-28) · Version: 1.2 · Branch: feat/002-hero-contact-ctas ·
+Status: Implemented (G-Merge 2026-11-29, PR #10, 3f01bc8) · Version: 1.3 ·
+Branch: feat/002-hero-contact-ctas ·
 FR: FR-010, FR-011, FR-017 · BR: BR-001, BR-005, BR-006 · NFR: NFR-001, NFR-002, NFR-003,
 NFR-004, NFR-006, NFR-007, NFR-008, NFR-009, NFR-011, NFR-012, NFR-013 · Backlog: PO-1, PO-7 ·
 Screens: UI-01, UI-04 · Depends on: 000
@@ -534,3 +535,4 @@ open question remains.
 | 1.0 | 2026-11-28 | Approved at G-Spec with changes: K-03 replaced by Hernán's option B (EN 107 / ES 104 chars; client work and AI, README "Client work" and lines 21, 27, 96); the product-kind wording is dropped from the hero; §5 BR-006 trace and D-5 updated; OQ-002-10 closed; OQ-002-11 records the approved one-off NFR-007 exception (AC-002-14b recorded part, AC-002-15, AC-002-17). Status → Approved | Hernán (G-Spec 2026-11-28) |
 | 1.1 | 2026-11-28 | G-Plan approved (D-1 … D-4 as recommended). AC-002-10 amended per D-1 = A (T-00): the component test checks a native `<button type="button">` activated by click; Enter / Space activation is verified in the browser passes AC-002-15 (Chromium) and AC-002-17 (WebKit). No new dependency. Status → Planned | Hernán (G-Plan 2026-11-28) |
 | 1.2 | 2026-11-28 | T-01 found the before baseline already fails NFR-001 (median mobile LCP 6778 ms, LCP element = hero h1). Hernán, option A: AC-002-15 judges LCP as no regression (median of 3 Lighthouse 12.8.2 mobile runs ≤ 7456 ms = before-median + 10 %, justified by the 344 ms slow-mode spread; one extra set of 3 allowed, 6-run median decides; CLS ≤ 0.1; LCP element recorded). §9 NFR-001 row and new §8.3 D-10; NFR-001 tracked as DEBT-028 for spec 004 | Hernán (2026-11-28) |
+| 1.3 | 2026-11-29 | Status → Implemented. Validation cycle 1 APPROVED (3 focuses, 1 of 3 cycles). G-Merge approved by Hernán; PR #10 merged 2026-11-29T04:40:29Z as `3f01bc8` (head `26eef3d`; CI `frontend` + `api` green, Vercel preview green). Production (Vercel, `3f01bc8`, 2026-11-29T04:40:51Z): site 200; bundle `index-ChLx_GZk.js` carries K-03 EN/ES, the EN CV file id and the public email; "for the web and desktop" gone. First `cv-link-check.yml` `workflow_dispatch` run on `3f01bc8` green (EN and ES PASS, run 46225856773) → AC-002-14b complete (ASM-002-14). No `api/` change, no droplet deploy | Hernán (G-Merge) |

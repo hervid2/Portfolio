@@ -650,9 +650,9 @@ Probe (scratch only): `writeText` held pending → `unmount()` → resolve →
 | AC-002-12 | U | `data/contact.test.ts` | ✅ Pass | Email equals README |
 | AC-002-13 | C | `HeroSection.test.tsx` | ✅ Pass | — |
 | AC-002-14a | U | `utils/cvLinkCheck.test.ts` (12) | ✅ Pass | JSDoc-only change in cycle 1 |
-| AC-002-14b | M | Live run + workflow review | ✅ Pass (pre-merge half) | 2026-11-29T04:26:39Z EN/ES PASS. First green `workflow_dispatch` run after merge → G-Merge follow-up (ASM-002-14) |
+| AC-002-14b | M | Live run + workflow review + first post-merge dispatch | ✅ Pass | 2026-11-29T04:26:39Z EN/ES PASS (local). Post-merge `workflow_dispatch` on `3f01bc8`: success, EN and ES PASS (200, `/view`, file name in title), https://github.com/hervid2/Portfolio/actions/runs/46225856773 (ASM-002-14) |
 | AC-002-15 | M | Chromium pass on the built site (e2e) + T-19 re-measure | ✅ Pass | Fold, rows, no h-scroll, copy without shift, Download CV tabs, contrast (DEBT-027 hover known), axe 0, reduced motion, LCP median 4642 ≤ 7456 ms, CLS 0.000 |
-| AC-002-16 | M, CI | Local five commands + CI on the PR | ⏳ Partial | Local: 5/5 exit 0, bundle 98.04 kB < 106.28 kB. CI `frontend` job on the PR pending |
+| AC-002-16 | M, CI | Local five commands + CI on the PR | ✅ Pass | Local: 5/5 exit 0, bundle 98.04 kB < 106.28 kB. CI on PR #10 head `26eef3d`: `frontend` SUCCESS, `api` SUCCESS, Vercel preview SUCCESS |
 | AC-002-17 | M | WebKit approximation (e2e) | ✅ Pass | WebKit 27.2 via the pinned Playwright library (D-2 deviation recorded, Hernán option A); real Safari / iOS untested (ASM-002-11) |
 
 ## Definition of Done checklist (GENESIS §C.6)
@@ -661,7 +661,7 @@ Probe (scratch only): `writeText` held pending → `unmount()` → resolve →
 - [x] Every AC covered by a green automated test or the approved manual exception (AC-002-14b,
   -15, -17).
 - [x] Formatter, linter, type check, full suite (293/293) and build green locally at `f5c247d`.
-- [ ] Green in CI on the PR (AC-002-16): pending. The push and the PR need Hernán's go-ahead.
+- [x] Green in CI on the PR (AC-002-16): PR #10 head `26eef3d`, `frontend` and `api` SUCCESS.
 - [x] e2e validation of the spec's flows with evidence, on the built site (Chromium + WebKit
   approximation), plus the T-19 re-measure after the cycle-1 UI change.
 - [x] No secrets, no new dependencies, no `TODO` without a ticket, no debug logs.
@@ -671,18 +671,20 @@ Probe (scratch only): `writeText` held pending → `unmount()` → resolve →
 - [x] Spec docs: plan §1.4 / §1.8 notes, tasks header v1.2, roadmap DEBT-026/027/028,
   NFR-013, glossary, overview and AGENTS rows. `traceability.md` FR-010 / FR-011 / FR-017 still
   match the tests ("🧪 Tested (spec 002), to be confirmed at G-Merge").
+- [x] Spec, `traceability.md` and `roadmap.md` set to Implemented at close-out (`chore/002-closeout`).
 - [ ] `MEMORY.md` at phase close: Coordinator.
-- [ ] Human approval of the merge (G-Merge).
+- [x] Human approval of the merge (G-Merge): Hernán; PR #10 merged 2026-11-29 as `3f01bc8`.
 
-## G-Merge items (remaining)
-1. **CI:** push the branch (ask Hernán first); the `frontend` job (and `api`, unchanged) must be
-   green on the PR → AC-002-16 Pass.
-2. **CV link check workflow (ASM-002-14):** after the merge, trigger the first
-   `workflow_dispatch` run of `.github/workflows/cv-link-check.yml` on `main` and record the green
-   run id here → AC-002-14b fully Pass.
-3. **Traceability:** at G-Merge, move FR-010 / FR-011 / FR-017 from "🧪 Tested (spec 002), to be
-   confirmed at G-Merge" to confirmed, and set the spec status and roadmap row 002 to Implemented.
-4. **No `api/` change** in `main...HEAD` → no droplet deploy. Vercel auto-deploys the frontend;
-   verify production after the merge (the served bundle hash and the hero CTAs).
+## G-Merge items (closed 2026-11-29)
+1. [x] **CI:** PR #10, head `26eef3d`: `frontend` SUCCESS, `api` SUCCESS, Vercel preview SUCCESS
+   → AC-002-16 Pass.
+2. [x] **CV link check workflow (ASM-002-14):** first `workflow_dispatch` run on `3f01bc8`
+   completed with success, EN and ES PASS: https://github.com/hervid2/Portfolio/actions/runs/46225856773 → AC-002-14b Pass.
+3. [x] **Traceability:** FR-010 / FR-011 / FR-017 confirmed; spec v1.3 Implemented; roadmap row
+   002 Implemented (2026-11-29).
+4. [x] **No `api/` change** → no droplet deploy. Vercel Production at `3f01bc8`
+   (2026-11-29T04:40:51Z): https://portfolio-hernan-cardona.vercel.app/ → 200; bundle
+   `/assets/index-ChLx_GZk.js` contains "decide like an engineer", "decido como ingeniero", the EN
+   CV file id and `hdcardonab@gmail.com`; "for the web and desktop" is gone.
 5. Known and accepted for spec 004: DEBT-027 (light hover contrast), DEBT-028 (NFR-001 LCP),
    E2E-03 … E2E-05.
