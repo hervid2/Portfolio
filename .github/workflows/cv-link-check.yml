@@ -1,0 +1,44 @@
+# Weekly CV link check (spec 002, plan §1.8, NFR-013, AC-002-14b).
+# Reads the CV URLs from frontend/src/data/contact.ts and checks that each one returns 200 on the
+# Drive /view page with the expected file name in its <title>.
+#
+# - Not a required check: it does not run on pull requests or pushes.
+# - schedule and workflow_dispatch only run from the default branch (ASM-002-14).
+# - GitHub disables scheduled workflows in a public repo after 60 days without repository
+#   activity; re-enable this workflow from the Actions tab if that happens (ASM-002-12).
+# - A failed run can be a false alarm (an anti-bot page or a 429 for GitHub-hosted runners):
+#   re-run it with workflow_dispatch and open both CV URLs by hand before touching the Drive
+#   files (ASM-002-13).
+name: CV link check
+
+on:
+  schedule:
+    - cron: "0 13 * * 1" # Mondays 13:00 UTC (08:00 UTC-5)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  cv-links:
+    name: cv-links
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Check CV links
+        run: npm run check:cv-links
