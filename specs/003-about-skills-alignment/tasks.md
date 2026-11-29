@@ -122,6 +122,31 @@ Source: `specs/003-about-skills-alignment/plan.md` (Approved, G-Plan 2026-11-29,
 
 - Validation (not a task; `/sdd-validate 003`, three focuses in parallel, plan §6.3 – §6.4):
   AC-003-10 on build + preview, compared with plan §6.1; mutation spot-checks M1 … M5.
+  Result 2026-11-29: compliance, e2e and quality-security APPROVED.
+- [ ] **T-10** (approved by Hernán 2026-11-29, post-validation; C-01, QS-02) — Harden two
+  tests. C-01: in `AboutSkillsGrid.test.tsx`, count the chips (36) and the chip images (72) from
+  the rendered DOM, not from the `skills` array length, so a grid that drops or duplicates
+  chips fails. QS-02: in `skills.test.ts`, the `readSvg`-based light-file `fill` check asserts
+  that the extracted `<svg …>` tag is non-empty, so a file with no `<svg>` tag fails instead of
+  passing vacuously. Tests only · AC: AC-003-04, AC-003-07 · Files:
+  `frontend/src/components/sections/AboutSkillsGrid.test.tsx`,
+  `frontend/src/data/skills.test.ts` · Verify:
+  `npm test --prefix frontend -- src/components/sections/AboutSkillsGrid.test.tsx src/data/skills.test.ts && test "$(grep -cE '\b(36|72)\b' frontend/src/components/sections/AboutSkillsGrid.test.tsx)" -ge 2 && bash -c 'f=frontend/public/assets/icons/tech/jest.svg; printf "<path d=\"M0 0\"/>" > $f; ! npm test --prefix frontend -- src/data/skills.test.ts > /dev/null 2>&1; rc=$?; git checkout -- $f; exit $rc'`
+  (the last step is a mutation check: a light file without an `<svg>` tag must make the test
+  fail; the file is restored either way) · Depends on: validation
+- [ ] **T-11** (approved by Hernán 2026-11-29, post-validation; E-1, C-04) — Docs fixes.
+  E-1: in `docs/roadmap.md` DEBT-010, record 54 as a scroll-path-dependent upper bound (the T-07
+  method repeated gave 18 twice; 54 appears only after a slow full-page walk), and describe the
+  real behaviour: sections scrolled off screen reset to hidden because of the `once: false`
+  replay, and with the skills grid in view 0 About elements stay offset; say that spec 004
+  should reword the debt. Correct the T-07 Evidence line in this file to match. C-04: restore
+  the backslash in `/full[\s-]?stack/gi` in the CL-11 row of `clarifications.md` and in the
+  spec v1.3 change-log row of `spec.md` · AC: — (spec §2 Docs; CL-08, CL-11) · Files:
+  `docs/roadmap.md`, `specs/003-about-skills-alignment/clarifications.md`,
+  `specs/003-about-skills-alignment/spec.md`, `specs/003-about-skills-alignment/tasks.md` ·
+  Verify:
+  `grep -E "^\| DEBT-010 \|.*upper bound.*spec 004" docs/roadmap.md && grep -F 'full[\s-]?stack' specs/003-about-skills-alignment/clarifications.md | grep -q '^| CL-11 |' && grep -F 'full[\s-]?stack' specs/003-about-skills-alignment/spec.md | grep -q '^| 1.3 |'`
+  · Depends on: validation
 - [ ] **T-09** — At G-Merge: `docs/traceability.md` rows: FR-009 → AC-003-04, AC-003-07,
   tests `frontend/src/data/skills.test.ts`, `frontend/src/components/sections/AboutSkillsGrid.test.tsx`,
   status tested (spec 003); FR-018 → AC-003-01 … AC-003-11, tests `dictionaries.test.ts`,
