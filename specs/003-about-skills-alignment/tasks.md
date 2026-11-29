@@ -147,7 +147,7 @@ Source: `specs/003-about-skills-alignment/plan.md` (Approved, G-Plan 2026-11-29,
   Verify:
   `grep -E "^\| DEBT-010 \|.*upper bound.*spec 004" docs/roadmap.md && grep -F 'full[\s-]?stack' specs/003-about-skills-alignment/clarifications.md | grep -q '^| CL-11 |' && grep -F 'full[\s-]?stack' specs/003-about-skills-alignment/spec.md | grep -q '^| 1.3 |'`
   · Depends on: validation
-- [ ] **T-09** — At G-Merge: `docs/traceability.md` rows: FR-009 → AC-003-04, AC-003-07,
+- [x] **T-09** — At G-Merge: `docs/traceability.md` rows: FR-009 → AC-003-04, AC-003-07,
   tests `frontend/src/data/skills.test.ts`, `frontend/src/components/sections/AboutSkillsGrid.test.tsx`,
   status tested (spec 003); FR-018 → AC-003-01 … AC-003-11, tests `dictionaries.test.ts`,
   `skills.test.ts`, `AboutSkillsGrid.test.tsx`, `AboutSection.test.tsx`,
@@ -180,3 +180,4 @@ Source: `specs/003-about-skills-alignment/plan.md` (Approved, G-Plan 2026-11-29,
 - T-08 ✅ (this commit) · `grep -n "FR-008, FR-010, FR-011, FR-018" docs/ux/ui-brief.md` → line 26 (UI-04); `grep -n "Time zone shown:\*\* UTC-5 (About, Contact)" docs/ux/ui-brief.md` → line 68
 - T-10 ✅ (this commit) · C-01: the 72-images test now counts the rendered grid (`grid.children` → 36, `within(grid).getAllByRole("img")` → 72); mutation: one extra chip in `AboutSkillsGrid.tsx` → that test red, the other 3 green; reverted (`git diff` clean) · QS-02: `light.svgTag` / `dark.svgTag` must match `^<svg`; mutation: `jest.svg` without an `<svg>` tag → the new assertion fails (line 112); restored with `git checkout` (file was clean) · task Verify → 15 passed, `grep -cE '\b(36|72)\b'` ≥ 2, mutation step exit 0 · format:check, lint, typecheck, test (317 passed), build green (initial JS 98.22 kB gzip)
 - T-11 ✅ (this commit) · E-1: DEBT-010 records 54 as a scroll-path-dependent upper bound (18 twice with the T-07 method in validation), the real `once: false` replay behaviour (0 About elements offset with the grid in view) and that spec 004 rewords it; T-07 Evidence line corrected · C-04: `/full[\s-]?stack/gi` backslash restored in the CL-11 row of `clarifications.md` and the v1.3 change-log row of `spec.md` (one token each; the other occurrence in each file already had it) · task Verify → all three checks pass
+- T-09 ✅ (this commit) · `docs/traceability.md`: FR-009 → AC-003-04, AC-003-07 (`skills.test.ts`, `AboutSkillsGrid.test.tsx`, incl. T-10), 🧪 Tested (spec 003); FR-018 → AC-003-01 … AC-003-11 (five test files, AC-003-10 manual in `validation.md`, AC-003-11 commands + CI), ✅ Implemented (spec 003) · task Verify: both `grep -E` match
