@@ -35,7 +35,7 @@ D-3 A, D-4 DEBT-030, D-5 A, D-6 A) · Spec: `spec.md` v0.2
 
 ## Phase 1 — Core: hydration-safe state
 
-- [ ] **T-01** — `frontend/src/utils/safeStorage.ts`: `readStoredValue` / `writeStoredValue`
+- [x] **T-01** — `frontend/src/utils/safeStorage.ts`: `readStoredValue` / `writeStoredValue`
   in `try/catch`. `LanguageContext.tsx`: `useState<Language>("en")`; mount effect reads the
   stored value and applies `"es"` inside `startTransition`; `setLanguage` uses
   `writeStoredValue`. Tests first: `safeStorage.test.ts` (throwing `getItem` / `setItem` → `null`
@@ -468,6 +468,7 @@ D-3 A, D-4 DEBT-030, D-5 A, D-6 A) · Spec: `spec.md` v0.2
 
 ## Evidence
 (filled by the implementer, one line per task: `T-NN ✅ <hash> · <command> → <result>`)
+- T-01 ✅ (this commit) · red first (safeStorage.test.ts: module missing; LanguageContext.test.tsx 2 failed: AC-004-09 stored-es server markup was ES, AC-004-28 getItem threw) → `npm test --prefix frontend -- src/utils/safeStorage.test.ts src/context/LanguageContext.test.tsx` → 11 passed; `grep startTransition` → lines 3, 39; no `window.localStorage` in LanguageContext.tsx · existing AC-000-05(e) tests unchanged (no `await act` needed) · mutations: storage read in the `useState` initializer → AC-004-09 stored-es red; `readStoredValue` rethrows → AC-004-28 (safeStorage + provider) red; both reverted by inverse edit · format:check, lint, typecheck, test (25 files, 324 passed), build green (initial JS 98.26 kB gzip)
 
 ## Change log
 | Date | Change | Approved by |
