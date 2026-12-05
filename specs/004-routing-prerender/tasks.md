@@ -53,7 +53,7 @@ D-3 A, D-4 DEBT-030, D-5 A, D-6 A) · Spec: `spec.md` v0.2
   · Verify:
   `npm test --prefix frontend -- src/utils/safeStorage.test.ts src/context/LanguageContext.test.tsx && grep -n "startTransition" frontend/src/context/LanguageContext.tsx && ! grep -n "window.localStorage" frontend/src/context/LanguageContext.tsx`
   · Depends on: —
-- [ ] **T-02** — `useThemeMode.ts`: `useState<ThemeMode>("dark")`; mount effect sets the state
+- [x] **T-02** — `useThemeMode.ts`: `useState<ThemeMode>("dark")`; mount effect sets the state
   from `readStoredValue` (no write, no class change); `toggleThemeMode` writes storage, toggles
   `theme-light` and sets state; the `[themeMode]` effect is removed (I-21). Tests first in
   `useThemeMode.test.ts`: AC-004-27 (`renderToString` of a probe with `light` stored → dark
@@ -469,6 +469,7 @@ D-3 A, D-4 DEBT-030, D-5 A, D-6 A) · Spec: `spec.md` v0.2
 ## Evidence
 (filled by the implementer, one line per task: `T-NN ✅ <hash> · <command> → <result>`)
 - T-01 ✅ (this commit) · red first (safeStorage.test.ts: module missing; LanguageContext.test.tsx 2 failed: AC-004-09 stored-es server markup was ES, AC-004-28 getItem threw) → `npm test --prefix frontend -- src/utils/safeStorage.test.ts src/context/LanguageContext.test.tsx` → 11 passed; `grep startTransition` → lines 3, 39; no `window.localStorage` in LanguageContext.tsx · existing AC-000-05(e) tests unchanged (no `await act` needed) · mutations: storage read in the `useState` initializer → AC-004-09 stored-es red; `readStoredValue` rethrows → AC-004-28 (safeStorage + provider) red; both reverted by inverse edit · format:check, lint, typecheck, test (25 files, 324 passed), build green (initial JS 98.26 kB gzip)
+- T-02 ✅ (this commit) · red first (useThemeMode.test.ts 4 failed: AC-004-27 server markup was light and setItem called on mount, AC-004-28 getItem threw, edited AC-000-05(f) class was set) → `npm test --prefix frontend -- src/hooks/useThemeMode.test.ts` → 7 passed; `grep -c AC-004-27` → 3; no `useState<ThemeMode>(() =>` · listed test edit AC-000-05(f) applied, toggle test unchanged · mutations: mount write of `"dark"` → 3 red (both AC-004-27, AC-000-05(f)); raw `window.localStorage.getItem` on mount → AC-004-28 red; both reverted by inverse edit · format:check, lint, typecheck, test (25 files, 327 passed), build green (initial JS 98.24 kB gzip)
 
 ## Change log
 | Date | Change | Approved by |
