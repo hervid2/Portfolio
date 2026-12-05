@@ -1,6 +1,7 @@
 import { useRef } from "react";
 import { motion } from "motion/react";
 import type { MotionProps } from "motion/react";
+import { useLanguage } from "@/hooks/useLanguage";
 import { useModalBehavior } from "@/hooks/useModalBehavior";
 import { CARD_CORNER_RADIUS, buildCardLayoutId } from "@/utils/projectCardIdentity";
 import { LAYOUT_SPRING } from "@/utils/motionPresets";
@@ -50,13 +51,19 @@ const PLAYER_ALLOW =
  *
  * @param projectTitle - Project title shown in the header.
  * @param onClose - Called when the close button is used.
+ * @param closeLabel - Accessible name of the close button (K-01).
  * @returns Header element.
  */
-function renderHeader(projectTitle: string, onClose: () => void): JSX.Element {
+function renderHeader(projectTitle: string, onClose: () => void, closeLabel: string): JSX.Element {
   return (
     <div className="mb-3 flex items-center justify-between gap-4">
       <h3 className="text-sm font-bold text-text-primary">{projectTitle}</h3>
-      <button type="button" onClick={onClose} className={CLOSE_BUTTON_CLASSES} aria-label="Close">
+      <button
+        type="button"
+        onClick={onClose}
+        className={CLOSE_BUTTON_CLASSES}
+        aria-label={closeLabel}
+      >
         <svg
           className="h-5 w-5"
           viewBox="0 0 24 24"
@@ -77,17 +84,17 @@ function renderHeader(projectTitle: string, onClose: () => void): JSX.Element {
 /**
  * Renders the 16:9 YouTube player with autoplay.
  *
- * @param projectTitle - Project title used in the iframe title.
+ * @param playerTitle - Iframe title, the localized dialog name (K-08).
  * @param videoId - YouTube video id to embed.
  * @returns Player container element.
  */
-function renderPlayer(projectTitle: string, videoId: string): JSX.Element {
+function renderPlayer(playerTitle: string, videoId: string): JSX.Element {
   return (
     <div className="aspect-video w-full overflow-hidden rounded-xl bg-black">
       <iframe
         className="h-full w-full"
         src={`https://www.youtube-nocookie.com/embed/${videoId}?rel=0&modestbranding=1&autoplay=1`}
-        title={`${projectTitle} demo video`}
+        title={playerTitle}
         allow={PLAYER_ALLOW}
         allowFullScreen
       />
@@ -102,7 +109,8 @@ function renderPlayer(projectTitle: string, videoId: string): JSX.Element {
  * component is always in its open state while rendered. The panel shares its
  * `layoutId` with the originating project card, which makes the modal grow out
  * of that card instead of appearing abruptly. Closes on backdrop click or
- * Escape; unmounting the iframe stops playback.
+ * Escape; unmounting the iframe stops playback. The dialog name and iframe title (K-08) and
+ * the close label (K-01) follow the active language.
  *
  * @param projectId - Project id used to pair the morph with its source card.
  * @param onClose - Called when the modal requests to close.
@@ -118,6 +126,8 @@ export function VideoModal({
 }: VideoModalProps): JSX.Element {
   const dialogRef = useRef<HTMLDivElement>(null);
   useModalBehavior(onClose, dialogRef);
+  const { dictionary } = useLanguage();
+  const dialogName = dictionary.portfolio.videoDialogName.replace("{projectTitle}", projectTitle);
 
   return (
     <motion.div {...BACKDROP_FADE} className={BACKDROP_CLASSES} onClick={onClose}>
@@ -128,13 +138,13 @@ export function VideoModal({
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
-        aria-label={`${projectTitle} demo video`}
+        aria-label={dialogName}
         className={PANEL_CLASSES}
         onClick={(event) => event.stopPropagation()}
       >
         <motion.div {...CONTENT_FADE} className="p-4">
-          {renderHeader(projectTitle, onClose)}
-          {renderPlayer(projectTitle, videoId)}
+          {renderHeader(projectTitle, onClose, dictionary.common.close)}
+          {renderPlayer(dialogName, videoId)}
         </motion.div>
       </motion.div>
     </motion.div>

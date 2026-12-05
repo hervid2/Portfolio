@@ -61,3 +61,29 @@ describe("AC-003-09 ContactSection header follows the language", () => {
     expect(screen.queryByText(enDictionary.contact.subtitle)).not.toBeInTheDocument();
   });
 });
+
+describe("AC-004-24 ContactForm submit button Label in Name", () => {
+  beforeEach(() => {
+    vi.stubEnv("VITE_TURNSTILE_SITE_KEY", "");
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it("AC-004-24 the submit has no aria-label; its name is the visible label in EN, then ES", () => {
+    render(
+      <LanguageProvider>
+        <ContactSection />
+        <SwitchToSpanish />
+      </LanguageProvider>
+    );
+    const enSubmit = screen.getByRole("button", { name: enDictionary.contact.submitLabel });
+    expect(enSubmit).not.toHaveAttribute("aria-label");
+    expect(enSubmit).toHaveAttribute("type", "submit");
+    fireEvent.click(screen.getByRole("button", { name: SWITCH_TO_ES }));
+    const esSubmit = screen.getByRole("button", { name: esDictionary.contact.submitLabel });
+    expect(esSubmit).not.toHaveAttribute("aria-label");
+    expect(esSubmit.textContent).toBe(esDictionary.contact.submitLabel);
+  });
+});

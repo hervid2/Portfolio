@@ -4,6 +4,7 @@ import { MotionConfig } from "motion/react";
 import { HeroSection } from "@/components/sections/HeroSection";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
+import { useLanguage } from "@/hooks/useLanguage";
 
 const PortfolioSection = lazy(() =>
   import("@/components/sections/PortfolioSection").then((module) => ({
@@ -25,10 +26,14 @@ const META_DESCRIPTION =
 
 /**
  * Renders the portfolio single-page application with all primary sections.
+ * The Suspense fallback reads K-09 from the dictionary (EN on the first render, so it matches
+ * the pre-rendered HTML).
  *
  * @returns The root app component.
  */
 export default function App(): JSX.Element {
+  const { dictionary } = useLanguage();
+
   return (
     <>
       <Helmet>
@@ -42,7 +47,9 @@ export default function App(): JSX.Element {
             <HeroSection />
             <Suspense
               fallback={
-                <div className="px-5 py-10 text-center text-text-secondary">Loading...</div>
+                <div className="px-5 py-10 text-center text-text-secondary">
+                  {dictionary.common.loading}
+                </div>
               }
             >
               <PortfolioSection />

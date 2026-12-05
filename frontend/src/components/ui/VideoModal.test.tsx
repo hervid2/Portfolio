@@ -1,7 +1,9 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { useState } from "react";
 import { describe, expect, it } from "vitest";
+import { LanguageProvider } from "@/context/LanguageContext";
 import { enDictionary } from "@/i18n/en";
+import { esDictionary } from "@/i18n/es";
 import { VideoModal } from "./VideoModal";
 
 /** Accessible name of the test-only button that opens the modal. */
@@ -44,13 +46,21 @@ function Harness(): JSX.Element {
   );
 }
 
+/** Storage key the `LanguageProvider` reads the initial language from. */
+const LANGUAGE_STORAGE_KEY = "portfolio-language";
+
 /**
- * Renders the harness, focuses the trigger and opens the modal with it.
+ * Renders the harness inside the real `LanguageProvider`, focuses the trigger and opens the
+ * modal with it.
  *
  * @returns The trigger, the dialog, its close button (first) and its player (last).
  */
 function openModal() {
-  render(<Harness />);
+  render(
+    <LanguageProvider>
+      <Harness />
+    </LanguageProvider>
+  );
   const trigger = screen.getByRole("button", { name: TRIGGER_NAME });
   trigger.focus();
   fireEvent.click(trigger);
@@ -119,5 +129,22 @@ describe("AC-004-18 VideoModal focus", () => {
     fireEvent.keyDown(document.activeElement as HTMLElement, { key: "Escape" });
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(trigger).toHaveFocus();
+  });
+});
+
+describe("AC-004-24 VideoModal strings follow the language", () => {
+  it("AC-004-24 in ES the dialog is named by K-08 and the close button by K-01", () => {
+    window.localStorage.setItem(LANGUAGE_STORAGE_KEY, "es");
+    render(
+      <LanguageProvider>
+        <Harness />
+      </LanguageProvider>
+    );
+    fireEvent.click(screen.getByRole("button", { name: TRIGGER_NAME }));
+    const name = esDictionary.portfolio.videoDialogName.replace("{projectTitle}", PROJECT_TITLE);
+    const dialog = screen.getByRole("dialog", { name });
+    expect(within(dialog).getByTitle(name).tagName).toBe("IFRAME");
+    const close = within(dialog).getByRole("button", { name: esDictionary.common.close });
+    expect(close).toBeInTheDocument();
   });
 });

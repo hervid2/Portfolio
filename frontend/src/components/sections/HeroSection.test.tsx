@@ -284,3 +284,14 @@ describe("AC-004-20 HeroSection profile link icons are decorative", () => {
     }
   );
 });
+
+describe("AC-004-24 HeroSection profile link names follow the language", () => {
+  it.each(LANGUAGE_CASES)("AC-004-24 in %s the links are named by K-10 and K-11", (lang, dict) => {
+    renderHero(lang);
+    const home = within(getHomeSection());
+    const github = home.getByRole("link", { name: dict.hero.githubProfileLabel });
+    const linkedin = home.getByRole("link", { name: dict.hero.linkedinProfileLabel });
+    expect(github).toHaveAttribute("href", "https://github.com/hervid2");
+    expect(linkedin.getAttribute("href")).toContain("linkedin.com");
+  });
+});
