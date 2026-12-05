@@ -53,7 +53,7 @@ export function AboutSkillsGrid(): JSX.Element {
             <ThemeIcon
               iconPath={skill.iconPath}
               iconPathDark={skill.iconPathDark}
-              alt={`${skill.label} icon`}
+              alt=""
               className="h-4 w-4 object-contain"
             />
             {skill.label}

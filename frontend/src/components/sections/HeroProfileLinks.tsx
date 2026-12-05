@@ -13,8 +13,9 @@ const PROFILE_ICON_CLASS = "h-[18px] w-[18px] object-contain";
  * Renders the hero's external profile links (GitHub and LinkedIn).
  *
  * The hero is a single centered column with no right column; this row of
- * profile links sits under the CTAs. Its English `aria-label` and `alt` strings
- * are pre-existing and kept as-is (plan R-12).
+ * profile links sits under the CTAs. The icons are decorative (`alt=""`, DEBT-023),
+ * so each link reads its visible label once; its English `aria-label` strings are
+ * pre-existing and kept as-is (plan R-12).
  *
  * @returns The profile link row.
  */
@@ -35,7 +36,7 @@ export function HeroProfileLinks(): JSX.Element {
         <ThemeIcon
           iconPath="/assets/icons/social/github.svg"
           iconPathDark="/assets/icons/social/github-dark.svg"
-          alt="GitHub icon"
+          alt=""
           className={PROFILE_ICON_CLASS}
         />
         GitHub
@@ -50,7 +51,7 @@ export function HeroProfileLinks(): JSX.Element {
       >
         <ThemeIcon
           iconPath="/assets/icons/social/linkedin.svg"
-          alt="LinkedIn icon"
+          alt=""
           className={PROFILE_ICON_CLASS}
         />
         LinkedIn

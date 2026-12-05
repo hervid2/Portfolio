@@ -138,3 +138,30 @@ describe("AC-004-28 LanguageProvider with throwing storage", () => {
     expect(consoleError).not.toHaveBeenCalled();
   });
 });
+
+describe("AC-004-19 LanguageProvider syncs <html lang> with the active language", () => {
+  afterEach(() => {
+    document.documentElement.lang = "en";
+  });
+
+  it("AC-004-19 switching to ES and back sets document lang to 'es' then 'en'", () => {
+    document.documentElement.lang = "";
+    renderProbe();
+    expect(document.documentElement.lang).toBe("en");
+    act(() => setLanguageRef?.("es"));
+    expect(document.documentElement.lang).toBe("es");
+    act(() => setLanguageRef?.("en"));
+    expect(document.documentElement.lang).toBe("en");
+  });
+
+  it("AC-004-19 stored 'es': server render leaves lang, hydration sets 'es'", async () => {
+    localStorage.setItem(STORAGE_KEY, "es");
+    document.documentElement.lang = "en";
+    const serverMarkup = renderToString(probeTree());
+    expect(serverMarkup).not.toContain("lang=");
+    expect(document.documentElement.lang).toBe("en");
+    const { onRecoverableError } = await serverRenderThenHydrate();
+    expect(document.documentElement.lang).toBe("es");
+    expect(onRecoverableError).not.toHaveBeenCalled();
+  });
+});

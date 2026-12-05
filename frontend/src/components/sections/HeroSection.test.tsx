@@ -259,3 +259,28 @@ describe("AC-002-13 HeroSection without the clipboard API", () => {
     expect(within(getHomeSection()).getByRole("button", { name })).toBeInTheDocument();
   });
 });
+
+/**
+ * Approximates what a screen reader announces for an element: every image `alt` plus its text.
+ *
+ * @param element - The link element.
+ * @returns The non-empty parts joined by single spaces.
+ */
+function spokenText(element: HTMLElement): string {
+  const alts = Array.from(element.querySelectorAll("img"), (image) => image.alt);
+  return [...alts, element.textContent ?? ""].filter((part) => part !== "").join(" ");
+}
+
+describe("AC-004-20 HeroSection profile link icons are decorative", () => {
+  it.each(["GitHub", "LinkedIn"])(
+    "AC-004-20 the %s link icons have alt='' and its text reads the label once",
+    (label) => {
+      renderHero();
+      const link = within(getHomeSection()).getByRole("link", { name: new RegExp(label) });
+      const images = Array.from(link.querySelectorAll("img"));
+      expect(images.length).toBeGreaterThan(0);
+      images.forEach((image) => expect(image).toHaveAttribute("alt", ""));
+      expect(spokenText(link)).toBe(label);
+    }
+  );
+});

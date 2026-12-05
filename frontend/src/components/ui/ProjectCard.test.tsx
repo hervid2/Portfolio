@@ -125,3 +125,28 @@ describe("AC-001-17 ProjectCard cold-start notice", () => {
     expect(note.compareDocumentPosition(code) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 });
+
+/**
+ * Approximates what a screen reader announces for an element: every image `alt` plus its text.
+ *
+ * @param element - The chip or link element.
+ * @returns The non-empty parts joined by single spaces.
+ */
+function spokenText(element: HTMLElement): string {
+  const alts = Array.from(element.querySelectorAll("img"), (image) => image.alt);
+  return [...alts, element.textContent ?? ""].filter((part) => part !== "").join(" ");
+}
+
+describe("AC-004-20 ProjectCard stack chip icons are decorative", () => {
+  it("AC-004-20 every stack chip icon has alt='' and each chip reads its label once", () => {
+    render(cardElement(slicingEdge, "en"));
+    expect(slicingEdge.stack.length).toBeGreaterThan(0);
+    slicingEdge.stack.forEach((stackItem) => {
+      const chip = screen.getByText(stackItem);
+      const images = Array.from(chip.querySelectorAll("img"));
+      expect(images).toHaveLength(2);
+      images.forEach((image) => expect(image).toHaveAttribute("alt", ""));
+      expect(spokenText(chip)).toBe(stackItem);
+    });
+  });
+});

@@ -35,7 +35,7 @@ export function ProjectStackList({ projectId, stack }: ProjectStackListProps): J
             <ThemeIcon
               iconPath={iconSet.iconPath}
               iconPathDark={iconSet.iconPathDark}
-              alt={`${stackItem} icon`}
+              alt=""
               className="h-4 w-4 object-contain"
             />
             {stackItem}
