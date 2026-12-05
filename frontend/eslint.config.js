@@ -22,6 +22,8 @@ export default defineConfig(
       "dist/**",
       "dist-ssr/**",
       "coverage/**",
+      "test-results/**",
+      "playwright-report/**",
       "**/*.tsbuildinfo",
       "vite.config.js",
       "vite.config.d.ts",
@@ -79,6 +81,14 @@ export default defineConfig(
   {
     // Test relaxations (CL-13).
     files: ["**/*.test.{ts,tsx}", "src/test/**"],
+    rules: {
+      "max-lines-per-function": "off",
+      "jsdoc/require-jsdoc": "off"
+    }
+  },
+  {
+    // e2e relaxations (spec 004, plan §1.8): Playwright specs are long scenario bodies.
+    files: ["e2e/**/*.ts"],
     rules: {
       "max-lines-per-function": "off",
       "jsdoc/require-jsdoc": "off"
