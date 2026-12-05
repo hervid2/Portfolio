@@ -5,11 +5,9 @@ import { cvUrl, PUBLIC_EMAIL } from "@/data/contact";
 import { useLanguage } from "@/hooks/useLanguage";
 import { enDictionary } from "@/i18n/en";
 import { esDictionary } from "@/i18n/es";
+import { HERO_NAME } from "./HeroIntro";
 import { HeroSection } from "./HeroSection";
 import type { AppDictionary, Language } from "@/types/i18n";
-
-/** The hero h1 is the owner's name; it is not translated, so it is not in the dictionaries. */
-const OWNER_NAME = "Hernán David Cardona";
 
 /** Accessible name of the test-only control that switches the language to ES. */
 const SWITCH_TO_ES = "switch to es";
@@ -100,7 +98,7 @@ function setClipboard(clipboard: Pick<Clipboard, "writeText"> | undefined): void
  */
 function getHeadline(dictionary: AppDictionary): HTMLElement[] {
   return [
-    screen.getByRole("heading", { level: 1, name: OWNER_NAME }),
+    screen.getByRole("heading", { level: 1, name: HERO_NAME }),
     screen.getByText(dictionary.hero.role),
     screen.getByText(dictionary.hero.stack),
     screen.getByText(dictionary.hero.statement)
@@ -139,6 +137,17 @@ describe("AC-002-03 HeroSection headline", () => {
     esNodes.forEach((node, index) => expect(node).toBe(enNodes[index]));
     expect(screen.queryByText(enDictionary.hero.role)).not.toBeInTheDocument();
     expect(screen.queryByText(enDictionary.hero.statement)).not.toBeInTheDocument();
+  });
+});
+
+describe("AC-004-04 HeroSection static h1", () => {
+  it("AC-004-04 the h1 shows HERO_NAME with no inline style; the role line keeps one", () => {
+    renderHero();
+    const heading = screen.getByRole("heading", { level: 1 });
+    expect(HERO_NAME).toBe("Hernán David Cardona");
+    expect(heading).toHaveTextContent(HERO_NAME);
+    expect(heading).not.toHaveAttribute("style");
+    expect(screen.getByText(enDictionary.hero.role)).toHaveAttribute("style");
   });
 });
 

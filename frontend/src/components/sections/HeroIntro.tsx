@@ -2,12 +2,16 @@ import { motion } from "motion/react";
 import { useLanguage } from "@/hooks/useLanguage";
 import { fadeUpVariants } from "@/utils/motionPresets";
 
+/** The owner's name shown in the hero `h1`; not translated, so it is not in the dictionaries. */
+export const HERO_NAME = "Hernán David Cardona";
+
 /**
  * Renders the hero headline: name, role, core stack and positioning statement.
  *
- * Each line inherits the `hidden` / `visible` variants from the hero's stagger
- * container. The heading animates with no delay because it is the LCP element
- * and Chromium does not count a fully transparent element as painted.
+ * The heading is a plain `h1` with no entry animation: it is the LCP element, so it must be
+ * visible on the first paint of the pre-rendered HTML (no inline opacity or transform). The
+ * role, stack and statement lines inherit the `hidden` / `visible` variants from the hero's
+ * stagger container.
  *
  * @returns The hero heading and its three copy paragraphs.
  */
@@ -16,12 +20,9 @@ export function HeroIntro(): JSX.Element {
 
   return (
     <>
-      <motion.h1
-        variants={fadeUpVariants}
-        className="font-display text-5xl font-bold tracking-tight text-text-primary md:text-7xl"
-      >
-        Hernán David Cardona
-      </motion.h1>
+      <h1 className="font-display text-5xl font-bold tracking-tight text-text-primary md:text-7xl">
+        {HERO_NAME}
+      </h1>
 
       <motion.p
         variants={fadeUpVariants}
