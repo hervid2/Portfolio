@@ -12,6 +12,9 @@ const ROOT_DIR = fileURLToPath(new URL(".", import.meta.url));
  */
 export default defineConfig({
   plugins: [react()],
+  define: {
+    __BUILD_YEAR__: JSON.stringify(new Date().getFullYear())
+  },
   resolve: {
     alias: {
       "@": resolve(ROOT_DIR, "src")
