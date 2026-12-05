@@ -47,17 +47,18 @@ export const esDictionary: AppDictionary = {
   about: {
     title: "Sobre mí",
     bioParagraphOne:
-      "Soy Hernán David Cardona, desarrollador Full-Stack enfocado en la construcción de aplicaciones web escalables y mantenibles.",
+      "Soy Hernán David Cardona, desarrollador Full Stack. Construyo aplicaciones web de punta a punta y me importa lo que viene después del código: pruebas, CI/CD, despliegue y monitoreo.",
     bioParagraphTwo:
-      "Me especializo en React y Node.js, diseñando experiencias de usuario limpias y arquitecturas backend robustas, con la seguridad y el rendimiento como prioridades.",
+      "Un restaurante en Bucaramanga opera a diario con el sistema POS que construí, y llevo mis proyectos personales a producción con los mismos estándares. Uso herramientas de IA todos los días, con una regla: debo entender, explicar y defender cada línea de código que llega a la rama principal.",
     bioParagraphThree:
-      "Radicado en Colombia y abierto a oportunidades remotas en Estados Unidos y Canadá, me desenvuelvo mejor en entornos colaborativos donde la comunicación, la responsabilidad y la mejora continua impulsan productos de alto impacto.",
+      "Vivo en Girón, Colombia (UTC-5). Desde hace más de cinco años trabajo a diario en inglés con clientes y equipos de Estados Unidos, en servicio al cliente y logística de carga. Busco roles remotos como desarrollador Full Stack en Estados Unidos, Canadá y LATAM.",
+    portraitAlt: "Retrato de Hernán David Cardona",
     skillsTitle: "Mis habilidades"
   },
   contact: {
-    title: "Abierto a oportunidades remotas como Full-Stack Developer en Estados Unidos y Canadá",
-    subtitle:
-      "Construyamos juntos software escalable y de alta calidad. Envíame un mensaje y te responderé pronto.",
+    title:
+      "Abierto a roles remotos como desarrollador Full Stack en Estados Unidos, Canadá y LATAM",
+    subtitle: "Vivo en Girón, Colombia (UTC-5). Envíame un mensaje y te responderé pronto.",
     altContactTitle: "Otras formas de conectar",
     nameLabel: "Nombre",
     namePlaceholder: "Tu nombre",

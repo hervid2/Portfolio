@@ -9,15 +9,15 @@ import {
   HOVER_SPRING
 } from "@/utils/motionPresets";
 
-/** Faster step for the skill chips, so the long row reads as one wave. */
-const SKILL_CHIP_STEP_SECONDS = 0.03;
+/** Faster step for the 36 skill chips, so the long row still reads as one wave (CL-07). */
+const SKILL_CHIP_STEP_SECONDS = 0.015;
 
-/** Chip styling: muted surface that turns cyan on hover. */
+/** Chip styling: muted surface that turns cyan on hover; compact below `sm` (CL-03, D-1). */
 const SKILL_CHIP_CLASS_NAME =
   "inline-flex items-center gap-2 rounded-full border border-border-subtle " +
-  "bg-surface-muted px-4 py-2 text-sm font-medium text-text-secondary " +
+  "bg-surface-muted px-3 py-1.5 text-xs font-medium text-text-secondary " +
   "transition-[color,border-color] duration-200 hover:border-accent-cyan " +
-  "hover:text-accent-cyan";
+  "hover:text-accent-cyan sm:px-4 sm:py-2 sm:text-sm";
 
 /**
  * Renders the skills heading and the row of skill chips.
@@ -41,7 +41,7 @@ export function AboutSkillsGrid(): JSX.Element {
 
       <motion.div
         variants={createStaggerContainer(0, SKILL_CHIP_STEP_SECONDS)}
-        className="mt-8 flex flex-wrap justify-center gap-3"
+        className="mt-8 flex flex-wrap justify-center gap-2 sm:gap-3"
       >
         {skills.map((skill) => (
           <motion.span

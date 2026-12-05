@@ -45,17 +45,18 @@ export const enDictionary: AppDictionary = {
   about: {
     title: "About Me",
     bioParagraphOne:
-      "I’m Hernán David Cardona, a Full-Stack Developer focused on building scalable and maintainable web applications.",
+      "I’m Hernán David Cardona, a Full Stack Developer. I build web applications end to end, and I care about what comes after the code: tests, CI/CD, deployment and monitoring.",
     bioParagraphTwo:
-      "I specialize in React and Node.js, designing clean user experiences and robust backend architectures with security and performance in mind.",
+      "A restaurant in Bucaramanga runs its daily operations on the point-of-sale system I built, and I take my personal projects to production with the same standards. I use AI-assisted tools every day, with one rule: I need to understand, explain and defend every line of code that reaches the main branch.",
     bioParagraphThree:
-      "Based in Colombia and open to remote opportunities across the U.S. and Canada, I thrive in collaborative environments where communication, ownership, and continuous improvement drive impactful products.",
+      "I’m based in Girón, Colombia (UTC-5). For more than five years I’ve worked in English every day with US clients and teams, in customer service and freight logistics. I’m open to remote Full Stack roles in the US, Canada and LATAM.",
+    portraitAlt: "Portrait of Hernán David Cardona",
     skillsTitle: "My Skills"
   },
   contact: {
-    title: "Open to Remote Full-Stack Opportunities in the U.S. & Canada",
+    title: "Open to Remote Full Stack Roles in the US, Canada and LATAM",
     subtitle:
-      "Let’s build scalable, high-quality software together. Feel free to reach out, and I’ll respond as soon as possible.",
+      "Based in Girón, Colombia (UTC-5). Feel free to reach out, and I’ll respond as soon as possible.",
     altContactTitle: "Other ways to connect",
     nameLabel: "Name",
     namePlaceholder: "Your name",

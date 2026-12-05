@@ -162,3 +162,96 @@ describe("AC-002-02 hero copy drops the desktop claim", () => {
     expect(offending).toEqual([]);
   });
 });
+
+/**
+ * Collects every leaf string of a dictionary at any depth.
+ *
+ * @param node - The dictionary (or sub-tree) to walk.
+ * @returns Every string value found under `node`.
+ */
+function collectLeafStrings(node: unknown): string[] {
+  if (typeof node === "string") return [node];
+  if (!isNode(node)) return [];
+  return Object.values(node).flatMap(collectLeafStrings);
+}
+
+describe("AC-003-01 spec 003 copy K-01 … K-06 is pinned to the approved literals", () => {
+  it("AC-003-01 en about and contact copy matches spec §7 exactly", () => {
+    const { about, contact } = enDictionary;
+    expect(about.bioParagraphOne).toBe(
+      "I’m Hernán David Cardona, a Full Stack Developer. I build web applications end to end, " +
+        "and I care about what comes after the code: tests, CI/CD, deployment and monitoring."
+    );
+    expect(about.bioParagraphTwo).toBe(
+      "A restaurant in Bucaramanga runs its daily operations on the point-of-sale system I " +
+        "built, and I take my personal projects to production with the same standards. I use " +
+        "AI-assisted tools every day, with one rule: I need to understand, explain and defend " +
+        "every line of code that reaches the main branch."
+    );
+    expect(about.bioParagraphThree).toBe(
+      "I’m based in Girón, Colombia (UTC-5). For more than five years I’ve worked in English " +
+        "every day with US clients and teams, in customer service and freight logistics. I’m " +
+        "open to remote Full Stack roles in the US, Canada and LATAM."
+    );
+    expect(contact.title).toBe("Open to Remote Full Stack Roles in the US, Canada and LATAM");
+    expect(contact.subtitle).toBe(
+      "Based in Girón, Colombia (UTC-5). Feel free to reach out, and I’ll respond as soon as " +
+        "possible."
+    );
+    expect(about.portraitAlt).toBe("Portrait of Hernán David Cardona");
+  });
+
+  it("AC-003-01 es about and contact copy matches spec §7 exactly", () => {
+    const { about, contact } = esDictionary;
+    expect(about.bioParagraphOne).toBe(
+      "Soy Hernán David Cardona, desarrollador Full Stack. Construyo aplicaciones web de punta " +
+        "a punta y me importa lo que viene después del código: pruebas, CI/CD, despliegue y " +
+        "monitoreo."
+    );
+    expect(about.bioParagraphTwo).toBe(
+      "Un restaurante en Bucaramanga opera a diario con el sistema POS que construí, y llevo " +
+        "mis proyectos personales a producción con los mismos estándares. Uso herramientas de " +
+        "IA todos los días, con una regla: debo entender, explicar y defender cada línea de " +
+        "código que llega a la rama principal."
+    );
+    expect(about.bioParagraphThree).toBe(
+      "Vivo en Girón, Colombia (UTC-5). Desde hace más de cinco años trabajo a diario en " +
+        "inglés con clientes y equipos de Estados Unidos, en servicio al cliente y logística " +
+        "de carga. Busco roles remotos como desarrollador Full Stack en Estados Unidos, " +
+        "Canadá y LATAM."
+    );
+    expect(contact.title).toBe(
+      "Abierto a roles remotos como desarrollador Full Stack en Estados Unidos, Canadá y LATAM"
+    );
+    expect(contact.subtitle).toBe(
+      "Vivo en Girón, Colombia (UTC-5). Envíame un mensaje y te responderé pronto."
+    );
+    expect(about.portraitAlt).toBe("Retrato de Hernán David Cardona");
+  });
+});
+
+describe("AC-003-02 about and contact state the location and the market", () => {
+  it.each([
+    ["en", enDictionary, "the US, Canada and LATAM"],
+    ["es", esDictionary, "Estados Unidos, Canadá y LATAM"]
+  ])("AC-003-02 %s about and contact groups each contain both phrases", (_lang, dict, market) => {
+    for (const group of [dict.about, dict.contact]) {
+      const joined = collectLeafStrings(group).join(" ");
+      expect(joined).toContain("Girón, Colombia (UTC-5)");
+      expect(joined).toContain(market);
+    }
+  });
+});
+
+describe("AC-003-03 dictionaries use the README spelling", () => {
+  it.each([
+    ["en", enDictionary],
+    ["es", esDictionary]
+  ])("AC-003-03 no %s string has 'U.S.' and every full stack is 'Full Stack'", (_lang, dict) => {
+    const leaves = collectLeafStrings(dict);
+    expect(leaves.filter((leaf) => leaf.includes("U.S."))).toEqual([]);
+    const matches = leaves.flatMap((leaf) => leaf.match(/full[\s-]?stack/gi) ?? []);
+    expect(matches.length).toBeGreaterThan(0);
+    expect(matches.filter((match) => match !== "Full Stack")).toEqual([]);
+  });
+});

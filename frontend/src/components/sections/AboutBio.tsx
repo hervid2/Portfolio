@@ -18,7 +18,7 @@ export function AboutBio(): JSX.Element {
       <motion.img
         variants={fadeUpVariants}
         src="/assets/images/profile/profile-photo.webp"
-        alt="Portrait of Hernán David Cardona"
+        alt={dictionary.about.portraitAlt}
         className="h-60 w-60 rounded-full border-2 border-accent-cyan object-cover"
         loading="lazy"
       />
