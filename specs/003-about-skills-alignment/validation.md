@@ -244,13 +244,13 @@ and the 4 new icons.
 | AC-003-08 | C | `AboutSection.test.tsx` (2 tests): EN → ES, K-06 ES accessible name, K-01 … K-03 ES in DOM order after the portrait, same nodes; stored ES on first render. M7 and M9 killed. Confirmed in the browser (e2e run 3b) | ✅ Pass |
 | AC-003-09 | C | `ContactSection.test.tsx`: empty Turnstile key (read at render); h2 = K-04 and subtitle = K-05 in EN and ES. M8 killed. Confirmed in the browser (e2e run 1) | ✅ Pass |
 | AC-003-10 | M | e2e focus, build + preview: 8 combinations, 288 / 288 chip checks, ≤ 700 px (552.9 / 478.1 px), contrast at rest AA, light hover 3.14:1, reduced motion with content present, console clean except Turnstile 110200, screenshots. axe blocked, manual pass done (E-2). DEBT-010 recorded as an upper bound (E-1) | ✅ Pass (one-off NFR-007 exception, OQ-003-08) |
-| AC-003-11 | Regression | `format:check`, `lint`, `typecheck`, `test` 317 / 317 and `build` exit 0 at `5a911e4`. Lint, format and typecheck again at `53a0fc4`, plus the changed tests 15 / 15. Initial JS 98.22 kB gzip (< 106.28 kB). Hero tests unchanged and green | ✅ Local half · ⏳ CI `frontend` on the PR (G-Merge) |
+| AC-003-11 | Regression | `format:check`, `lint`, `typecheck`, `test` 317 / 317 and `build` exit 0 at `5a911e4`. Lint, format and typecheck again at `53a0fc4`, plus the changed tests 15 / 15. Initial JS 98.22 kB gzip (< 106.28 kB). Hero tests unchanged and green | ✅ Pass · CI on PR #13: `frontend`, `api` and Vercel SUCCESS |
 
 ## Definition of Done checklist (GENESIS §C.6)
 - [x] Every AC-003-01 … 09 has an automated test that asserts what the AC says
 - [x] AC-003-10 manual evidence on build + preview (EN / ES, dark / light, 360 / 1280)
 - [x] Local pipeline green (`format:check`, `lint`, `typecheck`, `test`, `build`)
-- [ ] CI `frontend` job green on the PR (G-Merge)
+- [x] CI `frontend` job green on the PR: PR #13, `frontend`, `api` and Vercel SUCCESS
 - [x] FR-018 and FR-009 met; BR-006 copy and the 36 labels consistent with README `20ff39c`
 - [x] EN / ES parity (enforced by type; `portraitAlt` in both)
 - [x] Diff touches only planned or approved files; one task, one commit; Conventional Commits
@@ -263,16 +263,24 @@ and the 4 new icons.
 - [x] Mutations M1 … M5 killed
 - [x] CL-01 … CL-18 applied
 - [x] Docs: roadmap DEBT-010 / 027 / 029, ui-brief
-- [ ] T-09 `docs/traceability.md` (FR-009, FR-018 rows) at G-Merge
+- [x] T-09 `docs/traceability.md` (FR-009, FR-018 rows), confirmed at G-Merge 2026-12-05
+- [x] Spec, `traceability.md` and `roadmap.md` set to Implemented at close-out (`chore/003-closeout`)
+- [x] Human approval of the merge (G-Merge): Hernán; PR #13 merged 2026-12-05 as `25b6536`
 - [x] tasks.md Evidence present for T-01 … T-08, T-10, T-11
 
-## G-Merge items
-- **T-09:** `docs/traceability.md` rows. FR-009 → AC-003-04, AC-003-07 (tested). FR-018 →
-  AC-003-01 … 11 (AC-003-10 manual).
-- **PR:** CI `frontend` job green. Push and PR only with Hernán's approval.
-- **API:** no `api/` change, so no droplet deploy is needed (ASM-003-08). Vercel auto-deploys
-  the frontend.
-- **Local `main`:** fast-forward it to `origin/main` before opening the PR (C-05).
+## G-Merge items (closed 2026-12-05)
+1. [x] **T-09:** `docs/traceability.md` FR-009 → AC-003-04, AC-003-07; FR-018 → AC-003-01 … 11
+   (AC-003-10 manual); both confirmed at G-Merge.
+2. [x] **PR:** PR #13 merged as `25b6536`; checks `frontend`, `api` and Vercel SUCCESS →
+   AC-003-11 Pass.
+3. [x] **API:** no `api/` change → no droplet deploy (ASM-003-08).
+4. [x] **Production** (coordinator, 2026-12-05, `curl` on
+   https://portfolio-hernan-cardona.vercel.app): bundle `assets/index-C4_lqycH.js` contains
+   "Girón, Colombia (UTC-5)", "the US, Canada and LATAM", "Estados Unidos, Canadá y LATAM",
+   "Open to Remote Full Stack Roles", "Retrato de Hernán David Cardona" and "the main branch";
+   no "U.S." and no "Full-Stack". The lazy chunk `AboutSection-CIQOyHFO.js` references the 36
+   light tech icons; `vercel`, `railway`, `jest`, `postman` and `generic-tech` SVGs → 200.
+5. [x] **Local `main` (C-05):** moot after the merge; `chore/003-closeout` starts from `25b6536`.
 
 ## Retrospective inputs (for GENESIS §C.9)
 Process frictions observed in this validation; proposals need Hernán's approval:
