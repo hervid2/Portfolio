@@ -2,8 +2,8 @@
 > [P] = parallelizable (does not share files with other pending [P] tasks).
 
 Source: `specs/004-routing-prerender/plan.md` (Approved, G-Plan 2026-12-05, Hernán: D-1 A, D-2 A,
-D-3 A, D-4 DEBT-030, D-5 A, D-6 A) · Spec: `spec.md` v0.2
-(Approved, G-Spec 2026-12-05, Hernán) · Baselines: `baseline.md` · Written: 2026-12-05.
+D-3 A, D-4 DEBT-030, D-5 A, D-6 A) · Spec: `spec.md` v0.3
+(Approved, G-Spec 2026-12-05, Hernán; AC-004-18 narrowed 2026-12-05, F-T16-1) · Baselines: `baseline.md` · Written: 2026-12-05.
 
 **Conventions for every task**
 - One task = one commit: `<type>(<scope>): <description> [T-NN]`, ending with the attribution
@@ -381,7 +381,12 @@ D-3 A, D-4 DEBT-030, D-5 A, D-6 A) · Spec: `spec.md` v0.2
   · Depends on: T-23
 - [ ] **T-25** — `e2e/modals.spec.ts`: AC-004-18 (E: credentials and video dialogs opened from
   their card buttons by keyboard; focus inside, Tab cycle, Esc / close / backdrop / Tab-then-Esc
-  return focus to the trigger) and AC-004-23 (E: ES, 360 px, credentials dialog has no horizontal
+  return focus to the trigger. Video dialog per the narrowed AC (spec v0.3, F-T16-1): Tab
+  enters the player and focus never leaves the dialog (`document.activeElement` is the iframe
+  or inside the dialog after each press); Esc is pressed only with focus on a dialog element
+  outside the player — on Close at open, and on Close after Tab cycles through the player and
+  back (Shift+Tab from the iframe) — and must close and return focus to the trigger; no test
+  presses Esc with focus inside the iframe) and AC-004-23 (E: ES, 360 px, credentials dialog has no horizontal
   overflow: `scrollWidth ≤ clientWidth` on the panel and rows) · Mutation: remove the focus trap
   → red; reverted · AC: AC-004-18, AC-004-23 · Files: `frontend/e2e/modals.spec.ts` · Verify:
   `npm run build --prefix frontend && npm run e2e --prefix frontend -- e2e/modals.spec.ts && npm run e2e --prefix frontend`
@@ -526,3 +531,4 @@ D-3 A, D-4 DEBT-030, D-5 A, D-6 A) · Spec: `spec.md` v0.2
 | 2026-12-05 | T-09a added: guard window-dependent shims in `frontend/src/test/setup.ts` (file outside the plan, found during T-09; Procedure 5) | Hernán (2026-12-05, "si") |
 | 2026-12-05 | T-13a added: keep the card button icons accent-colored in the light theme per D-2 A (T-13 follow-up; `ProjectCardActions.tsx`, `ProjectCard.test.tsx`; Procedure 5) | Hernán (2026-12-05, "A, adelante") |
 | 2026-12-05 | T-14a added: decorative alt on ContactAlternatives and ProjectLink icons (T-14 follow-up, DEBT-023; `ContactAlternatives.tsx`, `ContactAlternatives.test.tsx`, `ProjectLink.tsx`, new `ProjectLink.test.tsx`; Procedure 5) | Hernán (2026-12-05, "sobre 14a adelante, si") |
+| 2026-12-05 | Spec v0.3 (F-T16-1, T-16): AC-004-18 narrowed for the video dialog (Esc required only with focus outside the cross-origin YouTube player; keys inside it are not observable); T-25 description updated so the video e2e follows the narrowed AC; verify command unchanged | Hernán (2026-12-05, "A, adelante") |

@@ -1,5 +1,6 @@
 # Spec 004 — Routing and static pre-rendering
-Status: Approved (G-Spec 2026-12-05, Hernán) · Version: 0.2 · Branch: feat/004-routing-prerender · FR: FR-012,
+Status: Approved (G-Spec 2026-12-05, Hernán; amended 2026-12-05, F-T16-1) · Version: 0.3 ·
+Branch: feat/004-routing-prerender · FR: FR-012,
 FR-023 (new, plan docs task) · BR: BR-001, BR-002, BR-006 · NFR: NFR-001, NFR-002, NFR-003,
 NFR-004, NFR-005, NFR-006, NFR-007, NFR-008, NFR-012 · ADR: ADR-0003 (Option C) · Backlog: PO-2 ·
 Screens: UI-01 … UI-04, UI-07, UI-08, UI-09 (not-found page, new) · Depends on: 000
@@ -123,7 +124,9 @@ AC id (AC-004-22) is retired, not reused (ASM-004-12), and its debt (DEBT-029) s
 - **O-1 Modal focus (DEBT-011; NFR-003 "modals trap focus, close with Esc, return focus"):**
   `CredentialsModal` (UI-07) and `VideoModal` (UI-08) move focus into the dialog on open, trap
   Tab / Shift+Tab inside it, and return focus to the trigger on close (Esc, close button or
-  backdrop), also after Tab then Esc. The shared modal shell (DEBT-014) is not extracted here;
+  backdrop), also after Tab then Esc. In `VideoModal`, Esc closes the dialog when focus is
+  outside the embedded YouTube player; keys pressed inside the cross-origin player are not
+  observable by the page (F-T16-1, A9). The shared modal shell (DEBT-014) is not extracted here;
   the plan may share one focus hook between both modals.
 - **O-2 Screen-reader output (DEBT-016, DEBT-023):** `document.documentElement.lang` follows the
   active language (WCAG 3.1.1); the pre-rendered HTML keeps `lang="en"` (ASM-010). Stack and
@@ -269,6 +272,13 @@ No new roles or API permissions (`docs/requirements/roles-permissions.md` unchan
   `noindex`, so search engines do not index it (OQ-004-15 (a)).
 - **A8. Storage blocked:** reading `localStorage` throws; the site renders EN / dark with no
   error and the toggles still work for the session (US-03).
+- **A9. Focus inside the video player (O-1, F-T16-1):** Tab from the `VideoModal` close button
+  moves focus into the cross-origin YouTube iframe. While focus is inside it, key presses go to
+  the player (which keeps its own keyboard controls) and the page receives no `keydown`, so Esc
+  does not close the dialog there. Focus never leaves the dialog: Tab past the player's last
+  control, or Shift+Tab, returns focus to a dialog element, where Esc closes the dialog and
+  focus returns to the trigger. Making the iframe non-focusable was rejected: keyboard users
+  would lose the player controls (Hernán, 2026-12-05).
 
 ### 4.3 Error flows
 - **E1. A component references `window`, `document` or `localStorage` during the server
@@ -514,6 +524,13 @@ AC-004-31). Dark theme unchanged.
   no `VITE_*`, Vercel with values. Both builds run in one `npm run build` with the same mode
   (ASM-004-17), and AC-004-08 loads the Vercel preview with a browser to catch a mismatch that
   only appears there.
+- **R-11 Cross-origin iframe and keyboard events (F-T16-1):** a focused cross-origin iframe
+  (the YouTube embed in `VideoModal`) receives key presses itself; the parent document gets no
+  `keydown`, so a document-level Esc handler cannot fire while focus is inside it. The page
+  cannot observe or intercept those keys (browser same-origin policy). Accepted as a browser
+  limitation (Hernán, 2026-12-05, option A): AC-004-18 requires Esc only when focus is on a
+  dialog element outside the player; the focus trap still keeps focus inside the dialog
+  (`focusin` guard, T-16).
 
 ## 9. Applicable non-functional requirements
 | NFR | How it applies here | Verified by |
@@ -666,8 +683,13 @@ releases it only after its first assertions.
 **O-1 Modal focus (DEBT-011)**
 - **AC-004-18** (C + E) — Given `CredentialsModal` or `VideoModal` opened from its card button,
   when it opens, then focus is inside the dialog; Tab and Shift+Tab cycle only through the
-  dialog's focusable elements; and on Esc, the close button or a backdrop click (also after
-  pressing Tab first) the dialog closes and focus returns to the trigger.
+  dialog's focusable elements (in `VideoModal`, the embedded player is part of the cycle and
+  focus never leaves the dialog); and on Esc, the close button or a backdrop click (also after
+  pressing Tab first) the dialog closes and focus returns to the trigger. For `VideoModal`, Esc
+  must close the dialog when focus is on any dialog element outside the embedded player,
+  including after Tab cycles through the player and back; keys pressed while focus is inside
+  the cross-origin YouTube player are not observable by the page, so Esc there is not required
+  to close the dialog (the player keeps its own keyboard controls; A9, R-11, F-T16-1).
 
 **O-2 Screen-reader output (DEBT-016, DEBT-023)**
 - **AC-004-19** (C) — Given the app rendered, when the language changes to ES and back, then
@@ -785,3 +807,4 @@ O-6 1), cross-cutting 1 (AC-004-25). Retired: AC-004-22 (O-4). Next free id: AC-
 | 0.1 | 2026-12-05 | Initial draft (Status: Draft) from roadmap row 004, FR-012, NFR-001 / NFR-003 / NFR-005, BR-001 / BR-002 / BR-006, ADR-0003 (Option C), the Technical debt table (DEBT-010, DEBT-011, DEBT-015, DEBT-016, DEBT-021, DEBT-023, DEBT-025 … DEBT-029), spec 003 validation deferred items (C-02, C-03, QS-01, QS-03, QS-04, E-2, E-3), the frontend code on `27dfc51` and a production `curl` baseline. Core US-01 … US-07, Optional O-1 … O-6; inventory I-01 … I-15 (new findings I-11 … I-13); risks R-1 … R-7; OQ-004-01 … OQ-004-11 open | — |
 | 0.2 | 2026-12-05 | Clarifications CL-01 … CL-28 applied and OQ-004-01 … OQ-004-19 resolved (Hernán: every recommended option). Optional O-4 dropped (AC-004-22 retired); O-1, O-2, O-3, O-5, O-6 kept; O-5 widened (K-07 `title`, K-10, K-11, submit Label in Name); OQ-004-11 (b). Core: DEBT-021 rest fix and axe baseline (US-06); R-8 hydration rule, theme hook on mount, storage `try/catch`, footer year (US-03); preview 404 middleware and `noindex` (US-04); head tags single source (OQ-004-12); content check on `#root` text nodes as a Vitest suite (US-05); script `e2e` and non-required `e2e` job (US-06); LCP element must be the `h1`, OQ-004-17 rule, DEBT-010 closed by design plus a new reduced-motion debt (US-07). New ACs AC-004-27 … AC-004-31; AC-004-03, 04, 05, 06, 08, 09, 11, 12, 13, 14, 15, 17, 20, 21, 23, 24, 25 tightened. Inventory I-16 … I-22; I-03 lines fixed; risks R-8 … R-10; ASM-004-16, ASM-004-17; FR-023 / UI-09 planned; terminology "not-found page"; docs list widened (FR-023, UI brief, reviewer.md, testing-conventions SKILL, `.gitignore`, `api`-job guard). Status: Ready for G-Spec | — (pending G-Spec) |
 | 0.2 | 2026-12-05 | Approved at G-Spec ("sí, adelante"): §7 copy NF-01 … NF-04 and K-01 … K-11 signed off as written; ASM-004-16 accepted. Status → Approved | Hernán (G-Spec 2026-12-05) |
+| 0.3 | 2026-12-05 | Spec-Anchored amendment from finding F-T16-1 (T-16, commit 6e35eec): with focus inside the cross-origin YouTube iframe the page gets no `keydown`, so Esc cannot close `VideoModal` there. Option A: accepted as a browser limitation. AC-004-18 narrowed for `VideoModal` (Esc required when focus is on a dialog element outside the embedded player, including after Tab cycling back; keys inside the player are not observable); O-1 scope note, alternative flow A9 and risk R-11 added. Making the iframe non-focusable rejected (keyboard users would lose the player controls). `CredentialsModal` unchanged | Hernán (2026-12-05, "A, adelante") |
