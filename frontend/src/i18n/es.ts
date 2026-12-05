@@ -75,5 +75,11 @@ export const esDictionary: AppDictionary = {
   },
   footer: {
     rights: "Todos los derechos reservados."
+  },
+  notFound: {
+    title: "Página no encontrada | Hernán David Cardona",
+    heading: "Página no encontrada",
+    message: "La página que buscas no existe o se ha movido.",
+    homeLink: "Volver al inicio"
   }
 };

@@ -255,3 +255,23 @@ describe("AC-003-03 dictionaries use the README spelling", () => {
     expect(matches.filter((match) => match !== "Full Stack")).toEqual([]);
   });
 });
+
+describe("AC-004-07 spec 004 not-found copy NF-01 … NF-04 is pinned to the approved literals", () => {
+  it("AC-004-07 en notFound group matches spec §7 exactly", () => {
+    expect(enDictionary.notFound).toEqual({
+      title: "Page not found | Hernán David Cardona",
+      heading: "Page not found",
+      message: "The page you’re looking for doesn’t exist or has moved.",
+      homeLink: "Back to home"
+    });
+  });
+
+  it("AC-004-07 es notFound group matches spec §7 exactly", () => {
+    expect(esDictionary.notFound).toEqual({
+      title: "Página no encontrada | Hernán David Cardona",
+      heading: "Página no encontrada",
+      message: "La página que buscas no existe o se ha movido.",
+      homeLink: "Volver al inicio"
+    });
+  });
+});

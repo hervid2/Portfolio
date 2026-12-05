@@ -69,4 +69,10 @@ export interface AppDictionary {
   footer: {
     rights: string;
   };
+  notFound: {
+    title: string;
+    heading: string;
+    message: string;
+    homeLink: string;
+  };
 }

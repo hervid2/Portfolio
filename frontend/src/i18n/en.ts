@@ -73,5 +73,11 @@ export const enDictionary: AppDictionary = {
   },
   footer: {
     rights: "All rights reserved."
+  },
+  notFound: {
+    title: "Page not found | Hernán David Cardona",
+    heading: "Page not found",
+    message: "The page you’re looking for doesn’t exist or has moved.",
+    homeLink: "Back to home"
   }
 };
