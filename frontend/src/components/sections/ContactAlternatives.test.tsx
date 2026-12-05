@@ -164,3 +164,28 @@ describe("AC-002-10 ContactAlternatives copy state is independent from the hero"
     expect(contact.getByRole("status")).toBeEmptyDOMElement();
   });
 });
+
+/**
+ * Approximates what a screen reader announces for an element: every image `alt` plus its text.
+ *
+ * @param element - The link element.
+ * @returns The non-empty parts joined by single spaces.
+ */
+function spokenText(element: HTMLElement): string {
+  const alts = Array.from(element.querySelectorAll("img"), (image) => image.alt);
+  return [...alts, element.textContent ?? ""].filter((part) => part !== "").join(" ");
+}
+
+describe("AC-004-20 ContactAlternatives profile chip icons are decorative", () => {
+  it.each(["GitHub", "LinkedIn"])(
+    "AC-004-20 the %s chip icons have alt='' and its accessible name reads the label once",
+    (label) => {
+      renderCard();
+      const link = within(getSection("contact")).getByRole("link", { name: label });
+      const images = Array.from(link.querySelectorAll("img"));
+      expect(images.length).toBeGreaterThan(0);
+      images.forEach((image) => expect(image).toHaveAttribute("alt", ""));
+      expect(spokenText(link)).toBe(label);
+    }
+  );
+});
