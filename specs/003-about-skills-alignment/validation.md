@@ -303,3 +303,52 @@ Process frictions observed in this validation; proposals need Hernán's approval
 5. **The classifier blocked `git push` from a worktree path.** Pushes must run from the main
    checkout, and only with Hernán's approval. Proposal: document this in coordinator
    Procedure 4 / the G-Merge steps.
+
+## Retrospective (GENESIS §C.9)
+1. **Missing or ambiguous instructions:**
+   - **Mutation revert on a dirty tree.** Plan §6.3 told the reviewer to revert each mutation
+     with `git checkout -- <file>`. That discards any uncommitted change in the file and
+     contradicts the reviewer's rule against `git checkout`. No harness file says how to revert
+     a mutation safely.
+   - **Non-deterministic measurement in a task.** T-07 asked for a DEBT-010 count "after
+     scrolling through every section". With the `once: false` replay the result depends on the
+     scroll path: 54 in T-07, 18 twice in validation (E-1, fixed in T-11 as an upper bound).
+   - **Parallel validation order was implicit.** It worked because the coordinator let e2e own
+     the single build / preview and started the quality-security mutations after it; the
+     harness does not say so.
+2. **Repeated errors:**
+   - **Remote script injection blocked.** As in spec 001, axe from a CDN was blocked by the
+     permission classifier (E-2); a manual a11y pass replaced it again.
+   - **Session tooling.** Worktree isolation failed at session start (`c:` vs `C:` path-case
+     redirect back to the main checkout), and `.claude/worktrees/` is not gitignored, so it
+     appeared as untracked in every `git status`. `git push` from a worktree path was blocked by
+     the classifier, and the `gh` token expired between sessions (HTTP 401) before the PR steps.
+3. **What can be made deterministic:** the revert rule for mutations, measurement procedures
+   (fresh browser context, fixed viewport, fixed scroll path and waits, or a range over ≥ 3
+   runs), the validation order, axe as a local dev dependency, and the ignore rule for
+   worktrees. See H-1 … H-8 below. None is applied; they need Hernán's approval.
+4. **Correction cycles:** 1 of 3. Validation raised no BLOCKER or MAJOR. Hernán approved four
+   post-validation items (C-01, C-04, QS-02, E-1), fixed as T-10 `804c5fd` and T-11 `53a0fc4`
+   and re-verified. Every task closed on its first attempt; no limit was reached.
+
+**What worked:**
+- Measuring the grid before G-Plan (spec 002 H-1) turned CL-03 into a concrete bound (≤ 700 px)
+  that validation confirmed (552.9 / 478.1 px).
+- Pinning the approved copy and the README badge set in tests made BR-006 checkable; the
+  production bundle check at G-Merge confirmed the same strings.
+- Mutation spot-checks M1 … M9 were all killed, and C-01 (counts taken from the data, not the
+  DOM) was found by reading the tests against the AC.
+- One owner of build / preview (e2e) with quality-security after it avoided the `node_modules`
+  lock seen in earlier specs.
+
+**Harness improvements: PROPOSED — awaiting Hernán** (none applied)
+| # | File | Proposed change |
+|---|---|---|
+| H-1 | `.harness/skills/testing-conventions/SKILL.md` (rule 11) and `.harness/agents/reviewer.md` | Revert a mutation by the inverse edit, or with `git checkout -- <file>` only if `git status --porcelain <file>` was empty before the mutation; never on a dirty file |
+| H-2 | `.harness/commands/sdd-plan.md` (step 3) | A plan's mutation spot-checks name the revert method from H-1, never a bare `git checkout` |
+| H-3 | `.harness/commands/sdd-tasks.md` (step 2) and `.harness/agents/planner.md` | Every measurement in a task is deterministic (fresh browser context, fixed viewport, fixed scroll path and waits) or is recorded as a range over ≥ 3 runs; counts affected by replaying animations state the path |
+| H-4 | `.harness/agents/reviewer.md` (e2e focus) and `docs/roadmap.md` row 004 | No axe injection from a CDN in agent sessions; until spec 004 adds `axe-core` as a pinned dev dependency served locally, record "blocked" plus a manual a11y pass |
+| H-5 | `.gitignore` | Add `.claude/worktrees/` |
+| H-6 | `.harness/agents/coordinator.md` (Procedure 2) and `.harness/commands/sdd-validate.md` | Do not rely on worktree isolation (path-case redirect); parallel reviewers run read-only in the main checkout with normalized absolute paths, one writer at a time |
+| H-7 | `.harness/agents/coordinator.md` (Procedure 4, G-Merge) | Run `gh auth status` before push / PR steps (tokens expire between sessions) and push only from the main checkout path, with Hernán's approval |
+| H-8 | `.harness/commands/sdd-validate.md` (step 3) and `.harness/agents/coordinator.md` (Procedure 2) | Parallel validation order: e2e owns the single build / preview; quality-security mutations start after e2e releases it; compliance runs anytime; one reviewer consolidates |
