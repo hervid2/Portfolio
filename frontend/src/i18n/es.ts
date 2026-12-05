@@ -1,11 +1,22 @@
 import type { AppDictionary } from "@/types/i18n";
 
 export const esDictionary: AppDictionary = {
+  common: {
+    close: "Cerrar",
+    loading: "Cargando..."
+  },
   nav: {
     home: "Inicio",
     portfolio: "Portafolio",
     about: "Sobre mí",
     contact: "Contacto"
+  },
+  navbar: {
+    menu: "Menú",
+    switchToLight: "Cambiar a modo claro",
+    switchToDark: "Cambiar a modo oscuro",
+    lightModeTitle: "Modo claro",
+    darkModeTitle: "Modo oscuro"
   },
   hero: {
     role: "Desarrollador Full Stack",
@@ -13,7 +24,9 @@ export const esDictionary: AppDictionary = {
     statement:
       "Aplicaciones web a la medida, de punta a punta: pienso como el cliente, decido como ingeniero y sumo IA.",
     ctaPrimary: "Ver mi trabajo",
-    ctaSecondary: "Contáctame"
+    ctaSecondary: "Contáctame",
+    githubProfileLabel: "Visitar perfil de GitHub",
+    linkedinProfileLabel: "Visitar perfil de LinkedIn"
   },
   contactActions: {
     downloadCv: "Descargar CV",
@@ -42,7 +55,11 @@ export const esDictionary: AppDictionary = {
       personalQualifier: "desplegado"
     },
     coldStartNotice:
-      "Aviso: la primera carga puede ser lenta mientras el servidor de la demo se activa."
+      "Aviso: la primera carga puede ser lenta mientras el servidor de la demo se activa.",
+    userLabel: "Usuario",
+    copyLabel: "Copiar {label}",
+    copyFailed: "No se pudo copiar. Selecciona el texto para copiarlo.",
+    videoDialogName: "Video demo de {projectTitle}"
   },
   about: {
     title: "Sobre mí",

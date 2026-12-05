@@ -275,3 +275,43 @@ describe("AC-004-07 spec 004 not-found copy NF-01 … NF-04 is pinned to the app
     });
   });
 });
+
+describe("AC-004-24 spec 004 accessibility copy K-01 … K-11 is pinned to the approved literals", () => {
+  it("AC-004-24 en keys K-01 … K-11 match spec §7 exactly", () => {
+    const { common, navbar, portfolio, contactActions, hero } = enDictionary;
+    expect(common).toEqual({ close: "Close", loading: "Loading..." });
+    expect(portfolio.userLabel).toBe("User");
+    expect(portfolio.copyLabel).toBe("Copy {label}");
+    expect(contactActions.emailCopied).toBe("Copied!");
+    expect(portfolio.copyFailed).toBe("Couldn't copy. Select the text to copy it.");
+    expect(navbar).toEqual({
+      menu: "Menu",
+      switchToLight: "Switch to light mode",
+      switchToDark: "Switch to dark mode",
+      lightModeTitle: "Light mode",
+      darkModeTitle: "Dark mode"
+    });
+    expect(portfolio.videoDialogName).toBe("{projectTitle} demo video");
+    expect(hero.githubProfileLabel).toBe("Visit GitHub profile");
+    expect(hero.linkedinProfileLabel).toBe("Visit LinkedIn profile");
+  });
+
+  it("AC-004-24 es keys K-01 … K-11 match spec §7 exactly", () => {
+    const { common, navbar, portfolio, contactActions, hero } = esDictionary;
+    expect(common).toEqual({ close: "Cerrar", loading: "Cargando..." });
+    expect(portfolio.userLabel).toBe("Usuario");
+    expect(portfolio.copyLabel).toBe("Copiar {label}");
+    expect(contactActions.emailCopied).toBe("¡Copiado!");
+    expect(portfolio.copyFailed).toBe("No se pudo copiar. Selecciona el texto para copiarlo.");
+    expect(navbar).toEqual({
+      menu: "Menú",
+      switchToLight: "Cambiar a modo claro",
+      switchToDark: "Cambiar a modo oscuro",
+      lightModeTitle: "Modo claro",
+      darkModeTitle: "Modo oscuro"
+    });
+    expect(portfolio.videoDialogName).toBe("Video demo de {projectTitle}");
+    expect(hero.githubProfileLabel).toBe("Visitar perfil de GitHub");
+    expect(hero.linkedinProfileLabel).toBe("Visitar perfil de LinkedIn");
+  });
+});
