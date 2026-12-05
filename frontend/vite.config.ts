@@ -22,5 +22,9 @@ export default defineConfig({
   },
   server: {
     port: 5173
+  },
+  ssr: {
+    // CJS package without Node named exports: bundle it into the pre-render runner (plan R-P1).
+    noExternal: ["react-helmet-async"]
   }
 });

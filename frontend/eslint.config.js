@@ -20,6 +20,7 @@ export default defineConfig(
   {
     ignores: [
       "dist/**",
+      "dist-ssr/**",
       "coverage/**",
       "**/*.tsbuildinfo",
       "vite.config.js",

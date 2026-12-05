@@ -24,7 +24,8 @@ export default mergeConfig(
           "src/**/*.live.ts",
           "src/test/**",
           "**/*.d.ts",
-          "src/main.tsx"
+          "src/main.tsx",
+          "src/prerender.ts"
         ]
       }
     }
