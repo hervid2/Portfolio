@@ -150,3 +150,38 @@ describe("AC-004-20 ProjectCard stack chip icons are decorative", () => {
     });
   });
 });
+
+/** Java desktop app as published: no live demo, so the card shows the video button. */
+const javaDesktopApp = getProject("java-desktop-app");
+
+/** Light-theme label override added in T-13 (plan D-2 A). */
+const LIGHT_LABEL_OVERRIDE = "[.theme-light_&]:text-text-primary";
+
+/**
+ * Checks one accent button: the label keeps the light override and the icon sits in a
+ * decorative wrapper that pins the accent color in both themes (plan D-2 A).
+ *
+ * @param name - Accessible name of the button (its visible label).
+ */
+function expectAccentIcon(name: string): void {
+  const button = screen.getByRole("button", { name });
+  expect(button.className).toContain(LIGHT_LABEL_OVERRIDE);
+  const icon = button.querySelector("svg");
+  const wrapper = icon?.parentElement;
+  expect(wrapper).not.toBe(button);
+  expect(wrapper).toHaveAttribute("aria-hidden", "true");
+  expect(wrapper?.className.split(" ")).toContain("text-accent-cyan");
+  expect(wrapper?.className).not.toContain(LIGHT_LABEL_OVERRIDE);
+}
+
+describe("AC-004-31 ProjectCard accent button icons keep the accent (T-13a)", () => {
+  it("AC-004-31 the credentials button icon wrapper is accent; label keeps the override", () => {
+    render(cardElement(slicingEdge, "en"));
+    expectAccentIcon(enDictionary.portfolio.credentialsTitle);
+  });
+
+  it("AC-004-31 the watch-demo button icon wrapper is accent; label keeps the override", () => {
+    render(cardElement(javaDesktopApp, "es"));
+    expectAccentIcon(esDictionary.portfolio.watchDemo);
+  });
+});
