@@ -27,6 +27,12 @@ const ALTERNATIVE_CONTACT_LINKS: readonly AlternativeContactLink[] = [
 ];
 
 /**
+ * Profile chip classes: the shared outlined chip look, with the hover label kept at
+ * `text-primary` in the light theme (the border still turns cyan; D-2 A, AC-004-21).
+ */
+const PROFILE_CHIP_CLASSES = `${OUTLINED_CHIP_CLASSES} [.theme-light_&]:hover:text-text-primary`;
+
+/**
  * Renders one external profile chip (GitHub or LinkedIn) that opens in a new tab. The icon is
  * decorative (`alt=""`): the visible label is the accessible name (AC-004-20).
  *
@@ -38,7 +44,7 @@ function renderAlternativeContactChip(link: AlternativeContactLink): JSX.Element
     <motion.a
       key={link.label}
       href={link.href}
-      className={OUTLINED_CHIP_CLASSES}
+      className={PROFILE_CHIP_CLASSES}
       rel="noopener noreferrer"
       target="_blank"
       whileHover={{ y: HOVER_LIFT_Y_SMALL, transition: HOVER_SPRING }}

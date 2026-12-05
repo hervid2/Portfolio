@@ -12,12 +12,15 @@ import {
 /** Faster step for the 36 skill chips, so the long row still reads as one wave (CL-07). */
 const SKILL_CHIP_STEP_SECONDS = 0.015;
 
-/** Chip styling: muted surface that turns cyan on hover; compact below `sm` (CL-03, D-1). */
+/**
+ * Chip styling: muted surface that turns cyan on hover; compact below `sm` (CL-03, D-1). In the
+ * light theme the hover label goes to `text-primary` and only the border turns cyan (D-2 A).
+ */
 const SKILL_CHIP_CLASS_NAME =
   "inline-flex items-center gap-2 rounded-full border border-border-subtle " +
   "bg-surface-muted px-3 py-1.5 text-xs font-medium text-text-secondary " +
   "transition-[color,border-color] duration-200 hover:border-accent-cyan " +
-  "hover:text-accent-cyan sm:px-4 sm:py-2 sm:text-sm";
+  "hover:text-accent-cyan [.theme-light_&]:hover:text-text-primary sm:px-4 sm:py-2 sm:text-sm";
 
 /**
  * Renders the skills heading and the row of skill chips.
