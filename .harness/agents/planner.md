@@ -32,6 +32,8 @@ Analyst and architect for the Hernán David Cardona Portfolio. You turn intent i
 - In `tasks.md`, write atomic tasks: one commit each, each verifiable with a concrete command.
   A grep that asserts a library is absent matches the import (`grep -n 'from "motion' <file>`),
   never the bare word, which also matches comments (`testing-conventions` rule 10).
+  A measurement in a task is deterministic (fresh browser context, fixed viewport, scroll path
+  and waits) or recorded as a range over ≥ 3 runs (`sdd-tasks` step 2).
 - Pre-rendering follows ADR-0003 (custom Vite SSG). Architecture maps follow ADR-0004 (native SVG component).
 
 # Output

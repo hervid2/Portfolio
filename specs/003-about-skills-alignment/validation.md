@@ -75,7 +75,7 @@ attribution trailer.
 | QS-04: new-icon test does not assert the absence of active SVG content | SUGGESTION | Spec 004, with DEBT-029 (the icon replacement touches the same files) |
 | E-2: axe not run (CDN injection blocked; manual a11y pass done) | SUGGESTION | Spec 004: axe as a dev dependency in the e2e suite (already planned) |
 | E-3: chip hover color settles after > 800 ms although the transition is 200 ms | SUGGESTION | Spec 004, with DEBT-027 (same chip hover) |
-| C-05: local `main` behind `origin/main` | info | Coordinator: fast-forward local `main` before the PR |
+| C-05: local `main` behind `origin/main` | info | Done: fast-forwarded to `2d13178` before the PR and to `25b6536` after the merge |
 
 ---
 
@@ -280,7 +280,8 @@ and the 4 new icons.
    "Open to Remote Full Stack Roles", "Retrato de Hernán David Cardona" and "the main branch";
    no "U.S." and no "Full-Stack". The lazy chunk `AboutSection-CIQOyHFO.js` references the 36
    light tech icons; `vercel`, `railway`, `jest`, `postman` and `generic-tech` SVGs → 200.
-5. [x] **Local `main` (C-05):** moot after the merge; `chore/003-closeout` starts from `25b6536`.
+5. [x] **Local `main` (C-05):** fast-forwarded to `origin/main` (`2d13178`) before the PR, and to
+   `25b6536` after the merge; `chore/003-closeout` starts from `25b6536`.
 
 ## Retrospective inputs (for GENESIS §C.9)
 Process frictions observed in this validation; proposals need Hernán's approval:
@@ -326,7 +327,7 @@ Process frictions observed in this validation; proposals need Hernán's approval
 3. **What can be made deterministic:** the revert rule for mutations, measurement procedures
    (fresh browser context, fixed viewport, fixed scroll path and waits, or a range over ≥ 3
    runs), the validation order, axe as a local dev dependency, and the ignore rule for
-   worktrees. See H-1 … H-8 below. None is applied; they need Hernán's approval.
+   worktrees. See H-1 … H-8 below (applied 2026-12-05, approved by Hernán).
 4. **Correction cycles:** 1 of 3. Validation raised no BLOCKER or MAJOR. Hernán approved four
    post-validation items (C-01, C-04, QS-02, E-1), fixed as T-10 `804c5fd` and T-11 `53a0fc4`
    and re-verified. Every task closed on its first attempt; no limit was reached.
@@ -341,8 +342,10 @@ Process frictions observed in this validation; proposals need Hernán's approval
 - One owner of build / preview (e2e) with quality-security after it avoided the `node_modules`
   lock seen in earlier specs.
 
-**Harness improvements: PROPOSED — awaiting Hernán** (none applied)
-| # | File | Proposed change |
+**Harness improvements: APPLIED 2026-12-05 (approved by Hernán)** in commit
+`chore(harness): apply spec 003 retrospective improvements [003]` on `chore/003-closeout`; Claude
+Code adapters regenerated with `node .harness/sync-claude-code.mjs`.
+| # | File | Change (status: APPLIED 2026-12-05, approved by Hernán) |
 |---|---|---|
 | H-1 | `.harness/skills/testing-conventions/SKILL.md` (rule 11) and `.harness/agents/reviewer.md` | Revert a mutation by the inverse edit, or with `git checkout -- <file>` only if `git status --porcelain <file>` was empty before the mutation; never on a dirty file |
 | H-2 | `.harness/commands/sdd-plan.md` (step 3) | A plan's mutation spot-checks name the revert method from H-1, never a bare `git checkout` |

@@ -6,7 +6,7 @@
 | 001 | Project cards accuracy: FlyWorkFlow stack, Slicing Edge AI assistant first, Client/Personal label and subtitle, demo audit and notices | PO-4, PO-5, PO-6, PO-9 | FR-014, FR-015, FR-016, FR-019 | Must | 000 | Implemented (2026-11-27) |
 | 002 | Hero and contact CTAs: new headline, Download CV (by language), copy email | PO-7, PO-1 | FR-010, FR-011, FR-017 | Must | 000 | Implemented (2026-11-29) |
 | 003 | About and Skills alignment | PO-8 | FR-018 | Should | 000 | Implemented (2026-12-05) |
-| 004 | Routing and static pre-rendering (ADR-0003 Option C): typed route table, SSG build script, hydration, Vercel fallback, CI check that content is in the HTML | PO-2 | FR-012 | Must | 000 | Planned |
+| 004 | Routing and static pre-rendering (ADR-0003 Option C): typed route table, SSG build script, hydration, Vercel fallback, CI check that content is in the HTML; `axe-core` as a pinned dev dependency served locally, never injected from a CDN (spec 003 H-4) | PO-2 | FR-012 | Must | 000 | Planned |
 | 005 | Link-preview SEO: per-route meta description, Open Graph and Twitter tags, OG image | PO-10 | FR-020 | Should | 004 | Planned |
 | 006 | Case studies: FlyWorkFlow and Slicing Edge | PO-3 | FR-013 | Must | 005 | Planned |
 | 007 | Interactive architecture maps ×4 (per ADR-0004) | PO-12 | FR-022 | Should | 001 | Planned |

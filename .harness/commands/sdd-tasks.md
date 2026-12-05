@@ -12,6 +12,9 @@ Spec: $ARGUMENTS
    - Each `Verify` must pass with its own exact wording. When a task fixes both exact text and a
      limit (length, count), compute it while writing (`awk '{ print length }'`, `wc`). No two
      checks may contradict each other (spec 002 T-21: exact row text vs ≤ 100 chars).
+   - Every measurement in a task is deterministic (fresh browser context, fixed viewport, fixed
+     scroll path and waits) or is recorded as a range over ≥ 3 runs. Counts affected by
+     replaying animations (`once: false`) state the scroll path (spec 003, DEBT-010: 54 vs 18).
    - Browser evidence for an AC that names the built site runs on
      `npm run build --prefix frontend && npm run preview --prefix frontend`, never
      `npm run dev`. The dev server is only for probes labelled "exploratory".
