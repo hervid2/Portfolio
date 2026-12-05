@@ -1,4 +1,4 @@
-# MEMORY — Hernán David Cardona Portfolio  (≤ 50 lines · updated: 2026-12-05, spec 003 closed)
+# MEMORY — Hernán David Cardona Portfolio  (≤ 50 lines · updated: 2026-12-05, spec 003 harness applied)
 
 ## Current status
 - **Stage:** G6 · Spec 003 **Implemented** (G-Merge 2026-12-05, PR #13 `25b6536`, prod verified).
@@ -6,7 +6,7 @@
 - Next: spec 004 routing and pre-rendering (ADR-0003) via `/feature`, with DEBT-010 (reword:
   path-dependent count, `once: false` replay), DEBT-021, DEBT-023 … DEBT-029 and the spec 003
   deferred suggestions (C-02, C-03, QS-01, QS-03, QS-04, E-2 axe, E-3).
-- Spec 003 retro H-1 … H-8 PROPOSED, awaiting Hernán. Owner follow-ups OF-2 … OF-4 open.
+- Spec 003 retro H-1 … H-8 APPLIED 2026-12-05 (approved). Owner follow-ups OF-2 … OF-4 open.
 - **main is protected** since 2026-11-26: required checks `frontend`, `api`; PR required (0
   reviews); no force push or deletion; `enforce_admins: false` (owner choice).
 
@@ -27,7 +27,7 @@
 - Parallel agents in one checkout break `node_modules`. Commit-producing agents run one at a
   time; validators write `scratchpad/validation-<focus>.md`; e2e owns build/preview, then
   quality-security mutations; one consolidates. Kill preview/dev by PID.
-- Worktree isolation is unreliable (`c:` vs `C:` redirect); `.claude/worktrees/` is untracked noise.
+- Worktree isolation is unreliable (`c:` vs `C:` redirect); `.claude/worktrees/` is gitignored.
 - The API does NOT auto-deploy: droplet `/var/www/portfolio-api` → git pull, `npm ci`, prisma
   generate, build, `pm2 restart portfolio-api`. Vercel auto-deploys the frontend.
 - Push from the main checkout path only (classifier blocks worktree pushes); `gh` auth can
@@ -43,8 +43,8 @@
 ## Retrospectives (full text in specs/NNN-*/validation.md)
 - 001: APPLIED 2026-11-27. Still deferred: react/no-multi-comp.
 - 002: cycles 1/3. APPLIED H-1…H-7 (baselines before G-Plan, preview not dev, mutation, …).
-- 003: cycles 1/3; T-10/T-11 post-validation. H-1…H-8 PROPOSED (mutation revert, deterministic
-  measurement, axe local, `.gitignore` worktrees, no worktree reliance, `gh auth`, validate order).
+- 003: cycles 1/3; T-10/T-11 post-validation. APPLIED H-1…H-8 2026-12-05 (mutation revert,
+  deterministic measurement, local axe, worktrees ignored/not relied on, `gh auth`, validate order).
 
 ## Active blockers and open questions
 - None.
