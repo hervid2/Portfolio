@@ -1,0 +1,467 @@
+# Tasks — Spec 004
+> [P] = parallelizable (does not share files with other pending [P] tasks).
+
+Source: `specs/004-routing-prerender/plan.md` (Draft, awaiting G-Plan) · Spec: `spec.md` v0.2
+(Approved, G-Spec 2026-12-05, Hernán) · Baselines: `baseline.md` · Written: 2026-12-05.
+
+**Conventions for every task**
+- One task = one commit: `<type>(<scope>): <description> [T-NN]`, ending with the attribution
+  line from the session. Branch `feat/004-routing-prerender`; never push without asking.
+- All `Verify` commands run from the repository root in Git Bash.
+- Every code task (T-01 … T-26) also passes, with `--prefix frontend`: `npm run format:check`,
+  `npm run lint`, `npm run typecheck`, `npm test`, `npm run build` (AGENTS.md; AC-004-25). They
+  are implied and not repeated in each `Verify`. From T-12 on, `npm run check:prerender
+  --prefix frontend` is implied too; from T-21 on, `npm run e2e --prefix frontend` for the specs
+  that exist (after `npm run build`).
+- Write the failing test first (GENESIS §C.2), then the change; the commit holds both. Each
+  task names its mutation spot-check; revert it by the inverse edit, or `git checkout -- <file>`
+  only on a file that was clean before (`testing-conventions` rule 11).
+- Tests follow `testing-conventions` (AC id in `describe` / `it`, `fireEvent` only, no network,
+  real `LanguageProvider`). Strings follow `i18n-dictionaries`; classes follow
+  `ui-tokens-motion` (tokens only; the `[.theme-light_&]:` variant is a selector, not a color).
+- Browser evidence uses `npm run build --prefix frontend && npm run preview --prefix frontend`
+  (or Playwright's own `webServer` in e2e), never `npm run dev`; stop a manual preview by PID.
+  Measurements are deterministic (fresh context, fixed viewport, fixed scroll path and waits) or
+  a range over ≥ 3 runs.
+- [P] is logical only. Commit-producing agents run **one at a time** in this checkout.
+- **Files:** each task lists every file it may touch. Any other file → stop and ask Hernán
+  first; record the dated approval here as a lettered task (coordinator Procedure 5).
+- G-Plan decisions: D-1 … D-6 (plan §10) — recorded here when Hernán answers. Tasks below
+  assume the recommended options (D-1 A, D-2 A, D-3 A, D-4 DEBT-030, D-5 A, D-6 A); if Hernán
+  picks another option, the planner updates the affected tasks before T-01.
+
+## Phase 1 — Core: hydration-safe state
+
+- [ ] **T-01** — `frontend/src/utils/safeStorage.ts`: `readStoredValue` / `writeStoredValue`
+  in `try/catch`. `LanguageContext.tsx`: `useState<Language>("en")`; mount effect reads the
+  stored value and applies `"es"` inside `startTransition`; `setLanguage` uses
+  `writeStoredValue`. Tests first: `safeStorage.test.ts` (throwing `getItem` / `setItem` → `null`
+  / no throw, AC-004-28); `LanguageContext.test.tsx` AC-004-09 (`renderToString` with `es`
+  stored → EN markup; `hydrateRoot` into a jsdom container with an `onRecoverableError` spy →
+  ES after `act`, spy not called; nothing stored → EN) and AC-004-28 (throwing storage → EN, no
+  error, `setLanguage("es")` still switches). Existing AC-000-05(e) tests stay; if "stored 'es'
+  resolves to Spanish" needs an `await act` to flush the effect, that is the only edit (reason:
+  the stored value now applies after mount) · Mutation: `updateLanguage` without
+  `startTransition` keeps tests green here (jsdom has no dehydrated boundary) — the R-8 guard is
+  AC-004-11 (c) in T-21; mutation for this task: read storage in the `useState` initializer →
+  AC-004-09 red · AC: AC-004-09, AC-004-28 · Files:
+  `frontend/src/utils/safeStorage.ts`, `frontend/src/utils/safeStorage.test.ts`,
+  `frontend/src/context/LanguageContext.tsx`, `frontend/src/context/LanguageContext.test.tsx`
+  · Verify:
+  `npm test --prefix frontend -- src/utils/safeStorage.test.ts src/context/LanguageContext.test.tsx && grep -n "startTransition" frontend/src/context/LanguageContext.tsx && ! grep -n "window.localStorage" frontend/src/context/LanguageContext.tsx`
+  · Depends on: —
+- [ ] **T-02** — `useThemeMode.ts`: `useState<ThemeMode>("dark")`; mount effect sets the state
+  from `readStoredValue` (no write, no class change); `toggleThemeMode` writes storage, toggles
+  `theme-light` and sets state; the `[themeMode]` effect is removed (I-21). Tests first in
+  `useThemeMode.test.ts`: AC-004-27 (`renderToString` of a probe with `light` stored → dark
+  markup; `hydrateRoot` → `themeMode` `light` after mount, `localStorage` still `"light"`, a
+  `MutationObserver` on `<html>` with `theme-light` preset records no removal; only `toggle`
+  writes) and AC-004-28 (throwing storage → dark, toggle still flips the class). **Test edit
+  (listed):** AC-000-05(f) "stored 'light' … sets theme-light on `<html>`" becomes "stored
+  'light' returns light after mount and leaves `<html>` untouched" (reason: the class on first
+  paint is now the inline script's job, T-03); the toggle test stays as is · Mutation: restore a
+  mount write of `"dark"` → AC-004-27 red · AC: AC-004-27, AC-004-28 · Files:
+  `frontend/src/hooks/useThemeMode.ts`, `frontend/src/hooks/useThemeMode.test.ts` · Verify:
+  `npm test --prefix frontend -- src/hooks/useThemeMode.test.ts && grep -c "AC-004-27" frontend/src/hooks/useThemeMode.test.ts && ! grep -n "useState<ThemeMode>(() =>" frontend/src/hooks/useThemeMode.ts`
+  · Depends on: T-01
+- [ ] **T-03** — `frontend/index.html`: inline classic script first in `<head>` (plan §1.4,
+  storage in `try/catch`); remove the static `<title>` and meta description (OQ-004-12 (a)).
+  Test first: `src/utils/themeBootScript.test.ts` reads `frontend/index.html` with `node:fs`,
+  extracts the inline script and runs it with `new Function`: `light` stored → `theme-light`
+  added; nothing / `dark` → not added; throwing `getItem` → no throw, not added (AC-004-28); the
+  file has no `<title>` and no `name="description"` (AC-004-30 source part) · Mutation: drop
+  the `try` → throwing-storage case red · AC: AC-004-28, AC-004-30 · Files:
+  `frontend/index.html`, `frontend/src/utils/themeBootScript.test.ts` · Verify:
+  `npm test --prefix frontend -- src/utils/themeBootScript.test.ts && grep -n "portfolio-theme" frontend/index.html && ! grep -nE "<title>|name=\"description\"" frontend/index.html`
+  · Depends on: T-02
+- [ ] **T-04** — `vite.config.ts`: `define: { __BUILD_YEAR__: JSON.stringify(new
+  Date().getFullYear()) }`; `src/vite-env.d.ts`: `declare const __BUILD_YEAR__: number`;
+  `Footer.tsx`: `useState(__BUILD_YEAR__)` + mount effect with the current year;
+  `useMediaQuery.ts`: `useState(false)` (I-06). Test first: new `Footer.test.tsx` AC-004-29
+  (fake timers: system year = `__BUILD_YEAR__` for `renderToString`, then +1 for `hydrateRoot`;
+  server markup has the build year, hydrated footer the later year, `onRecoverableError` spy not
+  called) · Mutation: `new Date().getFullYear()` back in render → spy called / red · AC:
+  AC-004-29 · Files: `frontend/vite.config.ts`, `frontend/src/vite-env.d.ts`,
+  `frontend/src/components/layout/Footer.tsx`, `frontend/src/components/layout/Footer.test.tsx`,
+  `frontend/src/hooks/useMediaQuery.ts` · Verify:
+  `npm test --prefix frontend -- src/components/layout/Footer.test.tsx && grep -n "__BUILD_YEAR__" frontend/vite.config.ts frontend/src/vite-env.d.ts frontend/src/components/layout/Footer.tsx && ! grep -n "useState<boolean>(() => window" frontend/src/hooks/useMediaQuery.ts`
+  · Depends on: T-03
+- [ ] **T-05** — `HeroIntro.tsx`: export `HERO_NAME = "Hernán David Cardona"`; the `h1` becomes
+  a plain `<h1>` rendering it (no `motion`, no variants); role, stack, statement unchanged
+  (OQ-004-05 (a); OQ-004-17 (a) not triggered, baseline §4). Test first in
+  `HeroSection.test.tsx`: AC-004-04 (component part) — the `h1` has text `HERO_NAME` and no
+  `style` attribute, while the role paragraph still has one (motion initial state) · Mutation:
+  back to `motion.h1` with `fadeUpVariants` → red · AC: AC-004-04 · Files:
+  `frontend/src/components/sections/HeroIntro.tsx`,
+  `frontend/src/components/sections/HeroSection.test.tsx` · Verify:
+  `npm test --prefix frontend -- src/components/sections/HeroSection.test.tsx && grep -n "export const HERO_NAME" frontend/src/components/sections/HeroIntro.tsx && ! grep -n "motion.h1" frontend/src/components/sections/HeroIntro.tsx`
+  · Depends on: —
+
+## Phase 2 — Core: routes, not-found page, pipeline
+
+- [ ] **T-06** [P] — `frontend/src/data/routes.ts`: `AppRouteId`, `AppRoute`, `ROUTES` (plan
+  §1.2, JSDoc). Test first: `routes.test.ts` AC-004-01 (exactly `home` → `/`, `index.html` and
+  `notFound` → `404.html`; ids, non-null paths and output files unique; every non-null path
+  starts with `/`) · Mutation: duplicate output file → red · AC: AC-004-01 · Files:
+  `frontend/src/data/routes.ts`, `frontend/src/data/routes.test.ts` · Verify:
+  `npm test --prefix frontend -- src/data/routes.test.ts && grep -c "AC-004-01" frontend/src/data/routes.test.ts`
+  · Depends on: —
+- [ ] **T-07** — `notFound` group (`title`, `heading`, `message`, `homeLink`) in `AppDictionary`,
+  EN and ES with NF-01 … NF-04 exactly (§7, typographic ’ in NF-03 EN). Test first in
+  `dictionaries.test.ts`: AC-004-07 (literal NF-01 … NF-04 per language) · Mutation: ES
+  `message` with "ha movido" → red · AC: AC-004-07 · Files: `frontend/src/types/i18n.ts`,
+  `frontend/src/i18n/en.ts`, `frontend/src/i18n/es.ts`, `frontend/src/i18n/dictionaries.test.ts`
+  · Verify:
+  `npm test --prefix frontend -- src/i18n/dictionaries.test.ts && grep -n "Página no encontrada" frontend/src/i18n/es.ts && grep -c "AC-004-07" frontend/src/i18n/dictionaries.test.ts`
+  · Depends on: —
+- [ ] **T-08** — `NotFoundPage.tsx` (default export; plan §1.5: Helmet NF-01 title, NF-03
+  description (D-5), `noindex`; minimal navbar; `h1.section-title` NF-02; NF-03; `a.btn-primary`
+  NF-04 to `/`; footer; no motion). `Navbar.tsx`: `variant?: "home" | "minimal"` (minimal: brand
+  `<a href="/">`, no section links, no menu). `NavbarControls.tsx`: menu props optional, button
+  only when `onToggleMenu` is given. Test first: `NotFoundPage.test.tsx` AC-004-10 (EN, then a
+  language switch to ES: `h1` NF-02, sentence NF-03, link NF-04 with `href="/"`; no
+  "Menu" button; brand link `href="/"`) · Mutation: link `href="#home"` → red · AC: AC-004-10 ·
+  Files: `frontend/src/NotFoundPage.tsx`, `frontend/src/NotFoundPage.test.tsx`,
+  `frontend/src/components/layout/Navbar.tsx`,
+  `frontend/src/components/layout/NavbarControls.tsx` · Verify:
+  `npm test --prefix frontend -- src/NotFoundPage.test.tsx && grep -n "noindex" frontend/src/NotFoundPage.tsx && grep -n 'href="/"' frontend/src/components/layout/Navbar.tsx`
+  · Depends on: T-04, T-07
+- [ ] **T-09** — `frontend/src/routeComponents.tsx` (`ROUTE_COMPONENTS`), `entry-server.tsx`
+  (`renderElementToHtml`, `renderRoute`; `renderToPipeableStream` + `onAllReady`; `onError` and
+  `onShellError` reject with the route id; Helmet head string) and
+  `utils/prerenderTemplate.ts` (`injectRoute`). Tests first: `entry-server.test.tsx`
+  (`// @vitest-environment node`): AC-004-03 — a fixture component reading `window.innerWidth`
+  inside a `Suspense` + `lazy` boundary and one outside → both reject with a message containing
+  the fixture route id; `renderRoute("home")` resolves with the hero name, a project title and
+  no "Loading..."; `head` has one `<title>`. `prerenderTemplate.test.ts`: injects into
+  `#root` with `data-route`, head before `</head>`, throws on a template without the marker ·
+  Mutation: `onError` only records (no reject) → the in-boundary case red; `renderToString`
+  instead of the stream → "no Loading..." red · AC: AC-004-03 · Files:
+  `frontend/src/routeComponents.tsx`, `frontend/src/entry-server.tsx`,
+  `frontend/src/entry-server.test.tsx`, `frontend/src/utils/prerenderTemplate.ts`,
+  `frontend/src/utils/prerenderTemplate.test.ts` · Verify:
+  `npm test --prefix frontend -- src/entry-server.test.tsx src/utils/prerenderTemplate.test.ts && grep -n "onAllReady" frontend/src/entry-server.tsx && grep -n "@vitest-environment node" frontend/src/entry-server.test.tsx && ! grep -n "renderToString" frontend/src/entry-server.tsx`
+  · Depends on: T-05, T-06, T-08
+- [ ] **T-10** — `frontend/src/prerender.ts` (runner: read `dist/index.html`, render each
+  `ROUTES` entry with a 30 s timeout, write `dist/<outputFile>`); `package.json` `build` =
+  `tsc -b && vite build && vite build --ssr src/prerender.ts --outDir dist-ssr && node dist-ssr/prerender.js`;
+  `main.tsx`: `hydrateRoot` with the component from `data-route`; ignore `dist-ssr/` in
+  `.gitignore` (`frontend/dist-ssr/`), `frontend/.prettierignore` and ESLint `ignores`;
+  `vitest.config.ts` coverage excludes `src/prerender.ts`. If the SSR bundle fails on a CJS/ESM
+  import (plan R-P1), add `ssr.noExternal` for that package in `vite.config.ts`. Exploratory
+  browser check (Playwright MCP, build + preview): `/` loads with no console error other than
+  Turnstile, EN and ES, dark and light; preview stopped by PID · Mutation: rename a route
+  component import → build exits non-zero naming the route · AC: AC-004-02 (build part) ·
+  Files: `frontend/src/prerender.ts`, `frontend/package.json`, `frontend/src/main.tsx`,
+  `.gitignore`, `frontend/.prettierignore`, `frontend/eslint.config.js`,
+  `frontend/vitest.config.ts`, `frontend/vite.config.ts` · Verify:
+  `npm run build --prefix frontend && grep -c 'data-route="home"' frontend/dist/index.html && grep -c 'data-route="notFound"' frontend/dist/404.html && grep -q "Hernán David Cardona" frontend/dist/index.html && ! grep -q "Loading\.\.\." frontend/dist/index.html && grep -n "hydrateRoot" frontend/src/main.tsx && [ -z "$(git status --porcelain frontend/dist-ssr)" ]`
+  · Depends on: T-09
+- [ ] **T-11** — `vite.config.ts`: `notFoundPreviewPlugin()` (`configurePreviewServer`
+  pre-hook, plan §1.6; JSDoc; ≤ 40 lines per function) · Mutation: plugin removed → `/does-not-exist`
+  answers 200 · AC: AC-004-13 (local status precondition; asserted in T-23) · Files:
+  `frontend/vite.config.ts` · Verify (Git Bash; preview started in the background and stopped
+  by PID):
+  `npm run build --prefix frontend && (npm run preview --prefix frontend -- --port 4174 --strictPort &) && curl -s --retry 15 --retry-connrefused --retry-delay 1 -o /dev/null http://localhost:4174/ && [ "$(curl -s -o /dev/null -w '%{http_code}' -H 'Accept: text/html' http://localhost:4174/does-not-exist)" = 404 ] && curl -s -H 'Accept: text/html' http://localhost:4174/does-not-exist | grep -q "Page not found" && [ "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:4174/)" = 200 ] && [ "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:4174/404.html)" = 200 ]`
+  then stop the preview by PID (`Get-NetTCPConnection -LocalPort 4174` → `Stop-Process`) ·
+  Depends on: T-10
+- [ ] **T-12** — Content check (plan §1.7): `utils/prerenderContent.ts`
+  (`extractRootText`, `getPrimaryText`, `findMissingText`), `utils/prerenderOutput.check.ts`
+  (AC-004-05 one `it` per string grouped by route; AC-004-02, AC-004-04, AC-004-30, AC-004-16
+  assertions), `vitest.prerender.config.ts` (jsdom, `src/**/*.check.ts`, coverage off),
+  `tsconfig.node.json` include, `vitest.config.ts` coverage exclude `src/**/*.check.ts`,
+  `package.json` script `check:prerender`, CI `frontend` job step "Content check (NFR-005)"
+  after "Build". Tests first: `prerenderContent.test.ts` AC-004-06 (fixture with the
+  "Loading..." fallback → reports the missing strings and route; a string only in `<title>` or
+  an `alt` → fails; "’" as `&#x2019;` → passes) · Mutation: delete one project title from the
+  built `dist/index.html` (untracked; the next build restores it) → `check:prerender` red,
+  naming the string · AC: AC-004-02, AC-004-04, AC-004-05, AC-004-06, AC-004-16, AC-004-30 ·
+  Files: `frontend/src/utils/prerenderContent.ts`, `frontend/src/utils/prerenderContent.test.ts`,
+  `frontend/src/utils/prerenderOutput.check.ts`, `frontend/vitest.prerender.config.ts`,
+  `frontend/tsconfig.node.json`, `frontend/vitest.config.ts`, `frontend/package.json`,
+  `.github/workflows/ci.yml` · Verify:
+  `npm test --prefix frontend -- src/utils/prerenderContent.test.ts && npm run build --prefix frontend && npm run check:prerender --prefix frontend && grep -n "check:prerender" .github/workflows/ci.yml`
+  · Depends on: T-11
+
+## Phase 3 — Core: light-theme contrast at rest (D-2 = A, D-3 = A)
+
+- [ ] **T-13** — `ProjectCardActions.tsx` `ACCENT_BUTTON_CLASSES` and the active label in
+  `ProjectFilterBar.tsx`: add `[.theme-light_&]:text-text-primary` (dark theme, border, tint
+  unchanged). Test in `ProjectFilterBar.test.tsx`: the active filter label carries the light
+  override class (AC-004-31 is asserted in the browser in T-24). Exploratory browser check
+  (build + preview, light, 1280 px): computed card button and active pill text color =
+  `rgb(16, 29, 48)`; dark unchanged · Mutation: class removed → the component assertion red ·
+  AC: AC-004-31 (prep), AC-004-12 (prep) · Files:
+  `frontend/src/components/ui/ProjectCardActions.tsx`,
+  `frontend/src/components/ui/ProjectFilterBar.tsx`,
+  `frontend/src/components/ui/ProjectFilterBar.test.tsx` · Verify:
+  `npm test --prefix frontend -- src/components/ui/ProjectFilterBar.test.tsx && [ "$(grep -l '\[.theme-light_&\]:text-text-primary' frontend/src/components/ui/ProjectCardActions.tsx frontend/src/components/ui/ProjectFilterBar.tsx | wc -l)" -eq 2 ]`
+  · Depends on: T-12
+
+## Phase 4 — Optional groups (kept at G-Spec)
+
+- [ ] **T-14** — O-2: `LanguageContext.tsx` effect sets `document.documentElement.lang`;
+  `alt=""` on the skill chip icons (`AboutSkillsGrid.tsx`), the stack chip icons
+  (`ProjectStackList.tsx`) and the GitHub / LinkedIn icons (`HeroProfileLinks.tsx`). Tests first:
+  `LanguageContext.test.tsx` AC-004-19 (ES then EN → `lang` `es` then `en`);
+  AC-004-20 in `AboutSkillsGrid.test.tsx`, `ProjectCard.test.tsx`, `HeroSection.test.tsx`
+  (images have `alt=""`; each chip's accessible text is its label once). **Test edit
+  (listed):** `AboutSkillsGrid.test.tsx` AC-003-07 queries images by `getAllByAltText("<label>
+  icon")` and counts `getAllByRole("img")` (72) → query by `img` selector (decorative images have
+  no `img` role) · Mutation: one chip `alt` back to `` `${skill.label} icon` `` → red · AC:
+  AC-004-19, AC-004-20 · Files: `frontend/src/context/LanguageContext.tsx`,
+  `frontend/src/context/LanguageContext.test.tsx`,
+  `frontend/src/components/sections/AboutSkillsGrid.tsx`,
+  `frontend/src/components/sections/AboutSkillsGrid.test.tsx`,
+  `frontend/src/components/ui/ProjectStackList.tsx`,
+  `frontend/src/components/ui/ProjectCard.test.tsx`,
+  `frontend/src/components/sections/HeroProfileLinks.tsx`,
+  `frontend/src/components/sections/HeroSection.test.tsx` · Verify:
+  `npm test --prefix frontend -- src/context/LanguageContext.test.tsx src/components/sections/AboutSkillsGrid.test.tsx src/components/ui/ProjectCard.test.tsx src/components/sections/HeroSection.test.tsx && grep -n "documentElement.lang" frontend/src/context/LanguageContext.tsx && ! grep -n ' icon`}' frontend/src/components/sections/AboutSkillsGrid.tsx frontend/src/components/ui/ProjectStackList.tsx && ! grep -nE '"(GitHub|LinkedIn) icon"' frontend/src/components/sections/HeroProfileLinks.tsx`
+  · Depends on: T-13
+- [ ] **T-15** — O-5 dictionary: keys of plan §1.10 for K-01 … K-11 in `AppDictionary`, EN and
+  ES exactly as §7 (K-04: reuse `contactActions.emailCopied` only if it equals "Copied!" /
+  "¡Copiado!", else add `portfolio.copiedLabel`; record which in Evidence). Test first in
+  `dictionaries.test.ts`: AC-004-24 (dictionary part, literal per language) · Mutation: ES K-07
+  title "Modo Claro" → red · AC: AC-004-24 · Files: `frontend/src/types/i18n.ts`,
+  `frontend/src/i18n/en.ts`, `frontend/src/i18n/es.ts`, `frontend/src/i18n/dictionaries.test.ts`
+  · Verify:
+  `npm test --prefix frontend -- src/i18n/dictionaries.test.ts && grep -n "Cargando..." frontend/src/i18n/es.ts && grep -n "Visitar perfil de LinkedIn" frontend/src/i18n/es.ts`
+  · Depends on: T-07
+- [ ] **T-16** — O-1: `useModalBehavior(onClose, dialogRef)` (plan §1.10: focus in, Tab /
+  Shift+Tab trap, return focus on unmount); both modals pass a ref on the `role="dialog"` node.
+  Tests first: new `CredentialsModal.test.tsx` and `VideoModal.test.tsx` AC-004-18 (trigger
+  button focused, modal mounted → focus inside the dialog; Tab from the last focusable → first,
+  Shift+Tab from the first → last; Esc, close button, backdrop click and Tab-then-Esc → unmount
+  and focus back on the trigger) · Mutation: no focus return → red · AC: AC-004-18 (C part) ·
+  Files: `frontend/src/hooks/useModalBehavior.ts`,
+  `frontend/src/components/ui/CredentialsModal.tsx`,
+  `frontend/src/components/ui/CredentialsModal.test.tsx`,
+  `frontend/src/components/ui/VideoModal.tsx`, `frontend/src/components/ui/VideoModal.test.tsx`
+  · Verify:
+  `npm test --prefix frontend -- src/components/ui/CredentialsModal.test.tsx src/components/ui/VideoModal.test.tsx && grep -c "AC-004-18" frontend/src/components/ui/CredentialsModal.test.tsx frontend/src/components/ui/VideoModal.test.tsx`
+  · Depends on: T-14
+- [ ] **T-17** — O-5 credentials dialog: close `aria-label` K-01; user row label K-02;
+  `CredentialRow` copy button name K-03, full label in a `w-20` gutter (no `slice`), copy through
+  `useCopyToClipboard(value)` with K-04 / K-05 in an `aria-live="polite"` span; the modal-level
+  `handleCopy` is removed. Tests first in `CredentialsModal.test.tsx`: AC-004-23 (EN then ES:
+  close name, "Usuario" / "Contraseña" gutter text, copy names; `writeText` rejecting → K-05 in
+  the live region, no unhandled rejection) · Mutation: `label.slice(0, 4)` back → red · AC:
+  AC-004-23 (C part) · Files: `frontend/src/components/ui/CredentialsModal.tsx`,
+  `frontend/src/components/ui/CredentialRow.tsx`,
+  `frontend/src/components/ui/CredentialsModal.test.tsx` · Verify:
+  `npm test --prefix frontend -- src/components/ui/CredentialsModal.test.tsx && ! grep -nE 'aria-label="Close"|label="User"|slice\(0, 4\)' frontend/src/components/ui/CredentialsModal.tsx frontend/src/components/ui/CredentialRow.tsx && ! grep -nF '`Copy ${' frontend/src/components/ui/CredentialRow.tsx`
+  · Depends on: T-15, T-16
+- [ ] **T-18** — O-5 remaining strings: `NavbarControls.tsx` K-06, K-07 (`aria-label` and
+  `title`, both theme states); `VideoModal.tsx` K-01, K-08 (dialog name and iframe `title`);
+  `App.tsx` K-09 fallback; `HeroProfileLinks.tsx` K-10, K-11; `ContactForm.tsx` submit
+  `aria-label` removed. Tests first: new `NavbarControls.test.tsx` (ES: "Menú", K-07 in dark and
+  light states); `VideoModal.test.tsx` (ES dialog name, close name); `HeroSection.test.tsx`
+  (K-10, K-11 in ES); `ContactSection.test.tsx` (submit has no `aria-label`, name = visible label
+  in EN and ES); K-09: a test that renders `App` with a never-resolving lazy section is not
+  practical → covered by the AC-004-24 grep plus the dictionary test (T-15) · Mutation: submit
+  `aria-label` back → red · AC: AC-004-24 · Files:
+  `frontend/src/components/layout/NavbarControls.tsx`,
+  `frontend/src/components/layout/NavbarControls.test.tsx`,
+  `frontend/src/components/ui/VideoModal.tsx`, `frontend/src/components/ui/VideoModal.test.tsx`,
+  `frontend/src/App.tsx`, `frontend/src/components/sections/HeroProfileLinks.tsx`,
+  `frontend/src/components/sections/HeroSection.test.tsx`,
+  `frontend/src/components/sections/ContactForm.tsx`,
+  `frontend/src/components/sections/ContactSection.test.tsx` · Verify:
+  `npm test --prefix frontend -- src/components/layout/NavbarControls.test.tsx src/components/ui/VideoModal.test.tsx src/components/sections/HeroSection.test.tsx src/components/sections/ContactSection.test.tsx && ! grep -rnF -e 'aria-label="Close"' -e 'label="User"' -e '>Menu<' -e '`Copy ${' -e 'demo video`' -e 'Loading...' -e '"Switch to light mode"' -e '"Light mode"' -e '"Visit GitHub profile"' -e '"Visit LinkedIn profile"' -e '"Send contact message"' --include='*.tsx' --exclude='*.test.tsx' frontend/src/components frontend/src/App.tsx`
+  · Depends on: T-17
+- [ ] **T-19** — O-3 light hovers (D-2 = A): in the light theme the hover text of
+  `btn-secondary` (`index.css`: `html.theme-light .btn-secondary:hover` keeps `text-primary`),
+  the contact chips (`ContactAlternatives.tsx`), the Copy email button (`CopyEmailControl.tsx`),
+  the Download CV link (`DownloadCvLink.tsx`) and the skill chips (`AboutSkillsGrid.tsx`) stays
+  `text-primary` (`[.theme-light_&]:hover:text-text-primary`); the border keeps
+  `hover:border-accent-cyan`; transitions stay ≤ 200 ms; dark unchanged. If a hover class lives
+  in a file not listed here, stop and ask · Mutation: one override removed → T-24 red (no
+  component assertion for hover) · AC: AC-004-21 (prep) · Files:
+  `frontend/src/styles/index.css`, `frontend/src/components/sections/ContactAlternatives.tsx`,
+  `frontend/src/components/ui/CopyEmailControl.tsx`,
+  `frontend/src/components/ui/DownloadCvLink.tsx`,
+  `frontend/src/components/sections/AboutSkillsGrid.tsx` · Verify:
+  `grep -n "html.theme-light .btn-secondary:hover" frontend/src/styles/index.css && [ "$(grep -l '\[.theme-light_&\]:hover:text-text-primary' frontend/src/components/sections/ContactAlternatives.tsx frontend/src/components/ui/CopyEmailControl.tsx frontend/src/components/ui/DownloadCvLink.tsx frontend/src/components/sections/AboutSkillsGrid.tsx | wc -l)" -eq 4 ]`
+  · Depends on: T-18
+- [ ] **T-20** — O-6 test hygiene: `frontend/src/test/SwitchToSpanish.tsx` (one helper, JSDoc)
+  used by `AboutSection`, `ContactAlternatives`, `ContactSection`, `HeroSection` and
+  `DownloadCvLink` tests (their local copies removed); `README_TECH_STACK` entries in README
+  order (C-02); AC-003-08 in `AboutSection.test.tsx` checks all 36 skill labels (C-03); the
+  redundant `toHaveTextContent` in `ContactSection.test.tsx` removed (QS-03). Record the test
+  count before and after in Evidence (after ≥ before) · Mutation: swap two `README_TECH_STACK`
+  entries back → the order assertion red · AC: AC-004-26 · Files:
+  `frontend/src/test/SwitchToSpanish.tsx`,
+  `frontend/src/components/sections/AboutSection.test.tsx`,
+  `frontend/src/components/sections/ContactAlternatives.test.tsx`,
+  `frontend/src/components/sections/ContactSection.test.tsx`,
+  `frontend/src/components/sections/HeroSection.test.tsx`,
+  `frontend/src/components/ui/DownloadCvLink.test.tsx`, `frontend/src/data/skills.test.ts` ·
+  Verify:
+  `test -f frontend/src/test/SwitchToSpanish.tsx && [ -z "$(grep -rln 'function SwitchToSpanish' frontend/src --include='*.test.tsx')" ] && npm test --prefix frontend`
+  · Depends on: T-19
+
+## Phase 5 — e2e suite (Playwright + local axe)
+
+- [ ] **T-21** — Add dev dependencies pinned exactly (`npm install --save-dev --save-exact
+  @playwright/test@1.65.1 axe-core@4.14.1 --prefix frontend`); one-time
+  `cd frontend && npx playwright install chromium`; `playwright.config.ts` (plan §1.8);
+  `tsconfig.e2e.json` + reference in `tsconfig.json`; ESLint block for `e2e/**` (test
+  relaxations) and Playwright output in `ignores`; `.prettierignore` and `.gitignore`
+  (`frontend/test-results/`, `frontend/playwright-report/`); `package.json` script `e2e`;
+  `e2e/support/{consoleGuard,storage}.ts`; `e2e/hydration.spec.ts` AC-004-11 (a) … (g) at
+  360×640 and 1280×720 for no stored value, `es`, `light` (module request held back for (b) and
+  (c); "Loading..." sampled every 50 ms until 2 s after `load`; `MutationObserver` for (d)) ·
+  Mutation: in `LanguageContext.tsx` call `updateLanguage("es")` without `startTransition` →
+  (c) red; reverted · AC: AC-004-11 · Files: `frontend/package.json`,
+  `frontend/package-lock.json`, `frontend/playwright.config.ts`, `frontend/tsconfig.json`,
+  `frontend/tsconfig.e2e.json`, `frontend/eslint.config.js`, `frontend/.prettierignore`,
+  `.gitignore`, `frontend/e2e/support/consoleGuard.ts`, `frontend/e2e/support/storage.ts`,
+  `frontend/e2e/hydration.spec.ts` · Verify:
+  `grep -nE '"@playwright/test": "1\.65\.1"|"axe-core": "4\.14\.1"' frontend/package.json && npm run build --prefix frontend && npm run e2e --prefix frontend -- e2e/hydration.spec.ts && git check-ignore -q frontend/test-results frontend/playwright-report`
+  and, after the commit, `git status --porcelain` prints nothing · Depends on: T-20
+- [ ] **T-22** — `e2e/support/axe.ts` (`injectAxe` via `addScriptTag({ path })` from
+  `createRequire(import.meta.url).resolve("axe-core/axe.min.js")`; `scanSections`, baseline
+  method) and `e2e/axe.spec.ts` AC-004-12: `/` and `/does-not-exist`, dark and light, 360×640 and
+  1280×720 → 0 serious, 0 critical (no exclusions with D-3 = A) · Mutation: re-add the submit
+  `aria-label` → red; reverted · AC: AC-004-12 · Files: `frontend/e2e/support/axe.ts`,
+  `frontend/e2e/axe.spec.ts` · Verify:
+  `npm run build --prefix frontend && npm run e2e --prefix frontend -- e2e/axe.spec.ts && ! grep -rnE "cdn|cdnjs|unpkg|jsdelivr" frontend/e2e`
+  · Depends on: T-21
+- [ ] **T-23** — `e2e/notFound.spec.ts` AC-004-13 (status 404 on `/does-not-exist`, NF-01 EN
+  title, NF-02 heading, NF-04 goes to `/`; `es` stored → NF-02 ES after hydration; no
+  horizontal scroll at 360 px) and `e2e/firstPaint.spec.ts` AC-004-14 (module held back, `light`
+  stored → `theme-light` present; with and without `reducedMotion: "reduce"` the `h1` computed
+  opacity 1 and transform `none`) · Mutation: `h1` back to `motion.h1` → AC-004-14 red; reverted
+  · AC: AC-004-13, AC-004-14 · Files: `frontend/e2e/notFound.spec.ts`,
+  `frontend/e2e/firstPaint.spec.ts` · Verify:
+  `npm run build --prefix frontend && npm run e2e --prefix frontend -- e2e/notFound.spec.ts e2e/firstPaint.spec.ts`
+  · Depends on: T-22
+- [ ] **T-24** — `e2e/support/contrast.ts` and `e2e/contrast.spec.ts`: AC-004-31 (light: card
+  accent buttons at rest ≥ 4.5:1 on their surface; color equals the `--text-primary` token; dark
+  ratios equal the baseline values) and AC-004-21 (light hover of `btn-secondary`, contact
+  chips, Copy email, Download CV, a skill chip ≥ 4.5:1 on `surface-base`, `surface-card`,
+  `surface-muted` where they appear; dark unchanged; chip hover color final within 300 ms) ·
+  Mutation: remove the T-13 override → AC-004-31 red; reverted · AC: AC-004-31, AC-004-21 ·
+  Files: `frontend/e2e/support/contrast.ts`, `frontend/e2e/contrast.spec.ts` · Verify:
+  `npm run build --prefix frontend && npm run e2e --prefix frontend -- e2e/contrast.spec.ts`
+  · Depends on: T-23
+- [ ] **T-25** — `e2e/modals.spec.ts`: AC-004-18 (E: credentials and video dialogs opened from
+  their card buttons by keyboard; focus inside, Tab cycle, Esc / close / backdrop / Tab-then-Esc
+  return focus to the trigger) and AC-004-23 (E: ES, 360 px, credentials dialog has no horizontal
+  overflow: `scrollWidth ≤ clientWidth` on the panel and rows) · Mutation: remove the focus trap
+  → red; reverted · AC: AC-004-18, AC-004-23 · Files: `frontend/e2e/modals.spec.ts` · Verify:
+  `npm run build --prefix frontend && npm run e2e --prefix frontend -- e2e/modals.spec.ts && npm run e2e --prefix frontend`
+  · Depends on: T-24
+- [ ] **T-26** — CI and commands: `.github/workflows/ci.yml` new job `e2e` (plan §1.8; not a
+  required check); the AC-000-12 guard in the `api` job replaces
+  `grep -q 'defined in spec 004 (Playwright)' AGENTS.md` with
+  `grep -q 'npm run e2e --prefix frontend' AGENTS.md && grep -q 'check:prerender' AGENTS.md`;
+  `AGENTS.md` "Project commands": row "e2e" = `npm run build --prefix frontend` then
+  `npm run e2e --prefix frontend` (first time: `cd frontend && npx playwright install chromium`),
+  new row "Content check" = `npm run check:prerender --prefix frontend` (after build) · AC:
+  AC-004-25 · Files: `.github/workflows/ci.yml`, `AGENTS.md` · Verify:
+  `grep -n "npm run e2e --prefix frontend" AGENTS.md && grep -n "check:prerender" AGENTS.md && ! grep -n "defined in spec 004" AGENTS.md .github/workflows/ci.yml && grep -nE "^  e2e:" .github/workflows/ci.yml && ! grep -q '†' AGENTS.md && grep -q 'format:check' AGENTS.md`
+  (the last two are the rest of the AC-000-12 guard, run by hand)
+  · Depends on: T-25
+
+## Phase 6 — Measurements (M ACs)
+
+- [ ] **T-27** — After-measurements in `baseline.md` (new section "After (T-27)"): Lighthouse
+  12.8.2 mobile, 5 runs, the `baseline.md` §1 command on build + preview; per run LCP, CLS, LCP
+  element; median. Gate: median LCP ≤ 2500 ms, median CLS ≤ 0.1, LCP element the hero `h1` in
+  5 / 5 — otherwise **stop and escalate** (OQ-004-06 (a)). Also: initial JS gzip from the
+  no-`VITE_*` build (< 106.28 kB, three section chunks separate); informational: one stored-ES
+  load CLS (performance trace). Row format: `| after run N | <LCP ms> | <CLS> | <LCP element> |` and
+  `| **after median** | … |`. Preview stopped by PID · AC: AC-004-15, AC-004-16 (evidence) ·
+  Files: `specs/004-routing-prerender/baseline.md` · Verify:
+  `[ "$(grep -cE '^\| after run [1-5] \|' specs/004-routing-prerender/baseline.md)" -eq 5 ] && grep -nE '^\| \*\*after median\*\* \|' specs/004-routing-prerender/baseline.md`
+  · Depends on: T-26
+- [ ] **T-28** — DEBT-010 (AC-004-17): fresh context, 1280×720, `reducedMotion: "reduce"`, load
+  `/`, wait 2 s, scroll home → portfolio → about → contact waiting 2 s after each; count elements
+  with a non-zero `translateY` per section in view / out of view; 3 runs (same numbers or a
+  range), recorded in `baseline.md` section "AC-004-17". `docs/roadmap.md`: DEBT-010 rewritten
+  (cause: `once: false` replay in `REPLAY_VIEWPORT`; method; numbers) and closed as by design
+  (OQ-004-08 (a)); new **DEBT-030** "entries replay their opacity fade every time a section
+  re-enters the viewport under reduced motion (NFR-004)" Open (OQ-004-18 (a), D-4) · AC:
+  AC-004-17 · Files: `specs/004-routing-prerender/baseline.md`, `docs/roadmap.md` · Verify:
+  `grep -n "AC-004-17" specs/004-routing-prerender/baseline.md && grep -nE "^\| DEBT-010 \|.*once: false.*Closed" docs/roadmap.md && grep -nE "^\| DEBT-030 \|.*reduced motion" docs/roadmap.md`
+  · Depends on: T-27
+
+## Phase 7 — Docs and harness
+
+- [ ] **T-29** [P] — `docs/glossary.md`: rows Route / route table (`AppRoute`, `ROUTES`,
+  `frontend/src/data/routes.ts`), Pre-rendered HTML (forbidden: "SSR page", "static page"),
+  Not-found page (`NotFoundPage`, `404.html`; forbidden: "404 page", "error page"), Content
+  check (`check:prerender`) · AC: — (spec Docs list) · Files: `docs/glossary.md` · Verify:
+  `[ "$(grep -cE '^\| (Route|Pre-rendered HTML|Not-found page|Content check) ' docs/glossary.md)" -eq 4 ]`
+  · Depends on: —
+- [ ] **T-30** [P] — `docs/requirements/functional.md`: new **FR-023 — Not-found page** (an
+  unknown path answers HTTP 404 with a bilingual, branded page and a link home; OQ-004-14 (a));
+  `docs/ux/ui-brief.md`: screen **UI-09 Not-found page** row (Visitor; FR-023; Must) · AC: — ·
+  Files: `docs/requirements/functional.md`, `docs/ux/ui-brief.md` · Verify:
+  `grep -n "^## FR-023 — Not-found page" docs/requirements/functional.md && grep -nE "^\| UI-09 \|.*FR-023" docs/ux/ui-brief.md`
+  · Depends on: —
+- [ ] **T-31** [P] — `docs/architecture/overview.md`: the pipeline (build steps, route table,
+  server entry, hydration by `data-route`, preview 404 plugin) replaces "e2e … spec 004"; the
+  testing strategy names `npm run e2e --prefix frontend` and `npm run check:prerender --prefix
+  frontend` · AC: — · Files: `docs/architecture/overview.md` · Verify:
+  `grep -n "npm run e2e --prefix frontend" docs/architecture/overview.md && grep -n "check:prerender" docs/architecture/overview.md && ! grep -n "spec 004, together with" docs/architecture/overview.md`
+  · Depends on: —
+- [ ] **T-32** [P] — `.harness/agents/reviewer.md` (lines 39-41: axe is now
+  `axe-core` from `node_modules` via `npm run e2e`; never a CDN) and
+  `.harness/skills/testing-conventions/SKILL.md` line 12 (e2e lives in `frontend/e2e/`, run with
+  `npm run e2e --prefix frontend`; rules for `*.spec.ts` in one line); then
+  `node .harness/sync-claude-code.mjs` · AC: — · Files: `.harness/agents/reviewer.md`,
+  `.harness/skills/testing-conventions/SKILL.md`, `.claude/agents/reviewer.md`,
+  `.claude/skills/testing-conventions/SKILL.md` (and any other file the generator rewrites
+  identically) · Verify:
+  `node .harness/sync-claude-code.mjs && ! grep -n "until spec 004" .harness/agents/reviewer.md .claude/agents/reviewer.md && ! grep -n "defined in spec 004" .harness/skills/testing-conventions/SKILL.md .claude/skills/testing-conventions/SKILL.md && git diff --exit-code .claude`
+  (after the commit) · Depends on: —
+- [ ] **T-33** — After validation APPROVED: `docs/roadmap.md` row 004 status; DEBT-028, DEBT-021
+  closed with T-27 / T-24 evidence; DEBT-011, DEBT-015, DEBT-016, DEBT-023, DEBT-025, DEBT-026,
+  DEBT-027 closed with their task evidence; `docs/traceability.md` FR-012 → AC-004-02, 04, 05,
+  06, 08, 30 and tests; new FR-023 row → AC-004-07, AC-004-10, AC-004-13 · AC: — · Files:
+  `docs/roadmap.md`, `docs/traceability.md` · Verify:
+  `grep -nE "^\| FR-012 \|.*AC-004-05" docs/traceability.md && grep -nE "^\| FR-023 \|.*AC-004-13" docs/traceability.md && grep -nE "^\| DEBT-028 \|.*Closed" docs/roadmap.md`
+  · Depends on: validation APPROVED
+- `MEMORY.md` ("Mobile LCP … until spec 004", "axe injection from a CDN is blocked … until
+  spec 004") is updated by the coordinator at phase close, not by a task.
+- AC-004-08 (Vercel preview, then production `curl`) is recorded in `validation.md` after
+  Hernán pushes the branch (Constitution Title V (b)); not a task.
+
+## AC coverage
+| AC | Task(s) |
+|---|---|
+| AC-004-01 | T-06 |
+| AC-004-02 | T-10 (build), T-12 (check) |
+| AC-004-03 | T-09 |
+| AC-004-04 | T-05 (component), T-12 (built HTML) |
+| AC-004-05, AC-004-06 | T-12 |
+| AC-004-07 | T-07 |
+| AC-004-08 | Validation (M, ASM-004-16) |
+| AC-004-09 | T-01 |
+| AC-004-10 | T-08 |
+| AC-004-11 | T-21 |
+| AC-004-12 | T-22 (after T-13, T-18) |
+| AC-004-13 | T-11 (status), T-23 |
+| AC-004-14 | T-23 |
+| AC-004-15 | T-27 (M) |
+| AC-004-16 | T-12 (check), T-27 (evidence) |
+| AC-004-17 | T-28 (M) |
+| AC-004-18 | T-16 (C), T-25 (E) |
+| AC-004-19, AC-004-20 | T-14 |
+| AC-004-21 | T-19 (change), T-24 (E) |
+| AC-004-22 | Retired (O-4 dropped) |
+| AC-004-23 | T-17 (C), T-25 (E) |
+| AC-004-24 | T-15 (dictionary), T-18 (components + grep) |
+| AC-004-25 | Every code task (five commands) + T-26 (CI) |
+| AC-004-26 | T-20 |
+| AC-004-27 | T-02 |
+| AC-004-28 | T-01, T-02, T-03 |
+| AC-004-29 | T-04 |
+| AC-004-30 | T-03 (source), T-12 (built files) |
+| AC-004-31 | T-13 (change), T-24 (E) |
+
+## Evidence
+(filled by the implementer, one line per task: `T-NN ✅ <hash> · <command> → <result>`)

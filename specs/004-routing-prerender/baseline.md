@@ -55,7 +55,7 @@ step 4, OQ-004-06, OQ-004-16, OQ-004-17)
 |---|---|---|---|---|---|
 | `label-content-name-mismatch` | serious | `button[type="submit"]` (contact form) | 8 / 8 | `aria-label="Send contact message"` does not contain the visible label | O-5 / I-19 (kept) |
 | `color-contrast` | serious | `article:nth-child(1…3) … .border-accent-cyan\/40.bg-accent-cyan\/5` (accent card buttons "Demo Credentials" / "Watch demo") | light: 4 / 4 (1 node at 360 px, 3 at 1280 px: only the cards in view are scanned) | 3.37:1, `#0094b1` on `#f2fafb`, 12 px bold | DEBT-021 (Core, AC-004-31) |
-| `color-contrast` | serious | `button[aria-pressed="true"] > span.relative` (project filter, active pill "All") | light: 4 / 4 | **2.99:1**, `#0094b1` on `#daeef7` (`text-accent-cyan` on `bg-accent-cyan/10`), 12 px semibold | **New finding — not in any debt** (plan D-4) |
+| `color-contrast` | serious | `button[aria-pressed="true"] > span.relative` (project filter, active pill "All") | light: 4 / 4 | **2.99:1**, `#0094b1` on `#daeef7` (`text-accent-cyan` on `bg-accent-cyan/10`), 12 px semibold | **New finding — not in any debt** (plan D-3) |
 
 - **Counts by impact (distinct rule + node families):** critical 0 · serious 3 (1 rule in all 8
   combinations; 2 `color-contrast` families in the 4 light combinations) · moderate 0 · minor 0.
@@ -87,7 +87,7 @@ Finding: `accent-cyan-strong`, the token the spec gives as an example, reaches 4
 plain `surface-card` (4.62). On the tinted button backgrounds, on `surface-base` and on
 `surface-muted` it stays below 4.5:1. Its light value cannot be darkened either: it is the
 `btn-primary` hover background behind black text (`#000` on `#008099` ≈ 4.6:1; on a value dark
-enough for 4.5:1 text, e.g. `#00788f`, black text drops to 4.08:1). Decision for G-Plan: plan D-3.
+enough for 4.5:1 text, e.g. `#00788f`, black text drops to 4.08:1). Decision for G-Plan: plan D-2.
 
 ## 4. Hero text lines at 412×823 (OQ-004-17)
 `scrollY = 0`, all lines at opacity 1 after their entry.
