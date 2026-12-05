@@ -124,8 +124,8 @@ describe("AC-003-04 skills data and icon files", () => {
  * `skills.ts` (BR-006, CL-18). "AWS" stands for "AWS (Lambda, API Gateway, S3, CloudWatch)".
  */
 const README_TECH_STACK: Record<string, readonly string[]> = {
-  "line 78": ["TypeScript", "React", "Next.js", "JavaScript", "Tailwind CSS", "Vite"],
-  "line 80": ["Node.js", "NestJS", "Java", "Spring Boot", "Fastify", "Express", "Socket.IO"],
+  "line 78": ["React", "Next.js", "TypeScript", "JavaScript", "Tailwind CSS", "Vite"],
+  "line 80": ["Node.js", "NestJS", "Fastify", "Express", "Socket.IO", "Java", "Spring Boot"],
   "line 82": ["PostgreSQL", "MySQL", "Prisma", "Sequelize", "Spring Data JPA", "Flyway"],
   "line 84": ["AWS", "Docker", "GitHub Actions", "Vercel", "Railway", "DigitalOcean", "Nginx"],
   "line 86": ["Vitest", "Playwright", "Jest", "JUnit 5", "Git", "Postman"],
@@ -146,6 +146,28 @@ describe("AC-003-05 skills match the README tech stack", () => {
     const heroNames = enDictionary.hero.stack.split(" · ").flatMap((part) => part.split("/"));
     expect(heroNames).toHaveLength(9);
     [...heroNames, "Prisma"].forEach((name) => expect(labels).toContain(name));
+  });
+});
+
+/**
+ * README lines 78–88 as written in the README (spec 003 §3 quote), one group per line. A second,
+ * prose transcription that pins the in-line order of `README_TECH_STACK` (spec 003 C-02).
+ */
+const README_TECH_STACK_PROSE = [
+  "Frontend: React, Next.js, TypeScript, JavaScript, Tailwind CSS, Vite",
+  "Backend: Node.js, NestJS, Fastify, Express, Socket.IO, Java, Spring Boot",
+  "Databases & ORMs: PostgreSQL, MySQL, Prisma, Sequelize, Spring Data JPA, Flyway",
+  "Cloud & DevOps: AWS, Docker, GitHub Actions, Vercel, Railway, DigitalOcean, Nginx",
+  "Testing & tools: Vitest, Playwright, Jest, JUnit 5, Git, Postman",
+  "Integrations & AI: Stripe, Mapbox GL, Upstash Redis, LLM tool calling (Groq)"
+];
+
+describe("AC-004-26 README tech stack fixture order", () => {
+  it("AC-004-26 each README_TECH_STACK line lists its badges in README order", () => {
+    const groups = README_TECH_STACK_PROSE.map((line) =>
+      line.slice(line.indexOf(": ") + 2).split(", ")
+    );
+    expect(Object.values(README_TECH_STACK)).toEqual(groups);
   });
 });
 

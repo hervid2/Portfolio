@@ -2,31 +2,14 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { LanguageProvider } from "@/context/LanguageContext";
 import { skills } from "@/data/skills";
-import { useLanguage } from "@/hooks/useLanguage";
 import { enDictionary } from "@/i18n/en";
 import { esDictionary } from "@/i18n/es";
+import { SWITCH_TO_ES, SwitchToSpanish } from "@/test/SwitchToSpanish";
 import { AboutSection } from "./AboutSection";
 import type { AppDictionary, Language } from "@/types/i18n";
 
-/** Accessible name of the test-only control that switches the language to ES. */
-const SWITCH_TO_ES = "switch to es";
-
 /** Storage key the `LanguageProvider` reads the initial language from. */
 const LANGUAGE_STORAGE_KEY = "portfolio-language";
-
-/**
- * Test-only control that switches the active language to Spanish through the context.
- *
- * @returns A button that calls `setLanguage("es")`.
- */
-function SwitchToSpanish(): JSX.Element {
-  const { setLanguage } = useLanguage();
-  return (
-    <button type="button" onClick={() => setLanguage("es")}>
-      {SWITCH_TO_ES}
-    </button>
-  );
-}
 
 /**
  * Renders the About section and the language switch inside the real `LanguageProvider`.
@@ -92,13 +75,16 @@ describe("AC-003-08 AboutSection bio and portrait follow the language", () => {
     renderAbout();
     const section = getAboutSection();
     expectInDomOrder(getBio(enDictionary));
-    const skillLabel = screen.getByText(skills[0].label);
+    const skillLabels = skills.map((skill) => screen.getByText(skill.label));
     fireEvent.click(screen.getByRole("button", { name: SWITCH_TO_ES }));
     expectInDomOrder(getBio(esDictionary));
     expect(screen.queryByText(enDictionary.about.bioParagraphOne)).not.toBeInTheDocument();
     const enPortrait = enDictionary.about.portraitAlt;
     expect(screen.queryByRole("img", { name: enPortrait })).not.toBeInTheDocument();
-    expect(screen.getByText(skills[0].label)).toBe(skillLabel);
+    expect(skillLabels).toHaveLength(36);
+    skills.forEach((skill, index) => {
+      expect(screen.getByText(skill.label)).toBe(skillLabels[index]);
+    });
     expect(getAboutSection()).toBe(section);
   });
 

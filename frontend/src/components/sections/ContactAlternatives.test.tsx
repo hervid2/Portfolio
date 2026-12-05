@@ -2,15 +2,12 @@ import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { LanguageProvider } from "@/context/LanguageContext";
 import { cvUrl, PUBLIC_EMAIL } from "@/data/contact";
-import { useLanguage } from "@/hooks/useLanguage";
 import { enDictionary } from "@/i18n/en";
 import { esDictionary } from "@/i18n/es";
+import { SWITCH_TO_ES, SwitchToSpanish } from "@/test/SwitchToSpanish";
 import { ContactAlternatives } from "./ContactAlternatives";
 import { HeroSection } from "./HeroSection";
 import type { AppDictionary, Language } from "@/types/i18n";
-
-/** Accessible name of the test-only control that switches the language to ES. */
-const SWITCH_TO_ES = "switch to es";
 
 /** Storage key the `LanguageProvider` reads the initial language from. */
 const LANGUAGE_STORAGE_KEY = "portfolio-language";
@@ -20,20 +17,6 @@ const LANGUAGE_CASES: Array<[Language, AppDictionary]> = [
   ["en", enDictionary],
   ["es", esDictionary]
 ];
-
-/**
- * Test-only control that switches the active language to Spanish through the context.
- *
- * @returns A button that calls `setLanguage("es")`.
- */
-function SwitchToSpanish(): JSX.Element {
-  const { setLanguage } = useLanguage();
-  return (
-    <button type="button" onClick={() => setLanguage("es")}>
-      {SWITCH_TO_ES}
-    </button>
-  );
-}
 
 /**
  * Renders the contact card inside a `#contact` section (as `ContactSection` does) under the
