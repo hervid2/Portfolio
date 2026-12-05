@@ -108,6 +108,9 @@ description: Use when writing, changing or reviewing unit or component tests in 
     - For every new AC test, apply one mutation to the code under test that must turn the test
       red (e.g. drop a check, reorder an item, add an `await`). Revert it, and record the
       mutation and its result in the task's Evidence line in `tasks.md`.
+    - Revert a mutation by the inverse edit, or with `git checkout -- <file>` only if
+      `git status --porcelain <file>` was empty before the mutation; never on a file with
+      uncommitted changes (spec 003, plan §6.3).
 
 ## Correct examples
 ```ts

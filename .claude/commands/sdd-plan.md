@@ -15,6 +15,8 @@ Spec: $ARGUMENTS
 3. Write specs/NNN-*/plan.md (template D.20): approach and discarded alternatives, exact file
    paths, contracts, UI components, AC → test mapping, dependencies (Art. 10, versions checked
    with `npm view`), risks, affected ADRs. New architecture decision → propose an ADR (/adr).
+   Mutation spot-checks name their revert method: the inverse edit, or `git checkout -- <file>`
+   only on a file that was clean before (`testing-conventions` rule 11), never a bare checkout.
 4. Baselines before G-Plan: measure today's value of every number the spec judges (LCP / CLS,
    bundle size, layout boxes such as the fold) with the method its AC names, and record it in
    the plan. If a baseline already fails its threshold, raise an OQ to the human before G-Plan

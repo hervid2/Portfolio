@@ -11,4 +11,7 @@ Spec and focus: $ARGUMENTS   (focus: compliance | e2e | quality-security)
    `<scratchpad>/validation-<focus>.md`; the coordinator consolidates them once into
    specs/NNN-*/validation.md (template D.22): one findings table per focus and one consolidated
    AC → evidence table. A single focus may write its section to validation.md directly.
+   Parallel order: e2e owns the single build / preview; quality-security mutations start after
+   e2e releases it; compliance runs anytime. Reviewers run read-only in the main checkout with
+   normalized absolute paths (worktree isolation is not reliable), one writer at a time.
 4. Verdict APPROVED only with no blocker or major findings. Never modify code.

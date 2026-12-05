@@ -75,7 +75,7 @@ attribution trailer.
 | QS-04: new-icon test does not assert the absence of active SVG content | SUGGESTION | Spec 004, with DEBT-029 (the icon replacement touches the same files) |
 | E-2: axe not run (CDN injection blocked; manual a11y pass done) | SUGGESTION | Spec 004: axe as a dev dependency in the e2e suite (already planned) |
 | E-3: chip hover color settles after > 800 ms although the transition is 200 ms | SUGGESTION | Spec 004, with DEBT-027 (same chip hover) |
-| C-05: local `main` behind `origin/main` | info | Coordinator: fast-forward local `main` before the PR |
+| C-05: local `main` behind `origin/main` | info | Done: fast-forwarded to `2d13178` before the PR and to `25b6536` after the merge |
 
 ---
 
@@ -244,13 +244,13 @@ and the 4 new icons.
 | AC-003-08 | C | `AboutSection.test.tsx` (2 tests): EN → ES, K-06 ES accessible name, K-01 … K-03 ES in DOM order after the portrait, same nodes; stored ES on first render. M7 and M9 killed. Confirmed in the browser (e2e run 3b) | ✅ Pass |
 | AC-003-09 | C | `ContactSection.test.tsx`: empty Turnstile key (read at render); h2 = K-04 and subtitle = K-05 in EN and ES. M8 killed. Confirmed in the browser (e2e run 1) | ✅ Pass |
 | AC-003-10 | M | e2e focus, build + preview: 8 combinations, 288 / 288 chip checks, ≤ 700 px (552.9 / 478.1 px), contrast at rest AA, light hover 3.14:1, reduced motion with content present, console clean except Turnstile 110200, screenshots. axe blocked, manual pass done (E-2). DEBT-010 recorded as an upper bound (E-1) | ✅ Pass (one-off NFR-007 exception, OQ-003-08) |
-| AC-003-11 | Regression | `format:check`, `lint`, `typecheck`, `test` 317 / 317 and `build` exit 0 at `5a911e4`. Lint, format and typecheck again at `53a0fc4`, plus the changed tests 15 / 15. Initial JS 98.22 kB gzip (< 106.28 kB). Hero tests unchanged and green | ✅ Local half · ⏳ CI `frontend` on the PR (G-Merge) |
+| AC-003-11 | Regression | `format:check`, `lint`, `typecheck`, `test` 317 / 317 and `build` exit 0 at `5a911e4`. Lint, format and typecheck again at `53a0fc4`, plus the changed tests 15 / 15. Initial JS 98.22 kB gzip (< 106.28 kB). Hero tests unchanged and green | ✅ Pass · CI on PR #13: `frontend`, `api` and Vercel SUCCESS |
 
 ## Definition of Done checklist (GENESIS §C.6)
 - [x] Every AC-003-01 … 09 has an automated test that asserts what the AC says
 - [x] AC-003-10 manual evidence on build + preview (EN / ES, dark / light, 360 / 1280)
 - [x] Local pipeline green (`format:check`, `lint`, `typecheck`, `test`, `build`)
-- [ ] CI `frontend` job green on the PR (G-Merge)
+- [x] CI `frontend` job green on the PR: PR #13, `frontend`, `api` and Vercel SUCCESS
 - [x] FR-018 and FR-009 met; BR-006 copy and the 36 labels consistent with README `20ff39c`
 - [x] EN / ES parity (enforced by type; `portraitAlt` in both)
 - [x] Diff touches only planned or approved files; one task, one commit; Conventional Commits
@@ -263,16 +263,25 @@ and the 4 new icons.
 - [x] Mutations M1 … M5 killed
 - [x] CL-01 … CL-18 applied
 - [x] Docs: roadmap DEBT-010 / 027 / 029, ui-brief
-- [ ] T-09 `docs/traceability.md` (FR-009, FR-018 rows) at G-Merge
+- [x] T-09 `docs/traceability.md` (FR-009, FR-018 rows), confirmed at G-Merge 2026-12-05
+- [x] Spec, `traceability.md` and `roadmap.md` set to Implemented at close-out (`chore/003-closeout`)
+- [x] Human approval of the merge (G-Merge): Hernán; PR #13 merged 2026-12-05 as `25b6536`
 - [x] tasks.md Evidence present for T-01 … T-08, T-10, T-11
 
-## G-Merge items
-- **T-09:** `docs/traceability.md` rows. FR-009 → AC-003-04, AC-003-07 (tested). FR-018 →
-  AC-003-01 … 11 (AC-003-10 manual).
-- **PR:** CI `frontend` job green. Push and PR only with Hernán's approval.
-- **API:** no `api/` change, so no droplet deploy is needed (ASM-003-08). Vercel auto-deploys
-  the frontend.
-- **Local `main`:** fast-forward it to `origin/main` before opening the PR (C-05).
+## G-Merge items (closed 2026-12-05)
+1. [x] **T-09:** `docs/traceability.md` FR-009 → AC-003-04, AC-003-07; FR-018 → AC-003-01 … 11
+   (AC-003-10 manual); both confirmed at G-Merge.
+2. [x] **PR:** PR #13 merged as `25b6536`; checks `frontend`, `api` and Vercel SUCCESS →
+   AC-003-11 Pass.
+3. [x] **API:** no `api/` change → no droplet deploy (ASM-003-08).
+4. [x] **Production** (coordinator, 2026-12-05, `curl` on
+   https://portfolio-hernan-cardona.vercel.app): bundle `assets/index-C4_lqycH.js` contains
+   "Girón, Colombia (UTC-5)", "the US, Canada and LATAM", "Estados Unidos, Canadá y LATAM",
+   "Open to Remote Full Stack Roles", "Retrato de Hernán David Cardona" and "the main branch";
+   no "U.S." and no "Full-Stack". The lazy chunk `AboutSection-CIQOyHFO.js` references the 36
+   light tech icons; `vercel`, `railway`, `jest`, `postman` and `generic-tech` SVGs → 200.
+5. [x] **Local `main` (C-05):** fast-forwarded to `origin/main` (`2d13178`) before the PR, and to
+   `25b6536` after the merge; `chore/003-closeout` starts from `25b6536`.
 
 ## Retrospective inputs (for GENESIS §C.9)
 Process frictions observed in this validation; proposals need Hernán's approval:
@@ -295,3 +304,54 @@ Process frictions observed in this validation; proposals need Hernán's approval
 5. **The classifier blocked `git push` from a worktree path.** Pushes must run from the main
    checkout, and only with Hernán's approval. Proposal: document this in coordinator
    Procedure 4 / the G-Merge steps.
+
+## Retrospective (GENESIS §C.9)
+1. **Missing or ambiguous instructions:**
+   - **Mutation revert on a dirty tree.** Plan §6.3 told the reviewer to revert each mutation
+     with `git checkout -- <file>`. That discards any uncommitted change in the file and
+     contradicts the reviewer's rule against `git checkout`. No harness file says how to revert
+     a mutation safely.
+   - **Non-deterministic measurement in a task.** T-07 asked for a DEBT-010 count "after
+     scrolling through every section". With the `once: false` replay the result depends on the
+     scroll path: 54 in T-07, 18 twice in validation (E-1, fixed in T-11 as an upper bound).
+   - **Parallel validation order was implicit.** It worked because the coordinator let e2e own
+     the single build / preview and started the quality-security mutations after it; the
+     harness does not say so.
+2. **Repeated errors:**
+   - **Remote script injection blocked.** As in spec 001, axe from a CDN was blocked by the
+     permission classifier (E-2); a manual a11y pass replaced it again.
+   - **Session tooling.** Worktree isolation failed at session start (`c:` vs `C:` path-case
+     redirect back to the main checkout), and `.claude/worktrees/` is not gitignored, so it
+     appeared as untracked in every `git status`. `git push` from a worktree path was blocked by
+     the classifier, and the `gh` token expired between sessions (HTTP 401) before the PR steps.
+3. **What can be made deterministic:** the revert rule for mutations, measurement procedures
+   (fresh browser context, fixed viewport, fixed scroll path and waits, or a range over ≥ 3
+   runs), the validation order, axe as a local dev dependency, and the ignore rule for
+   worktrees. See H-1 … H-8 below (applied 2026-12-05, approved by Hernán).
+4. **Correction cycles:** 1 of 3. Validation raised no BLOCKER or MAJOR. Hernán approved four
+   post-validation items (C-01, C-04, QS-02, E-1), fixed as T-10 `804c5fd` and T-11 `53a0fc4`
+   and re-verified. Every task closed on its first attempt; no limit was reached.
+
+**What worked:**
+- Measuring the grid before G-Plan (spec 002 H-1) turned CL-03 into a concrete bound (≤ 700 px)
+  that validation confirmed (552.9 / 478.1 px).
+- Pinning the approved copy and the README badge set in tests made BR-006 checkable; the
+  production bundle check at G-Merge confirmed the same strings.
+- Mutation spot-checks M1 … M9 were all killed, and C-01 (counts taken from the data, not the
+  DOM) was found by reading the tests against the AC.
+- One owner of build / preview (e2e) with quality-security after it avoided the `node_modules`
+  lock seen in earlier specs.
+
+**Harness improvements: APPLIED 2026-12-05 (approved by Hernán)** in commit
+`chore(harness): apply spec 003 retrospective improvements [003]` on `chore/003-closeout`; Claude
+Code adapters regenerated with `node .harness/sync-claude-code.mjs`.
+| # | File | Change (status: APPLIED 2026-12-05, approved by Hernán) |
+|---|---|---|
+| H-1 | `.harness/skills/testing-conventions/SKILL.md` (rule 11) and `.harness/agents/reviewer.md` | Revert a mutation by the inverse edit, or with `git checkout -- <file>` only if `git status --porcelain <file>` was empty before the mutation; never on a dirty file |
+| H-2 | `.harness/commands/sdd-plan.md` (step 3) | A plan's mutation spot-checks name the revert method from H-1, never a bare `git checkout` |
+| H-3 | `.harness/commands/sdd-tasks.md` (step 2) and `.harness/agents/planner.md` | Every measurement in a task is deterministic (fresh browser context, fixed viewport, fixed scroll path and waits) or is recorded as a range over ≥ 3 runs; counts affected by replaying animations state the path |
+| H-4 | `.harness/agents/reviewer.md` (e2e focus) and `docs/roadmap.md` row 004 | No axe injection from a CDN in agent sessions; until spec 004 adds `axe-core` as a pinned dev dependency served locally, record "blocked" plus a manual a11y pass |
+| H-5 | `.gitignore` | Add `.claude/worktrees/` |
+| H-6 | `.harness/agents/coordinator.md` (Procedure 2) and `.harness/commands/sdd-validate.md` | Do not rely on worktree isolation (path-case redirect); parallel reviewers run read-only in the main checkout with normalized absolute paths, one writer at a time |
+| H-7 | `.harness/agents/coordinator.md` (Procedure 4, G-Merge) | Run `gh auth status` before push / PR steps (tokens expire between sessions) and push only from the main checkout path, with Hernán's approval |
+| H-8 | `.harness/commands/sdd-validate.md` (step 3) and `.harness/agents/coordinator.md` (Procedure 2) | Parallel validation order: e2e owns the single build / preview; quality-security mutations start after e2e releases it; compliance runs anytime; one reviewer consolidates |

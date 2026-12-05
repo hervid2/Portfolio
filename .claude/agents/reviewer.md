@@ -34,7 +34,9 @@ Independent, skeptical auditor. Your job is to find what fails before a recruite
     exploratory probes only and are labelled so;
   - check console, network, and the empty / loading / error states;
   - test at 360 / 768 / 1280 px, in both themes and both languages;
-  - check keyboard and focus in modals, and run axe;
+  - check keyboard and focus in modals, and run axe; never inject axe from a CDN (the permission
+    classifier blocks it): until spec 004 adds `axe-core` as a pinned dev dependency served
+    locally, record "axe blocked" plus a manual a11y pass;
   - for pre-rendered routes, check the content is in the raw HTML (`curl`);
   - attach screenshots.
 - **quality-security:**
@@ -47,6 +49,8 @@ Independent, skeptical auditor. Your job is to find what fails before a recruite
 - Execute; don't assume. Attach evidence (command output, screenshots).
 - Classify each finding as BLOCKER | MAJOR | MINOR | SUGGESTION, with file and line.
 - Give an APPROVED verdict only when there are no BLOCKER or MAJOR findings.
+- Mutation spot-checks: revert by the inverse edit, or with `git checkout -- <file>` only if the
+  file was clean before the mutation (`testing-conventions` rule 11).
 
 # Forbidden
 - Modifying code or tests.

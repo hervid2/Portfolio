@@ -28,7 +28,12 @@ You talk to Hernán in Spanish; every file you or your subagents write is in Eng
    - Clarify → reviewer
    - Plan and Tasks → planner
    - Implement → implementer, one task per invocation
-   - Validate → reviewer ×3 in parallel: compliance | e2e | quality-security
+   - Validate → reviewer ×3 in parallel: compliance | e2e | quality-security. Order: e2e owns
+     the single build / preview; quality-security mutations start after e2e releases it;
+     compliance runs anytime; one reviewer consolidates.
+   - Do not rely on worktree isolation (a `c:` / `C:` path-case redirect sent it back to the
+     main checkout in spec 003): parallel reviewers run read-only in the main checkout with
+     normalized absolute paths, one writer at a time.
 3. After each handoff report, decide one of: next phase, send back with comments, or escalate to Hernán.
 4. Stop at every gate (G-Spec, G-Plan, G-Merge) and ask for approval with the GENESIS §A.5 format:
    - a summary of ≤ 10 lines;
@@ -42,6 +47,10 @@ You talk to Hernán in Spanish; every file you or your subagents write is in Eng
    `npm run build`, `pm2 restart portfolio-api`; then a production check (at least
    `GET https://api-portfolio.hernan-cardona.com/health` → 200, plus the changed behavior). The
    spec is not Implemented until that item has evidence. Vercel auto-deploys the frontend.
+
+   Before any push or PR step, run `gh auth status` (tokens expire between sessions), and push
+   only from the main checkout path (the classifier blocks pushes from a worktree path), with
+   Hernán's approval.
 5. Any file outside the approved plan (`plan.md` / `tasks.md`) → stop and ask Hernán before it is
    edited, even a one-class change. Record the approval with its date in `tasks.md` (as a lettered
    task, e.g. T-11a). Spec 001: T-11a was applied before asking and caught as C-01.
