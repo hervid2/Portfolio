@@ -145,6 +145,12 @@ D-3 A, D-4 DEBT-030, D-5 A, D-6 A) · Spec: `spec.md` v0.2
   `frontend/src/utils/prerenderTemplate.test.ts` · Verify:
   `npm test --prefix frontend -- src/entry-server.test.tsx src/utils/prerenderTemplate.test.ts && grep -n "onAllReady" frontend/src/entry-server.tsx && grep -n "@vitest-environment node" frontend/src/entry-server.test.tsx && ! grep -n "renderToString" frontend/src/entry-server.tsx`
   · Depends on: T-05, T-06, T-08
+- [x] **T-09a** — Approved by Hernán 2026-12-05: guard window-dependent shims in
+  `frontend/src/test/setup.ts` so node-environment tests can load it; outside the original plan,
+  Procedure 5. Wrap the `matchMedia` shim, the `IntersectionObserver` shim and
+  `localStorage.clear()` in `typeof window !== "undefined"`; nothing else · AC: none (enables
+  AC-004-03 in T-09) · Files: `frontend/src/test/setup.ts` · Verify:
+  `npm test --prefix frontend` (jsdom suites unchanged) · Depends on: — · Blocks: T-09
 - [ ] **T-10** — `frontend/src/prerender.ts` (runner: read `dist/index.html`, render each
   `ROUTES` entry with a 30 s timeout, write `dist/<outputFile>`); `package.json` `build` =
   `tsc -b && vite build && vite build --ssr src/prerender.ts --outDir dist-ssr && node dist-ssr/prerender.js`;
@@ -476,9 +482,11 @@ D-3 A, D-4 DEBT-030, D-5 A, D-6 A) · Spec: `spec.md` v0.2
 - T-06 ✅ (this commit) · red first (routes.test.ts: `./routes` did not resolve, no tests collected) → `npm test --prefix frontend -- src/data/routes.test.ts` → 3 passed; `grep -c "AC-004-01"` → 4 · mutation: `notFound` outputFile `"index.html"` (duplicate) → 2 red (exact table, uniqueness); reverted by inverse edit → 3 passed · format:check, lint, typecheck, test (28 files, 338 passed), build green · no browser check: data only, nothing imports it yet (no visible effect)
 - T-07 ✅ (this commit) · red first (dictionaries.test.ts AC-004-07: `notFound` undefined, 2 failed / 19 passed) → `npm test --prefix frontend -- src/i18n/dictionaries.test.ts` → 21 passed; `grep -n "Página no encontrada"` → es.ts:80, 81; `grep -c "AC-004-07"` → 3 · mutation: ES `message` "no existe o ha movido." → AC-004-07 es red (1 failed / 20 passed); reverted by inverse edit → 21 passed · format:check, lint, typecheck, test (28 files, 340 passed), build green · no browser check: dictionary keys only, nothing renders them yet (no visible effect)
 - T-08 ✅ (this commit) · red first (NotFoundPage.test.tsx: `./NotFoundPage` did not resolve, no tests collected) → `npm test --prefix frontend -- src/NotFoundPage.test.tsx` → 2 passed; `grep -n noindex` → NotFoundPage.tsx:9 (JSDoc), 22 (meta); `grep -n 'href="/"'` → Navbar.tsx:49 · test also asserts the Helmet `document.title` = NF-01 in EN then ES · NavbarControls menu-button classes moved to a module constant to stay ≤ 40 lines · mutation: NF-04 link `href="#home"` → AC-004-10 EN/ES red (1 failed / 1 passed); reverted by inverse edit → 2 passed · format:check, lint, typecheck, test (29 files, 342 passed), build green (initial JS 98.50 kB gzip) · NotFoundPage not reachable in the app until T-10 (main.tsx renders App only), so browser check (Playwright MCP, build + preview :4180, stopped by PID) covered the home navbar for regression: 360 px — brand is a `<button>`, Menu visible, opens `#mobile-menu` (aria-expanded true, 4 links), closes after navigating; 1280 px — Menu hidden, section links visible and scrolling; EN/ES labels switch, dark/light toggle works, no horizontal scroll; console errors Turnstile-only (R-10)
+- T-09a ✅ (this commit) · red first: with `entry-server.test.tsx` (`@vitest-environment node`) present, setup.ts threw `ReferenceError: window is not defined` at line 24 before any test · guard applied to the matchMedia shim, the IntersectionObserver shim and `localStorage.clear()` only · `npm test --prefix frontend` → 31 files, 353 passed (the 29 existing jsdom files, 342 tests, unchanged; the 2 T-09 files load in node) · lint green, setup.ts Prettier-clean · no mutation: test infrastructure, no AC
 
 ## Change log
 | Date | Change | Approved by |
 |---|---|---|
 | 2026-12-05 | Initial task list T-01 … T-33 from the plan (awaiting G-Plan) | — |
 | 2026-12-05 | G-Plan approved with every recommended option (D-1 A, D-2 A, D-3 A, D-4 DEBT-030, D-5 A, D-6 A); header and decisions updated; tasks unchanged | Hernán (G-Plan 2026-12-05) |
+| 2026-12-05 | T-09a added: guard window-dependent shims in `frontend/src/test/setup.ts` (file outside the plan, found during T-09; Procedure 5) | Hernán (2026-12-05, "si") |

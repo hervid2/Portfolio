@@ -21,7 +21,7 @@ function createMediaQueryList(query: string): MediaQueryList {
   };
 }
 
-if (typeof window.matchMedia !== "function") {
+if (typeof window !== "undefined" && typeof window.matchMedia !== "function") {
   Object.defineProperty(window, "matchMedia", {
     configurable: true,
     writable: true,
@@ -53,7 +53,7 @@ class IntersectionObserverStub implements IntersectionObserver {
   }
 }
 
-if (typeof window.IntersectionObserver !== "function") {
+if (typeof window !== "undefined" && typeof window.IntersectionObserver !== "function") {
   Object.defineProperty(window, "IntersectionObserver", {
     configurable: true,
     writable: true,
@@ -63,5 +63,7 @@ if (typeof window.IntersectionObserver !== "function") {
 
 afterEach(() => {
   cleanup();
-  localStorage.clear();
+  if (typeof window !== "undefined") {
+    localStorage.clear();
+  }
 });
