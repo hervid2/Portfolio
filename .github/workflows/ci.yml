@@ -58,6 +58,9 @@ jobs:
       - name: Build
         run: npm run build
 
+      - name: Content check (NFR-005)
+        run: npm run check:prerender
+
       - name: "Guard: DEBT-005 build artifacts (AC-000-10)"
         working-directory: .
         shell: bash
