@@ -18,6 +18,12 @@ const ACTIVE_PILL_CLASS =
   "absolute -inset-px rounded-full border border-accent-cyan bg-accent-cyan/10";
 
 /**
+ * Text classes for the active chip label. In the light theme the label uses `text-primary`
+ * (accent text on the tinted pill is below 4.5:1); the pill border and tint keep the accent.
+ */
+const ACTIVE_LABEL_CLASS = "text-accent-cyan [.theme-light_&]:text-text-primary";
+
+/**
  * Renders the category filter chips for the portfolio grid.
  *
  * The active chip is marked by a single pill element that carries a shared
@@ -56,7 +62,7 @@ export function ProjectFilterBar({
               "font-semibold transition-colors duration-200 " +
               "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 " +
               "focus-visible:outline-accent-cyan " +
-              (isActive ? "text-accent-cyan" : "text-text-secondary hover:text-accent-cyan")
+              (isActive ? ACTIVE_LABEL_CLASS : "text-text-secondary hover:text-accent-cyan")
             }
           >
             {isActive ? (

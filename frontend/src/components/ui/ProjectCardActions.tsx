@@ -13,10 +13,14 @@ interface ProjectCardActionsProps {
   onOpenCredentials: (projectId: string) => void;
 }
 
-/** Classes for the highlighted buttons that open a modal. */
+/**
+ * Classes for the highlighted buttons that open a modal. In the light theme the label uses
+ * `text-primary` (accent text on the tint is below 4.5:1); border, tint and icon keep the accent.
+ */
 const ACCENT_BUTTON_CLASSES =
   `${INTERACTIVE_BASE_CLASSES} border-accent-cyan/40 bg-accent-cyan/5 ` +
-  "font-semibold text-accent-cyan hover:border-accent-cyan hover:bg-accent-cyan/10";
+  "font-semibold text-accent-cyan hover:border-accent-cyan hover:bg-accent-cyan/10 " +
+  "[.theme-light_&]:text-text-primary";
 
 /**
  * Renders a highlighted action button that opens one of the project modals.
