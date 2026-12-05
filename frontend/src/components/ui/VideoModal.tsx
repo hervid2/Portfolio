@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import { motion } from "motion/react";
 import type { MotionProps } from "motion/react";
 import { useModalBehavior } from "@/hooks/useModalBehavior";
@@ -115,7 +116,8 @@ export function VideoModal({
   projectTitle,
   videoId
 }: VideoModalProps): JSX.Element {
-  useModalBehavior(onClose);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useModalBehavior(onClose, dialogRef);
 
   return (
     <motion.div {...BACKDROP_FADE} className={BACKDROP_CLASSES} onClick={onClose}>
@@ -123,6 +125,7 @@ export function VideoModal({
         layoutId={buildCardLayoutId(projectId)}
         transition={{ layout: LAYOUT_SPRING }}
         style={{ borderRadius: CARD_CORNER_RADIUS }}
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-label={`${projectTitle} demo video`}

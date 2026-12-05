@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { motion } from "motion/react";
 import type { MotionProps } from "motion/react";
 import { CredentialRow } from "@/components/ui/CredentialRow";
@@ -30,6 +30,12 @@ const CONTENT_FADE: MotionProps = {
   initial: { opacity: 0 },
   animate: { opacity: 1, transition: { delay: 0.15, duration: 0.2 } },
   exit: { opacity: 0, transition: { duration: 0.1 } }
+};
+
+/** Spring and corner radius the panel uses while it morphs out of the project card. */
+const PANEL_MORPH: MotionProps = {
+  transition: { layout: LAYOUT_SPRING },
+  style: { borderRadius: CARD_CORNER_RADIUS }
 };
 
 /** Classes for the full-screen backdrop that dims the page. */
@@ -155,7 +161,8 @@ export function CredentialsModal({
   dictionary
 }: CredentialsModalProps): JSX.Element {
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
-  useModalBehavior(onClose);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useModalBehavior(onClose, dialogRef);
 
   /**
    * Copies a credential value and shows transient confirmation on its row.
@@ -175,8 +182,8 @@ export function CredentialsModal({
     <motion.div {...BACKDROP_FADE} className={BACKDROP_CLASSES} onClick={onClose}>
       <motion.div
         layoutId={buildCardLayoutId(projectId)}
-        transition={{ layout: LAYOUT_SPRING }}
-        style={{ borderRadius: CARD_CORNER_RADIUS }}
+        {...PANEL_MORPH}
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-label={`${dictionary.portfolio.credentialsTitle} — ${projectTitle}`}
