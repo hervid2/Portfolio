@@ -1,6 +1,7 @@
 # Plan — Spec 004
 Spec: `specs/004-routing-prerender/spec.md` v0.2 (Approved, G-Spec 2026-12-05, Hernán; ASM-004-16
-accepted) · Planned: 2026-12-05 · Status: Draft — awaiting G-Plan · Branch:
+accepted) · Planned: 2026-12-05 · Status: Approved (G-Plan 2026-12-05, Hernán: D-1 A, D-2 A,
+D-3 A, D-4 DEBT-030, D-5 A, D-6 A) · Branch:
 `feat/004-routing-prerender` at `c027c40` · Baselines: `specs/004-routing-prerender/baseline.md`
 
 Checked on 2026-12-05 (Art. 14, `npm view`):
@@ -416,9 +417,15 @@ No runtime dependency (ADR-0003, ASM-004-03). Two dev dependencies, pinned exact
 ## 10. Decisions for G-Plan (Hernán)
 | Id | Decision | Options | Recommended |
 |---|---|---|---|
-| D-1 | R-8: how the stored language is applied after hydration | A `startTransition` in a mount effect; B wait for the three lazy chunks, then set it | **A** (§1.4) |
-| D-2 | How light-theme accent text reaches 4.5:1 (DEBT-021 Core, O-3), given `accent-cyan-strong` only reaches 4.05 … 4.36:1 on tinted, base and muted surfaces (baseline §3) | A existing tokens: in the light theme the affected labels / hovers use `text-primary`, the accent stays on border, tint and icon; B add a light-only darker text token (e.g. `#007087`, 5.0 … 5.7:1) — a new token, needs a spec change ("existing tokens only") and Title III review; C `accent-cyan-strong` on plain surfaces only — fails on `surface-base` (4.32) and `surface-muted` (4.05), so O-3 cannot pass | **A** |
-| D-3 | New axe finding: active filter pill 2.99:1 (light) | A fix in Core with the D-2 mechanism (1 class, `ProjectFilterBar.tsx`); B exclude `color-contrast` on that node with **DEBT-031** | **A** |
-| D-4 | Reduced-motion fade replay debt id (OQ-004-18 (a)) | **DEBT-030** (next free id) | DEBT-030 |
-| D-5 | Not-found meta description (AC-004-30 needs one; §7 gives no text) | A NF-03 sentence (approved copy, EN pre-rendered, ES after hydration); B new copy | **A** |
-| D-6 | `@playwright/test` pin | A 1.65.1 (22 days old, release cooldown); B 1.65.2 (4 days old) | **A** |
+| D-1 | R-8: how the stored language is applied after hydration | A `startTransition` in a mount effect; B wait for the three lazy chunks, then set it | **A** (§1.4). **Resolved 2026-12-05 (G-Plan, Hernán): A** |
+| D-2 | How light-theme accent text reaches 4.5:1 (DEBT-021 Core, O-3), given `accent-cyan-strong` only reaches 4.05 … 4.36:1 on tinted, base and muted surfaces (baseline §3) | A existing tokens: in the light theme the affected labels / hovers use `text-primary`, the accent stays on border, tint and icon; B add a light-only darker text token (e.g. `#007087`, 5.0 … 5.7:1) — a new token, needs a spec change ("existing tokens only") and Title III review; C `accent-cyan-strong` on plain surfaces only — fails on `surface-base` (4.32) and `surface-muted` (4.05), so O-3 cannot pass | **A**. **Resolved 2026-12-05 (G-Plan, Hernán): A** |
+| D-3 | New axe finding: active filter pill 2.99:1 (light) | A fix in Core with the D-2 mechanism (1 class, `ProjectFilterBar.tsx`); B exclude `color-contrast` on that node with **DEBT-031** | **A**. **Resolved 2026-12-05 (G-Plan, Hernán): A** |
+| D-4 | Reduced-motion fade replay debt id (OQ-004-18 (a)) | **DEBT-030** (next free id) | DEBT-030. **Resolved 2026-12-05 (G-Plan, Hernán): DEBT-030** |
+| D-5 | Not-found meta description (AC-004-30 needs one; §7 gives no text) | A NF-03 sentence (approved copy, EN pre-rendered, ES after hydration); B new copy | **A**. **Resolved 2026-12-05 (G-Plan, Hernán): A** |
+| D-6 | `@playwright/test` pin | A 1.65.1 (22 days old, release cooldown); B 1.65.2 (4 days old) | **A**. **Resolved 2026-12-05 (G-Plan, Hernán): A** |
+
+## 11. Change log
+| Date | Change | Approved by |
+|---|---|---|
+| 2026-12-05 | Initial plan (Status: Draft — awaiting G-Plan), baselines in `baseline.md`, decisions D-1 … D-6 | — |
+| 2026-12-05 | Approved at G-Plan ("sí, adelante con todas las recomendaciones"): D-1 A (`startTransition`), D-2 A (light-theme labels / hovers use `text-primary`, accent on border / tint / icon), D-3 A (filter pill fixed in Core), D-4 DEBT-030, D-5 A (not-found meta description = NF-03), D-6 A (`@playwright/test` 1.65.1). Status → Approved | Hernán (G-Plan 2026-12-05) |

@@ -1,7 +1,8 @@
 # Tasks — Spec 004
 > [P] = parallelizable (does not share files with other pending [P] tasks).
 
-Source: `specs/004-routing-prerender/plan.md` (Draft, awaiting G-Plan) · Spec: `spec.md` v0.2
+Source: `specs/004-routing-prerender/plan.md` (Approved, G-Plan 2026-12-05, Hernán: D-1 A, D-2 A,
+D-3 A, D-4 DEBT-030, D-5 A, D-6 A) · Spec: `spec.md` v0.2
 (Approved, G-Spec 2026-12-05, Hernán) · Baselines: `baseline.md` · Written: 2026-12-05.
 
 **Conventions for every task**
@@ -26,9 +27,11 @@ Source: `specs/004-routing-prerender/plan.md` (Draft, awaiting G-Plan) · Spec: 
 - [P] is logical only. Commit-producing agents run **one at a time** in this checkout.
 - **Files:** each task lists every file it may touch. Any other file → stop and ask Hernán
   first; record the dated approval here as a lettered task (coordinator Procedure 5).
-- G-Plan decisions: D-1 … D-6 (plan §10) — recorded here when Hernán answers. Tasks below
-  assume the recommended options (D-1 A, D-2 A, D-3 A, D-4 DEBT-030, D-5 A, D-6 A); if Hernán
-  picks another option, the planner updates the affected tasks before T-01.
+- G-Plan decisions (plan §10), approved 2026-12-05 by Hernán ("sí, adelante con todas las
+  recomendaciones"): D-1 A (`startTransition`), D-2 A (light-theme labels / hovers use
+  `text-primary`; accent on border, tint, icon), D-3 A (filter pill fixed in Core), D-4 DEBT-030,
+  D-5 A (not-found meta description = NF-03), D-6 A (`@playwright/test` 1.65.1). The tasks
+  below already assume these options; no task changes.
 
 ## Phase 1 — Core: hydration-safe state
 
@@ -465,3 +468,9 @@ Source: `specs/004-routing-prerender/plan.md` (Draft, awaiting G-Plan) · Spec: 
 
 ## Evidence
 (filled by the implementer, one line per task: `T-NN ✅ <hash> · <command> → <result>`)
+
+## Change log
+| Date | Change | Approved by |
+|---|---|---|
+| 2026-12-05 | Initial task list T-01 … T-33 from the plan (awaiting G-Plan) | — |
+| 2026-12-05 | G-Plan approved with every recommended option (D-1 A, D-2 A, D-3 A, D-4 DEBT-030, D-5 A, D-6 A); header and decisions updated; tasks unchanged | Hernán (G-Plan 2026-12-05) |
