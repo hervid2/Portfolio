@@ -4,6 +4,16 @@ import { NavbarMobileMenu } from "@/components/layout/NavbarMobileMenu";
 import { NavbarSectionLinks, type NavSectionId } from "@/components/layout/NavbarSectionLinks";
 import { useThemeMode } from "@/hooks/useThemeMode";
 
+/** Navbar layout: the home page (section links, mobile menu) or a minimal page (plan §1.5). */
+export type NavbarVariant = "home" | "minimal";
+
+interface NavbarProps {
+  variant?: NavbarVariant;
+}
+
+/** Classes shared by the brand button (home) and the brand link (minimal). */
+const BRAND_CLASS_NAME = "font-display text-xl font-semibold text-text-primary";
+
 /**
  * Scrolls smoothly to an element section by id.
  *
@@ -20,13 +30,47 @@ function scrollToSection(sectionId: string): void {
 }
 
 /**
- * Renders the top navigation bar with language switch and section links.
+ * Renders the navbar brand: a button that scrolls to the hero on the home page, or a link to
+ * `/` on a minimal page (ASM-004-14).
  *
+ * @param isHome - Whether the navbar is the home variant.
+ * @returns Brand element.
+ */
+function renderBrand(isHome: boolean): JSX.Element {
+  const content = (
+    <>
+      <span className="mr-2 text-accent-cyan">&lt;/&gt;</span>
+      Hernán David Cardona
+    </>
+  );
+
+  if (!isHome) {
+    return (
+      <a href="/" className={BRAND_CLASS_NAME}>
+        {content}
+      </a>
+    );
+  }
+
+  return (
+    <button type="button" onClick={() => scrollToSection("home")} className={BRAND_CLASS_NAME}>
+      {content}
+    </button>
+  );
+}
+
+/**
+ * Renders the top navigation bar with language and theme controls. The home variant adds the
+ * section links and the mobile menu; the minimal variant has neither.
+ *
+ * @param props - Component props.
+ * @param props.variant - Navbar layout; defaults to `"home"`.
  * @returns Navbar element.
  */
-export function Navbar(): JSX.Element {
+export function Navbar({ variant = "home" }: NavbarProps): JSX.Element {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const { themeMode, toggleThemeMode } = useThemeMode();
+  const isHome = variant === "home";
 
   /**
    * Scrolls to the chosen section and closes the mobile menu.
@@ -45,26 +89,19 @@ export function Navbar(): JSX.Element {
       }
     >
       <div className="mx-auto flex w-full max-w-6xl items-center justify-between px-5 py-4 md:px-8">
-        <button
-          type="button"
-          onClick={() => scrollToSection("home")}
-          className="font-display text-xl font-semibold text-text-primary"
-        >
-          <span className="mr-2 text-accent-cyan">&lt;/&gt;</span>
-          Hernán David Cardona
-        </button>
+        {renderBrand(isHome)}
 
-        <NavbarSectionLinks onNavigate={scrollToSection} />
+        {isHome && <NavbarSectionLinks onNavigate={scrollToSection} />}
 
         <NavbarControls
           isMenuOpen={isMenuOpen}
-          onToggleMenu={() => setIsMenuOpen((previousState) => !previousState)}
+          onToggleMenu={isHome ? () => setIsMenuOpen((previousState) => !previousState) : undefined}
           themeMode={themeMode}
           onToggleTheme={toggleThemeMode}
         />
       </div>
 
-      {isMenuOpen && <NavbarMobileMenu onNavigate={handleMobileNavigate} />}
+      {isHome && isMenuOpen && <NavbarMobileMenu onNavigate={handleMobileNavigate} />}
     </header>
   );
 }
