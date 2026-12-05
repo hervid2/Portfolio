@@ -67,7 +67,7 @@ D-3 A, D-4 DEBT-030, D-5 A, D-6 A) · Spec: `spec.md` v0.2
   `frontend/src/hooks/useThemeMode.ts`, `frontend/src/hooks/useThemeMode.test.ts` · Verify:
   `npm test --prefix frontend -- src/hooks/useThemeMode.test.ts && grep -c "AC-004-27" frontend/src/hooks/useThemeMode.test.ts && ! grep -n "useState<ThemeMode>(() =>" frontend/src/hooks/useThemeMode.ts`
   · Depends on: T-01
-- [ ] **T-03** — `frontend/index.html`: inline classic script first in `<head>` (plan §1.4,
+- [x] **T-03** — `frontend/index.html`: inline classic script first in `<head>` (plan §1.4,
   storage in `try/catch`); remove the static `<title>` and meta description (OQ-004-12 (a)).
   Test first: `src/utils/themeBootScript.test.ts` reads `frontend/index.html` with `node:fs`,
   extracts the inline script and runs it with `new Function`: `light` stored → `theme-light`
@@ -470,6 +470,7 @@ D-3 A, D-4 DEBT-030, D-5 A, D-6 A) · Spec: `spec.md` v0.2
 (filled by the implementer, one line per task: `T-NN ✅ <hash> · <command> → <result>`)
 - T-01 ✅ (this commit) · red first (safeStorage.test.ts: module missing; LanguageContext.test.tsx 2 failed: AC-004-09 stored-es server markup was ES, AC-004-28 getItem threw) → `npm test --prefix frontend -- src/utils/safeStorage.test.ts src/context/LanguageContext.test.tsx` → 11 passed; `grep startTransition` → lines 3, 39; no `window.localStorage` in LanguageContext.tsx · existing AC-000-05(e) tests unchanged (no `await act` needed) · mutations: storage read in the `useState` initializer → AC-004-09 stored-es red; `readStoredValue` rethrows → AC-004-28 (safeStorage + provider) red; both reverted by inverse edit · format:check, lint, typecheck, test (25 files, 324 passed), build green (initial JS 98.26 kB gzip)
 - T-02 ✅ (this commit) · red first (useThemeMode.test.ts 4 failed: AC-004-27 server markup was light and setItem called on mount, AC-004-28 getItem threw, edited AC-000-05(f) class was set) → `npm test --prefix frontend -- src/hooks/useThemeMode.test.ts` → 7 passed; `grep -c AC-004-27` → 3; no `useState<ThemeMode>(() =>` · listed test edit AC-000-05(f) applied, toggle test unchanged · mutations: mount write of `"dark"` → 3 red (both AC-004-27, AC-000-05(f)); raw `window.localStorage.getItem` on mount → AC-004-28 red; both reverted by inverse edit · format:check, lint, typecheck, test (25 files, 327 passed), build green (initial JS 98.24 kB gzip)
+- T-03 ✅ (this commit) · red first (themeBootScript.test.ts 5 failed: no inline first script, static `<title>` and meta description present) → `npm test --prefix frontend -- src/utils/themeBootScript.test.ts` → 5 passed; `grep portfolio-theme` → line 6; no `<title>` / `name="description"` in index.html · script placed literally first in `<head>` (before `<meta charset>`, still within the first 1024 bytes) · mutation: drop the `try` / `catch` → AC-004-28 throwing-getItem red (1 failed, 4 passed); reverted by inverse edit · format:check, lint, typecheck, test (26 files, 332 passed), build green (initial JS 98.24 kB gzip) · browser on build + preview (Chromium): 360 / 1280 × dark / light × EN / ES → `theme-light` on `<html>` at DOM interactive iff `light` stored, one `<title>` and one meta description (Helmet), no horizontal scroll, no `pageerror`; console errors Turnstile-only (R-10); toggle flips class and storage
 
 ## Change log
 | Date | Change | Approved by |
