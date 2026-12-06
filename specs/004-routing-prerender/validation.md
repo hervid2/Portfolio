@@ -1,8 +1,13 @@
-# Validation — Spec 004 (consolidated) · Cycle 2/3
+# Validation — Spec 004 (consolidated) · Cycle 3/3 · Implemented
 
-**Consolidated verdict: APPROVED, pending AC-004-08 and AC-004-25 (CI part) evidence and T-33.**
-No BLOCKER or MAJOR finding is open. Cycle 1 (HEAD `cdad758`) ended CHANGES REQUIRED because of
-one MAJOR (QS-01, confirmed from e2e E-1). Hernán approved two fixes on 2026-12-06 ("sí, adelante
+**Final verdict (2026-12-06): IMPLEMENTED.** G-Merge approved by Hernán; PR #15 merged as
+`f28de9a`. AC-004-08 verified in production and AC-004-25 CI part green on PR #15 (see
+"Post-merge / PR CI" and "G-Merge items"). Cycle 3 was the PR CI (T-18a); T-25a was decided by
+Hernán beyond the 3-cycle limit (DEBT-034, spec 005).
+
+**Consolidated verdict at cycle 2: APPROVED, pending AC-004-08 and AC-004-25 (CI part) evidence
+and T-33.** No BLOCKER or MAJOR finding is open. Cycle 1 (HEAD `cdad758`) ended CHANGES
+REQUIRED because of one MAJOR (QS-01, confirmed from e2e E-1). Hernán approved two fixes on 2026-12-06 ("sí, adelante
 con las dos"): T-20a `8829ac1` (QS-01 / E-1) and T-12a `3511a81` (QS-02). The quality-security
 reviewer re-verified both at `3511a81` (cycle 2) and approved. QS-03, QS-04 and QS-05 are
 deferred to T-33 by Hernán's decision (2026-12-06).
@@ -11,7 +16,8 @@ deferred to T-33 by Hernán's decision (2026-12-06).
   F-T16-1). **Plan:** `plan.md` (G-Plan 2026-12-05).
 - **Branch:** `feat/004-routing-prerender`. **HEAD:** `3511a81`. Not pushed; no PR yet.
 - **Date:** 2026-12-06. Consolidated by the reviewer (GENESIS §C.3) from the three focus reports.
-- **Self-correction cycles used: 2 of 3.**
+- **Self-correction cycles used: 2 of 3** at consolidation; **3 of 3** after the PR CI (T-18a),
+  and T-25a beyond the limit by Hernán's decision (see "Post-merge / PR CI").
 
 | Focus | Cycle 1 (HEAD `cdad758`) | Cycle 2 (HEAD `3511a81`) | Findings |
 |---|---|---|---|
@@ -63,7 +69,7 @@ and 344, change-log rows 2026-12-06; coordinator Procedure 5).
 ### Deferred and accepted (with destination)
 | Finding | Severity | Destination / decision |
 |---|---|---|
-| C-01: AC-004-08 and AC-004-25 CI part have no evidence yet | MINOR | G-Merge preconditions (this file, after push / PR) |
+| C-01: AC-004-08 and AC-004-25 CI part have no evidence yet | MINOR | Closed 2026-12-06: AC-004-08 in production, AC-004-25 on PR #15 CI ("Post-merge / PR CI") |
 | C-02: T-09 and T-16 commits amended (unpushed, `tasks.md` only) | MINOR | Accepted; retrospective input |
 | C-03: `plan.md:2` cites spec v0.2; T-21 Verify uses `git check-ignore -q` with two paths; T-33 file list lacks `plan.md` / `tasks.md` | MINOR | T-33 (or a `[004]` spec commit) |
 | C-04: FR-023 priority set to Must (CL-13 suggested Could / Should) | MINOR | Keep Must; Hernán confirms at G-Merge |
@@ -74,6 +80,36 @@ and 344, change-log rows 2026-12-06; coordinator Procedure 5).
 | E-2: `break-all` wraps demo passwords mid-token at 360 px | SUGGESTION | Accepted as is (demo values; copy and `select-all` available) |
 | E-5: LCP margin 12 ms; LCP debt not yet in `docs/roadmap.md` | SUGGESTION | T-33: add DEBT-031 (id named by Hernán; the plan's D-3 option B mention was rejected, so no roadmap clash) |
 | C-05 … C-09, E-3, E-4, QS-S1 … QS-S4 | SUGGESTION | Accepted / open for later specs (see the focus tables) |
+
+---
+
+## Post-merge / PR CI (2026-12-06, PR #15)
+The first CI runs on PR #15 (Linux runner) found two problems that the local Windows runs did
+not. Both fixes carry Hernán's dated approval in `tasks.md` (coordinator Procedure 5).
+
+| Task | Commit | Trigger (CI) | Fix | Evidence | Cycle |
+|---|---|---|---|---|---|
+| T-18a | `8d5c51d` | `e2e`: horizontal scroll at 360 px on `/`; the Linux fallback font (DejaVu Sans) is wider than Segoe UI, because the brand fonts are never loaded (DEBT-033) | `Navbar.tsx` header row `flex-wrap gap-x-3 gap-y-2 md:flex-nowrap`; durable guard AC-004-11 (g) in `hydration.spec.ts` with a wide fallback font injected | Red first on the pre-fix build; mutation (`flex-wrap` removed) red, reverted; 416 / 416, 77 / 77, e2e 62 / 62; 16 / 16 browser matrix with scrollWidth = viewport | 3 of 3 (Hernán: "sí, apruebo T-18a y DEBT-033, opción A") |
+| T-25a | `fb36a91` | `e2e` run 47689943362: 6 video-dialog cases "Tab into the player, Shift+Tab back to Close, {Esc \| close button \| backdrop} closes" (360×640, 1280×720) fail with "Received: inactive" (2 failed, then 4 on rerun); pass on Windows | `test.fixme(!!process.env.CI, "DEBT-034: …")` on those 6 cases only; no production code | `CI=` → 22 / 22; `CI=1` → exactly 6 skipped, 16 passed | Beyond the limit: option C decided by Hernán 2026-12-06; root cause and lifting the skip in spec 005 (DEBT-034) |
+
+**Correction cycles:** 3 of 3 used (cycle 1 validation → T-20a, T-12a; cycle 2 re-verification;
+cycle 3 PR CI → T-18a). T-25a went beyond the limit by Hernán's explicit decision (GENESIS
+Supreme Law 8: escalated, not self-corrected).
+
+**Final CI on `fb36a91`** (run 47691803445): `frontend` (with the content check), `api`, `e2e`
+(60 run, 6 skipped on CI per DEBT-034) and Vercel all green → AC-004-25 CI part Pass.
+
+**Production (coordinator, 2026-12-06)** after the Vercel production deployment completed at
+19:35:50 UTC, on https://portfolio-hernan-cardona.vercel.app (option A: the Vercel preview is
+behind Vercel Authentication, so AC-004-08 is judged on production):
+- `/` → 200, `data-route="home"`, `h1` "Hernán David Cardona", "My Portfolio", "About Me" and
+  the project titles in the raw HTML; 0 "Loading..."; one meta description; `<html lang="en">`;
+  no `noindex`.
+- `/does-not-exist` → 404 `text/html`, `data-route="notFound"`, `h1` "Page not found", `noindex`
+  present. `/404.html` → 200 with the not-found page and `noindex`. `/favicon.svg` → 200.
+- Browser (Playwright 1.65.1 Chromium) at 360 and 1280: titles correct, no horizontal scroll,
+  0 `pageerror` on `/` and `/does-not-exist` → AC-004-08 Pass.
+- API `GET /health` → 200; `api/` unchanged, so no droplet deploy.
 
 ---
 
@@ -98,7 +134,7 @@ mode. No build, preview or test run (owned by e2e / quality-security).
 ### Findings
 | ID | Severity | File:line | Finding | Status |
 |---|---|---|---|---|
-| C-01 | MINOR | `tasks.md:468-469`; spec §10 | AC-004-08 and the AC-004-25 CI part have no evidence yet, as planned | ⏳ G-Merge |
+| C-01 | MINOR | `tasks.md:468-469`; spec §10 | AC-004-08 and the AC-004-25 CI part have no evidence yet, as planned | ✅ Closed at G-Merge (2026-12-06) |
 | C-02 | MINOR | reflog `4339563 → c5dcaf3` (T-09), `b2e7d1c → 6e35eec` (T-16) | Two unpushed `tasks.md`-only amends; project prefers new commits | ✅ Accepted |
 | C-03 | MINOR | `plan.md:2`; `tasks.md:354`; `tasks.md:459-464` | Plan cites v0.2; T-21 Verify command invalid with two paths; T-33 file list incomplete | ⏭ T-33 |
 | C-04 | MINOR | `docs/requirements/functional.md` FR-023 | Priority Must (consistent with US-04 Core, roadmap row 004 Must) but never fixed by Hernán | ⏳ G-Merge confirmation |
@@ -230,7 +266,7 @@ deferred to T-33 by Hernán, 5 SUGGESTION.
 | AC-004-05 | B | `prerenderOutput.check.ts` (one `it` per string: home 61, notFound 3) | `check:prerender` 77 / 77 | ✅ Pass |
 | AC-004-06 | U + B | `prerenderContent.test.ts` (5 `it`); T-12a Suspense-marker describe in `prerenderOutput.check.ts` | M1 → `check:prerender` red (cycle 2) | ✅ Pass |
 | AC-004-07 | U | `dictionaries.test.ts` (EN / ES literals) | — | ✅ Pass |
-| AC-004-08 | M | Vercel preview `curl` + browser load, then production `curl` | Local equivalents pass (preview `curl`, §e2e) | ⏳ **Pending** — Vercel preview after push |
+| AC-004-08 | M | Vercel preview `curl` + browser load, then production `curl` | Local equivalents pass (preview `curl`, §e2e); production 2026-12-06 (option A, preview behind Vercel Authentication): `/` 200 pre-rendered home, `/does-not-exist` 404 not-found page + `noindex`, `/404.html` 200, browser 360 / 1280 with 0 `pageerror` ("Post-merge / PR CI") | ✅ Pass (production) |
 | AC-004-09 | C | `LanguageContext.test.tsx` (`renderToString` + `hydrateRoot` + `onRecoverableError` spy) | M2 killed by `hydration.spec.ts` | ✅ Pass |
 | AC-004-10 | C | `NotFoundPage.test.tsx` (2 `it`) | — | ✅ Pass |
 | AC-004-11 | E | `e2e/hydration.spec.ts` (2 viewports × none / es / light) | 6 / 6 ×2 runs + cycle 2; manual pass | ✅ Pass |
@@ -247,7 +283,7 @@ deferred to T-33 by Hernán, 5 SUGGESTION.
 | AC-004-22 | — | Retired (O-4 dropped at G-Spec) | — | N/A |
 | AC-004-23 | C + E | `CredentialsModal.test.tsx`; `e2e/modals.spec.ts` (360 px, EN / ES) | 4 / 4 ×2; manual 360 ES (E-2 accepted) | ✅ Pass |
 | AC-004-24 | U + C | `dictionaries.test.ts` K-01 … K-11; `NavbarControls`, `VideoModal`, `HeroSection`, `ContactSection` tests | Pattern grep clean | ✅ Pass |
-| AC-004-25 | Regression | Five commands per task (`tasks.md` Evidence); full rerun cycle 2 | Local: green at `3511a81` (416 / 416 ×3, 77 / 77, 60 / 60) | ✅ Local · ⏳ **CI part Pending** — PR run (`frontend` job with content check; non-required `e2e` job) |
+| AC-004-25 | Regression | Five commands per task (`tasks.md` Evidence); full rerun cycle 2 | Local: green at `3511a81` (416 / 416 ×3, 77 / 77, 60 / 60) | ✅ Pass · CI on PR #15, final run 47691803445 on `fb36a91`: `frontend` (with content check), `api`, `e2e` (60 run, 6 skipped on CI, DEBT-034) and Vercel green |
 | AC-004-26 | U | `skills.test.ts` AC-004-26; `AboutSection.test.tsx` AC-003-08 (36 labels, T-20a); shared `src/test/SwitchToSpanish.tsx` | Remount mutation killed (cycle 2) | ✅ Pass |
 | AC-004-27 | C | `useThemeMode.test.ts` (2 `it`) | — | ✅ Pass |
 | AC-004-28 | U + C | `safeStorage`, `themeBootScript`, `LanguageContext`, `useThemeMode` tests | M4a, M4b, M5 killed | ✅ Pass |
@@ -275,13 +311,19 @@ deferred to T-33 by Hernán, 5 SUGGESTION.
 - [x] Docs: glossary, FR-023, UI-09, architecture overview, AGENTS.md, CI guard, harness and
       adapters
 - [x] No BLOCKER or MAJOR open (QS-01 fixed in cycle 2)
-- [ ] AC-004-08: Vercel preview `curl` + browser load, then production `curl` (after Hernán pushes)
-- [ ] AC-004-25 CI part: `frontend` (with content check) and `e2e` jobs green on the PR
-- [ ] T-33: roadmap row 004 and debt closures, DEBT-031 (LCP margin), traceability FR-012 /
-      FR-023 rows, plus C-03 (`plan.md` v0.3, T-21 Verify) and QS-03 / 04 / 05 (QS-06)
-- [ ] FR-023 priority Must confirmed by Hernán at G-Merge (C-04)
-- [ ] `MEMORY.md` updated at phase close (coordinator)
-- [ ] Human approval of the merge (G-Merge)
+- [x] AC-004-08: production `curl` + browser load 2026-12-06 (option A: the Vercel preview is
+      behind Vercel Authentication)
+- [x] AC-004-25 CI part: `frontend` (with content check), `api`, `e2e` and Vercel green on PR #15
+      (run 47691803445 on `fb36a91`; 6 video-dialog cases skipped on CI only, DEBT-034)
+- [x] T-33 (`6d17bb9`): roadmap row 004 and debt closures, DEBT-031 … DEBT-032, traceability
+      FR-012 / FR-023 rows, C-03 and QS-03 / 04 / 05 (QS-06); DEBT-033 (T-18a) and DEBT-034
+      (T-25a) added on the PR
+- [x] Post-merge / PR CI tasks T-18a `8d5c51d` and T-25a `fb36a91` approved by Hernán and recorded
+- [ ] FR-023 priority Must confirmed by Hernán (C-04): merged as Must, but no explicit
+      confirmation is recorded; still open for Hernán
+- [x] Spec, `traceability.md` and `roadmap.md` set to Implemented at close-out (`chore/004-closeout`)
+- [x] `MEMORY.md` updated at phase close (`chore/004-closeout`)
+- [x] Human approval of the merge (G-Merge): Hernán; PR #15 merged 2026-12-06 as `f28de9a`
 - [x] No `api/` change → no droplet deploy
 
 ## Decisions recorded
@@ -298,12 +340,25 @@ deferred to T-33 by Hernán, 5 SUGGESTION.
 | e2e tooling | Manual pass finished with a Playwright script after the MCP server timed out | Hernán 2026-12-06 |
 | DEBT-031 | New debt for the thin LCP margin (12 ms, bimodal runs); added to `docs/roadmap.md` in T-33 | Hernán (id); T-33 |
 | E-2 | `break-all` on demo passwords at 360 px accepted as is | Accepted at consolidation (2026-12-06) |
-| FR-023 | Priority Must, set in T-30 (C-04) | To be confirmed by Hernán at G-Merge |
+| FR-023 | Priority Must, set in T-30 (C-04) | Merged as Must; explicit confirmation by Hernán still open |
+| T-18a | Navbar header row wraps on small screens; DEBT-033 (brand fonts never loaded); AC-004-08 verified in production after merge (option A) | Hernán 2026-12-06 ("sí, apruebo T-18a y DEBT-033, opción A") |
+| T-25a | Skip the 6 video-dialog Shift+Tab e2e cases on CI only (option C, beyond the 3-cycle limit); DEBT-034, root cause and lifting in spec 005 | Hernán 2026-12-06 |
+| G-Merge | PR #15 merged as `f28de9a` | Hernán 2026-12-06 |
+
+## G-Merge items (closed 2026-12-06)
+1. [x] **T-33:** `6d17bb9`, roadmap debts and traceability rows (FR-012, FR-023).
+2. [x] **PR:** PR #15 merged as `f28de9a`; final CI run 47691803445 on `fb36a91`: `frontend`,
+   `api`, `e2e` (60 run, 6 skipped on CI) and Vercel green → AC-004-25 Pass.
+3. [x] **Production:** AC-004-08 Pass on https://portfolio-hernan-cardona.vercel.app (coordinator,
+   2026-12-06, after the deployment completed 19:35:50 UTC; evidence in "Post-merge / PR CI").
+4. [x] **API:** no `api/` change → no droplet deploy; `GET /health` → 200.
+5. [ ] **FR-023 priority (C-04):** merged as Must; explicit confirmation by Hernán not recorded.
 
 ## Overall verdict
-**APPROVED pending AC-004-08 and AC-004-25 evidence and T-33.** 0 BLOCKER and 0 MAJOR open after
-cycle 2 of 3. Before G-Merge: AC-004-08 on the Vercel preview (after Hernán pushes) and in
-production, AC-004-25 CI jobs green on the PR, T-33 done, FR-023 priority confirmed.
+**IMPLEMENTED (2026-12-06).** Validation APPROVED at cycle 2; PR CI fixes T-18a (cycle 3 of 3)
+and T-25a (beyond the limit, Hernán's decision); 0 BLOCKER and 0 MAJOR open. AC-004-08 verified in
+production and AC-004-25 CI part green on PR #15. Open after merge: DEBT-031 … DEBT-034 (DEBT-034
+in spec 005) and the FR-023 priority confirmation (C-04).
 
 ## Retrospective (GENESIS §C.9)
 <!-- To be filled after the merge. -->
