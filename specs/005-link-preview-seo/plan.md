@@ -1,6 +1,6 @@
 # Plan — Spec 005
 Spec: `specs/005-link-preview-seo/spec.md` v1.0 (Approved, G-Spec 2026-12-06, Hernán) ·
-Planned: 2026-12-06 · Status: Draft (awaiting G-Plan) · Branch: `feat/005-link-preview-seo` at
+Planned: 2026-12-06 · Status: Approved (G-Plan 2026-12-06, Hernán: D-1 … D-6 all (a)) · Branch: `feat/005-link-preview-seo` at
 `682238c` · Clarifications: `clarifications.md` (CL-01 … CL-19 resolved in v0.4)
 
 Code read for this plan (read-only, at `682238c`): `frontend/{index.html,package.json,
@@ -334,14 +334,15 @@ pre-rendered head; `readHead` gains `helmet.link`. No architecture decision chan
 ## 10. Decisions for G-Plan (Hernán)
 | ID | Decision | Options | Recommended |
 |---|---|---|---|
-| D-1 | Local Linux reproduction (B-9) | (a) Hernán starts Docker Desktop when T-02 starts; agents run the probe in `mcr.microsoft.com/playwright:v1.65.1-noble`, headed via `xvfb-run` for A7 evidence; (b) CI only | (a) |
-| D-2 | Probe on CI | (a) the temporary probe fails on purpose to print its JSON and upload traces (e2e red during diagnosis); (b) a passing probe that only logs (no trace artifact) | (a) |
-| D-3 | H-04 fourth line "Remote · US, Canada and LATAM · UTC-5" as an EN constant in `data/linkPreview.ts`, under the ASM-005-16 rationale (image is EN only, ASM-005-04) | (a) accept; (b) put it in the dictionaries with an unused ES value | (a) |
-| D-4 | Move `notFound.title` into `head.notFound.title` (no copy change; updates `NotFoundPage.test.tsx`, `e2e/notFound.spec.ts`) | (a) move (one source); (b) keep both keys with the same text | (a) |
-| D-5 | Also update `docs/ux/ui-brief.md` §8 and `docs/architecture/overview.md` | (a) yes; (b) no | (a) |
-| D-6 | Render font `Segoe UI` on Windows (B-5: what the site shows on the render machine) | (a) yes; (b) another named system font | (a) |
+| D-1 | Local Linux reproduction (B-9) — **Resolved 2026-12-06, Hernán: (a)**; Docker Desktop already running, applies from T-02 | (a) Hernán starts Docker Desktop when T-02 starts; agents run the probe in `mcr.microsoft.com/playwright:v1.65.1-noble`, headed via `xvfb-run` for A7 evidence; (b) CI only | (a) |
+| D-2 | Probe on CI — **Resolved 2026-12-06, Hernán: (a)** | (a) the temporary probe fails on purpose to print its JSON and upload traces (e2e red during diagnosis); (b) a passing probe that only logs (no trace artifact) | (a) |
+| D-3 | **Resolved 2026-12-06, Hernán: (a).** H-04 fourth line "Remote · US, Canada and LATAM · UTC-5" as an EN constant in `data/linkPreview.ts`, under the ASM-005-16 rationale (image is EN only, ASM-005-04) | (a) accept; (b) put it in the dictionaries with an unused ES value | (a) |
+| D-4 | **Resolved 2026-12-06, Hernán: (a).** Move `notFound.title` into `head.notFound.title` (no copy change; updates `NotFoundPage.test.tsx`, `e2e/notFound.spec.ts`) | (a) move (one source); (b) keep both keys with the same text | (a) |
+| D-5 | **Resolved 2026-12-06, Hernán: (a).** Also update `docs/ux/ui-brief.md` §8 and `docs/architecture/overview.md` | (a) yes; (b) no | (a) |
+| D-6 | **Resolved 2026-12-06, Hernán: (a).** Render font `Segoe UI` on Windows (B-5: what the site shows on the render machine) | (a) yes; (b) another named system font | (a) |
 
 ## 11. Change log
 | Version | Date | Change | Approved by |
 |---|---|---|---|
 | 0.1 | 2026-12-06 | Initial plan from spec v1.0: baselines B-1 … B-9, platform facts, approach, files, tests, risks, decisions D-1 … D-6 | — |
+| 1.0 | 2026-12-06 | G-Plan approved ("apruebo todo"): D-1 … D-6 resolved on the recommended option (a); Docker Desktop running, so D-1 (a) applies from T-02. Status → Approved | Hernán (G-Plan 2026-12-06) |

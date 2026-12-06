@@ -1,7 +1,7 @@
 # Tasks — Spec 005
 > [P] = parallelizable (does not share files with other pending [P] tasks).
 
-Source: `specs/005-link-preview-seo/plan.md` v0.1 (Draft, awaiting G-Plan) · Spec: `spec.md` v1.0
+Source: `specs/005-link-preview-seo/plan.md` v1.0 (Approved, G-Plan 2026-12-06, Hernán: D-1 … D-6 (a)) · Spec: `spec.md` v1.0
 (Approved, G-Spec 2026-12-06, Hernán) · Baselines: plan §0 (B-1 … B-9) · Written: 2026-12-06.
 
 **Conventions for every task**
@@ -28,8 +28,11 @@ Source: `specs/005-link-preview-seo/plan.md` v0.1 (Draft, awaiting G-Plan) · Sp
   run **one at a time** in this checkout.
 - **Files:** each task lists every file it may touch (plan §2). Any other file → stop and ask
   Hernán first; record the dated approval here as a lettered task (coordinator Procedure 5).
-- G-Plan decisions (plan §10): D-1 … D-6 pending. The tasks assume the recommended options; if
-  Hernán picks another, the affected task is amended before it starts.
+- G-Plan decisions (plan §10), approved 2026-12-06 by Hernán ("apruebo todo"): D-1 (a) local
+  Linux reproduction in Docker (Docker Desktop already running; applies from T-02), D-2 (a)
+  probe fails on purpose on CI, D-3 (a) market line as an EN constant, D-4 (a) `notFound.title`
+  moved to `head.notFound.title`, D-5 (a) ui-brief and overview updated, D-6 (a) render font
+  `Segoe UI`. The tasks below already assume these options; no task changes.
 
 ## Phase A — DEBT-034 diagnosis (early: CI turnaround is the long pole)
 
@@ -62,10 +65,10 @@ Source: `specs/005-link-preview-seo/plan.md` v0.1 (Draft, awaiting G-Plan) · Sp
 - **🚩 P-1 — push point (coordinator + Hernán):** after T-02 the coordinator runs `gh auth
   status` and pushes `feat/005-link-preview-seo` from the main checkout; **Hernán opens a draft
   PR** `feat/005-link-preview-seo` → `main` (CL-01 (a)); CI (`frontend`, `api`, `e2e`) then runs
-  on every push. If D-1 = (a), Hernán starts Docker Desktop so the probe can also run in
+  on every push. D-1 = (a) (Docker Desktop already running): the probe also runs in
   `mcr.microsoft.com/playwright:v1.65.1-noble` (headed with `xvfb-run` for the A7 evidence).
 - [ ] **T-03** — Root cause. Read the probe output of the draft-PR `e2e` job (`gh run view <id>
-  --log-failed`, plus the `playwright-report` artifact traces) and, if D-1 = (a), the Docker run
+  --log-failed`, plus the `playwright-report` artifact traces) and the Docker run (D-1 (a))
   (`docker run --rm -v <copy>:/work -w /work/frontend mcr.microsoft.com/playwright:v1.65.1-noble
   bash -lc "npm ci && npm run build && npx playwright test e2e/debt034.probe.spec.ts"`; headed:
   the same with `xvfb-run`). Update `debt-034.md`: `## Linux runs` (run ids, commit, container
@@ -315,3 +318,4 @@ Source: `specs/005-link-preview-seo/plan.md` v0.1 (Draft, awaiting G-Plan) · Sp
 | Date | Change | Approved by |
 |---|---|---|
 | 2026-12-06 | Initial task list from plan v0.1 (T-01 … T-17, push points P-1 … P-3) | — |
+| 2026-12-06 | G-Plan approved: D-1 … D-6 (a); Docker Desktop running (D-1 from T-02) | Hernán (G-Plan 2026-12-06, "apruebo todo") |
