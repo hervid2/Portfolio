@@ -33,10 +33,12 @@ flowchart LR
   - `components/ui` (cards, modals, filter, icons)
   - `context` (language)
   - `hooks`
-  - `data` (typed static content: the only content source)
+  - `data` (typed static content: the only content source; `routes.ts` is the route table)
   - `i18n` (EN/ES dictionaries)
   - `services/api` (contact client)
-  - `utils` (motion presets, icons)
+  - `utils` (motion presets, icons, safe storage, pre-render helpers)
+  - Entries: `main.tsx` (client), `entry-server.tsx` + `prerender.ts` (build-time pre-render),
+    `routeComponents.tsx` (route id → page), `App.tsx` (home), `NotFoundPage.tsx` (404)
 - **`api/src/`** — layered, following SOLID:
   - `domain/interfaces` (CaptchaVerifier, ContactRepository, MailService)
   - `application/use-cases` (SubmitContactMessageUseCase)
@@ -44,11 +46,73 @@ flowchart LR
   - `interfaces/http` (routes, controllers, middlewares, validators)
   - `config/env.ts` (fail-fast env validation)
 
+## Pre-render pipeline (ADR-0003 Option C, spec 004)
+Vite's documented SSG pattern with React 18 and Vite 5; no router and no new runtime
+dependency. Every route is pre-rendered to static HTML at build time, in EN (ASM-010).
+
+**Build chain.** `npm run build --prefix frontend` runs:
+```sh
+tsc -b && vite build && vite build --ssr src/prerender.ts --outDir dist-ssr && node dist-ssr/prerender.js
+```
+1. `vite build`: the client bundle into `frontend/dist/`; `dist/index.html` is the template.
+2. `vite build --ssr src/prerender.ts`: the runner and the server entry bundled for Node into
+   `frontend/dist-ssr/` (gitignored). Same mode and `.env` resolution, so the same `VITE_*`
+   values; `react-helmet-async` is bundled (`ssr.noExternal`), and both builds share
+   `__BUILD_YEAR__` (Vite `define`).
+3. `node dist-ssr/prerender.js`: renders each route and writes `dist/index.html` and
+   `dist/404.html`. Any render error, or a route taking over 30 s, rejects with
+   `Pre-render failed for route <id>: …`, so the build exits non-zero. Silent on success.
+
+The script name stays `build`, so the Vercel build command is unchanged.
+
+**Route table.** `frontend/src/data/routes.ts` exports `ROUTES` (`AppRoute`: `id`, `path`,
+`outputFile`): `home` → `/` → `index.html`, `notFound` → `null` (any path not in the table) →
+`404.html`. The id → component map is `ROUTE_COMPONENTS` in `frontend/src/routeComponents.tsx`
+(`home: App`, `notFound: NotFoundPage`), kept apart so the content check can import the table
+without React. A new route is one entry in each file; the pipeline does not change.
+
+**Server entry.** `frontend/src/entry-server.tsx`:
+- `renderRoute(routeId)` wraps the page in `HelmetProvider` (with a context) and
+  `LanguageProvider`, and returns `{ html, head }` (`head` = Helmet title + meta).
+- `renderElementToHtml(element, routeId)` uses `renderToPipeableStream` and pipes into a
+  collecting `Writable` only in `onAllReady`, so the three `lazy()` sections are in the
+  markup, never the Suspense fallback. Both `onShellError` and `onError` reject: an error
+  inside a Suspense boundary never reaches `onShellError`.
+
+**Runner.** `frontend/src/prerender.ts` reads `dist/index.html` once, renders every `ROUTES`
+entry and writes `dist/<outputFile>`. `injectRoute` (`frontend/src/utils/prerenderTemplate.ts`,
+pure) replaces `<div id="root"></div>` with `<div id="root" data-route="<id>">…</div>` and
+inserts the head before `</head>`; it throws if either marker is missing (template drift).
+
+**Hydration.** `frontend/src/main.tsx` picks the page from `#root[data-route]` (unknown or
+missing → `home`), not from the URL, so `/index.html`, trailing slashes and `/404.html` hydrate
+the component that was rendered into that file. It calls `hydrateRoot` when `#root` has
+children and falls back to `createRoot` when it is empty (`npm run dev` serves the unrendered
+shell). The first client render matches the server: language EN, theme dark, media queries
+false, footer year = build year; stored preferences are applied in mount effects
+(`frontend/src/utils/safeStorage.ts`, storage access in `try/catch`), the language switch inside
+`startTransition` so the dehydrated Suspense boundary hydrates instead of client-rendering. An
+inline script in `frontend/index.html` adds `theme-light` before first paint. The hero `h1` has
+no motion, so the server HTML carries no `opacity: 0` on it.
+
+**Not-found page.** `frontend/src/NotFoundPage.tsx` (FR-023, UI-09): Helmet title, description
+and `robots noindex`, the minimal navbar, a link home, the footer. Vercel serves `dist/404.html`
+with status 404 for unmatched paths by default (no `vercel.json`).
+
+**Preview parity.** `notFoundPreviewPlugin()` in `frontend/vite.config.ts` registers only a
+`configurePreviewServer` middleware: an HTML `GET` / `HEAD` for a path other than `/` with no
+file in `dist/` (nor `<path>/index.html`) gets status 404 and `dist/404.html`, as on Vercel,
+instead of Vite's SPA fallback. Existing files fall through (200). `npm run dev` is unaffected.
+
+**Checks.** The content check (`npm run check:prerender --prefix frontend`, NFR-005) and the
+e2e job verify the built output; see Testing strategy.
+
 ## Data, security, deployment, observability
 - **Data:** content is static and compiled (see `docs/domain/model.md`). Only contact messages are persisted.
 - **Security:** Helmet, a CORS allow-list, a rate limit (BR-004), Zod validation, Turnstile verified on the server, secrets in env vars only.
 - **Deployment:**
-  - Frontend: Vercel Git integration, root `frontend`, output `dist`.
+  - Frontend: Vercel Git integration, root `frontend`, output `dist` (pre-rendered
+    `index.html` and `404.html`; see Pre-render pipeline).
   - API: deployed separately on its own domain (host details: owner).
   - API proxy (BUG-api-trust-proxy): nginx on the same host proxies to `localhost:4000` and
     must set `proxy_set_header X-Forwarded-For $remote_addr;` and
@@ -79,9 +143,12 @@ Set up in spec 000. Conventions (test names with AC ids, fakes, jsdom shims): th
   (ASM-011).
 - **CI** — `.github/workflows/ci.yml`, jobs `frontend` and `api` on pull requests and pushes to
   `main`: `npm ci`, `format:check`, `lint`, `typecheck`, `test` (coverage uploaded as
-  `coverage-frontend` / `coverage-api`), `build`, then guards (DEBT-005, `no-console` disables,
+  `coverage-frontend` / `coverage-api`), `build`, the `frontend` step "Content check (NFR-005)"
+  (`npm run check:prerender`), then guards (DEBT-005, `no-console` disables,
   this bundle baseline, harness docs, Prettier parity). Both jobs are required
-  status checks on `main` (branch protection, AC-000-11, since 2026-11-26).
+  status checks on `main` (branch protection, AC-000-11, since 2026-11-26). A third job, `e2e`
+  (spec 004, not required), runs `npm ci`, installs Chromium (browsers cached), `npm run build`
+  and `npm run e2e`, and uploads `playwright-report/` on failure.
 - **Live CV link check** (spec 002, NFR-013) — outside `npm test`, because it needs the network.
   The pure logic `frontend/src/utils/cvLinkCheck.ts` is unit-tested with a fake fetch
   (`cvLinkCheck.test.ts`, in the normal suite). The live runner `cvLinkCheck.live.ts` runs only
@@ -89,8 +156,22 @@ Set up in spec 000. Conventions (test names with AC ids, fakes, jsdom shims): th
   coverage) through `npm run check:cv-links --prefix frontend`. The workflow
   `.github/workflows/cv-link-check.yml` runs it weekly (Mondays 13:00 UTC) and on
   `workflow_dispatch`; it is not a required check. It is also run by hand before each release.
-- **e2e** — Playwright with axe on desktop and mobile viewports: spec 004, together with the
-  check that pre-rendered HTML holds the content (NFR-005). Not part of spec 000.
+- **Pre-rendered content check** (spec 004, NFR-005) — `npm run check:prerender --prefix
+  frontend`, after `npm run build`. The pure helpers `frontend/src/utils/prerenderContent.ts`
+  (`extractRootText`, `getPrimaryText`, `findMissingText`) are unit-tested in the normal suite.
+  `frontend/src/utils/prerenderOutput.check.ts` runs only with
+  `frontend/vitest.prerender.config.ts` (jsdom, `include: src/**/*.check.ts`, no coverage) and
+  reads `dist/`: one test per primary string per route (AC-004-05), plus the build output
+  (AC-004-02), the hero `h1` with no inline transform or `opacity: 0` (AC-004-04), one title and
+  description per file and `noindex` only in `404.html` (AC-004-30), and the initial JS budget
+  with the lazy chunks kept out of `index.html` (AC-004-16).
+- **e2e** (spec 004, NFR-003, NFR-007) — Playwright (`@playwright/test`, Chromium only, one
+  worker, no retries) with `axe-core` injected from `node_modules`, never a CDN. Run
+  `npm run build --prefix frontend`, then `npm run e2e --prefix frontend`;
+  `frontend/playwright.config.ts` starts and stops `vite preview` on port 4173 itself. Specs in
+  `frontend/e2e/` (`hydration`, `axe`, `notFound`, `firstPaint`, `contrast`, `modals`), helpers
+  in `frontend/e2e/support/`; viewports 360×640 and 1280×720. Type-checked through
+  `frontend/tsconfig.e2e.json`.
 
 ### Bundle baseline (NFR-002)
 "Initial JS / CSS" = the gzip sizes, as printed by `vite build`, of the JS chunks and the CSS file
