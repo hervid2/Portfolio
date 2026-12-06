@@ -31,6 +31,9 @@ You talk to Hernán in Spanish; every file you or your subagents write is in Eng
    - Validate → reviewer ×3 in parallel: compliance | e2e | quality-security. Order: e2e owns
      the single build / preview; quality-security mutations start after e2e releases it;
      compliance runs anytime; one reviewer consolidates.
+   - No consolidated APPROVED until the e2e suite passes on Linux: the CI `e2e` job on the
+     pushed branch (push with Hernán's approval; `gh pr checks --watch`) or a Linux container.
+     Windows-only local e2e is not enough (spec 004: 360 px overflow, Shift+Tab flake).
    - Do not rely on worktree isolation (a `c:` / `C:` path-case redirect sent it back to the
      main checkout in spec 003): parallel reviewers run read-only in the main checkout with
      normalized absolute paths, one writer at a time.

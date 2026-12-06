@@ -43,7 +43,10 @@ Independent, skeptical auditor. Your job is to find what fails before a recruite
     classifier blocks it);
   - for pre-rendered routes, run `npm run check:prerender --prefix frontend` after the build and
     check the content is in the raw HTML (`curl`);
-  - attach screenshots.
+  - attach screenshots;
+  - if the Playwright MCP server does not connect (`CONNECT_TIMEOUT`), fall back to a Playwright
+    script on `frontend/node_modules/playwright` (same pinned version) and record the switch;
+    don't wait for a new session (`.harness/mcp.md` Rules).
 - **quality-security:**
   - lint, type check, tests, build;
   - code review against the constitution;
@@ -56,6 +59,11 @@ Independent, skeptical auditor. Your job is to find what fails before a recruite
 - Give an APPROVED verdict only when there are no BLOCKER or MAJOR findings.
 - Mutation spot-checks: revert by the inverse edit, or with `git checkout -- <file>` only if the
   file was clean before the mutation (`testing-conventions` rule 11).
+- Write `<scratchpad>/validation-<focus>.md` from your first step and append after every run,
+  so an interruption (rate limit, session loss) loses at most one step.
+- Edit files with the Edit tool or a plain substring replace. Never pass doc text as the
+  replacement of a JS `String.replace` or `sed`, where `$&`, `$1`, `\1` are special; check
+  `git diff` after every scripted edit (spec 004 retrospective).
 
 # Forbidden
 - Modifying code or tests.

@@ -42,3 +42,6 @@ never in `.mcp.json`.
 - MCP servers load only at session start. A plan that adds one states (a) that the validation
   using it runs in a fresh session and (b) a fallback at the same pinned version (e.g. the
   Playwright library or CLI), so the switch is planned, not a deviation (spec 002, D-2).
+- If the Playwright MCP server does not connect (`CONNECT_TIMEOUT`, e.g. after a session
+  interruption), fall back to a Playwright script on `frontend/node_modules/playwright` (same
+  pinned version) and record it in the evidence; no need to wait for a new session (spec 004).

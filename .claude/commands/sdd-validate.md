@@ -12,6 +12,10 @@ Spec and focus: $ARGUMENTS   (focus: compliance | e2e | quality-security)
 
 1. Read spec.md, plan.md, tasks.md and the diff `git diff main...HEAD`.
 2. Run the validation for the focus (see .harness/agents/reviewer.md). Execute; attach evidence.
+   Write `<scratchpad>/validation-<focus>.md` from the first step and append after every run, so
+   an interruption loses at most one step. e2e: the suite must also pass on Linux (CI `e2e` job
+   on the pushed branch, `gh pr checks --watch`, or a Linux container) before a consolidated
+   APPROVED; Windows-only local e2e is not enough (spec 004).
 3. Write your section with findings classified BLOCKER | MAJOR | MINOR | SUGGESTION and the
    Definition of Done checklist. When focuses run in parallel, each writes only
    `<scratchpad>/validation-<focus>.md`; the coordinator consolidates them once into
@@ -20,4 +24,6 @@ Spec and focus: $ARGUMENTS   (focus: compliance | e2e | quality-security)
    Parallel order: e2e owns the single build / preview; quality-security mutations start after
    e2e releases it; compliance runs anytime. Reviewers run read-only in the main checkout with
    normalized absolute paths (worktree isolation is not reliable), one writer at a time.
+   No full test suite, build or e2e run while another agent measures (timings, Lighthouse,
+   timeouts); a measurement states the machine was otherwise idle, or is a range over ≥ 3 runs.
 4. Verdict APPROVED only with no blocker or major findings. Never modify code.

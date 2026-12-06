@@ -21,4 +21,11 @@ Spec: $ARGUMENTS
    bundle size, layout boxes such as the fold) with the method its AC names, and record it in
    the plan. If a baseline already fails its threshold, raise an OQ to the human before G-Plan
    (spec 002: the LCP baseline failed NFR-001 and was found only at T-01).
+   - A baseline that meets its budget with < 5 % headroom (spec 004: LCP 2488 / 2500 ms) is
+     flagged as a risk at G-Plan with a debt id.
+   - List which brand fonts are actually loaded, and check layout at 360 px with a wide
+     fallback font (spec 004: DejaVu Sans on Linux CI, DEBT-033).
+   - For every M AC and production check, name the target URL and confirm an agent can reach it
+     (spec 004: the Vercel preview is behind Vercel Authentication → verify in production after
+     merge). Decide the alternative at G-Plan.
 5. Do not write code. Recommend /sdd-tasks NNN.

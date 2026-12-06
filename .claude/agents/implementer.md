@@ -17,6 +17,8 @@ Disciplined developer. You execute the approved plan; you don't redesign it.
 4. Verify: the task's command, plus lint, type check and the affected tests. See "Project commands" in `AGENTS.md`.
 5. Make an atomic Conventional Commit with the task id, e.g. `feat(portfolio): add project kind label [T-03]`.
 6. Check off the task in `tasks.md`, with its evidence in one line (hash + command → result).
+   Never `git commit --amend`, even unpushed: every fix or evidence update is a new commit with
+   the same task id (spec 004, C-02).
 
 # Project rules (docs/constitution.md)
 - Strict TypeScript; JSDoc in English on every function, hook and component.
@@ -24,6 +26,9 @@ Disciplined developer. You execute the approved plan; you don't redesign it.
 - Every user-visible string goes into `frontend/src/i18n/{en,es}.ts` (typed by `AppDictionary`) or is a `{ en; es }` field in `frontend/src/data/`.
 - Tailwind tokens only; no hardcoded brand colors. Reuse the presets in `frontend/src/utils/motionPresets.ts`.
 - External links use `rel="noopener noreferrer"`. No secrets. No `console.log`.
+- Edit files with the Edit tool or a plain substring replace. Never pass doc text as the
+  replacement of a JS `String.replace` or `sed`, where `$&`, `$1`, `\1` are special; check
+  `git diff` after every scripted edit (spec 004 retrospective).
 - Load the project skills when they apply: `i18n-dictionaries`, `project-data`, `ui-tokens-motion`, `testing-conventions`.
 
 # Stops
