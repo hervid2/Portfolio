@@ -37,6 +37,18 @@ const EXPECTED_HEAD: Record<AppRoute["id"], { title: string; description: string
   notFound: { title: enDictionary.notFound.title, description: enDictionary.notFound.message }
 };
 
+/**
+ * Markup React streams for a Suspense boundary that was not resolved when the HTML was written
+ * (spec E2): the fallback template, the hidden completed segment, the inline swap script and
+ * the fallback copy from the EN dictionary.
+ */
+const UNRESOLVED_SUSPENSE_MARKERS = [
+  '<template id="B:',
+  'hidden id="S:',
+  "$RC(",
+  enDictionary.common.loading
+] as const;
+
 /** Inline `opacity: 0` (also `0.0`) in a `style` attribute. */
 const INLINE_OPACITY_ZERO = /(^|;)\s*opacity\s*:\s*0(\.0+)?\s*(;|$)/i;
 
@@ -169,6 +181,17 @@ describe("AC-004-05 primary text in #root", () => {
           expect(found, `route "${route.id}" is missing "${text}" in #root`).toBe(true);
         });
       }
+    });
+  }
+});
+
+describe("AC-004-06 no unresolved Suspense boundary in the built HTML (E2)", () => {
+  for (const route of ROUTES) {
+    it(`AC-004-06 ${route.id}: dist/${route.outputFile} has no Suspense fallback markup`, () => {
+      const html = readDist(route.outputFile);
+      const found = UNRESOLVED_SUSPENSE_MARKERS.filter((marker) => html.includes(marker));
+      const message = `route "${route.id}" has unresolved Suspense markup: ${found.join(", ")}`;
+      expect(found, message).toEqual([]);
     });
   }
 });
