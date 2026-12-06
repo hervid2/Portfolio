@@ -1,4 +1,4 @@
-# MEMORY — Hernán David Cardona Portfolio  (≤ 50 lines · updated: 2026-12-06, spec 004 closed)
+# MEMORY — Hernán David Cardona Portfolio  (≤ 50 lines · updated: 2026-12-06, spec 004 retro applied)
 
 ## Current status
 - **Stage:** G6 · Spec 004 **Implemented** (G-Merge 2026-12-06, PR #15 `f28de9a`, prod verified:
@@ -6,7 +6,7 @@
 - Next: spec 005 link-preview SEO via `/feature`. It MUST diagnose DEBT-034 and lift the CI skip
   of the 6 video-dialog Shift+Tab e2e cases (Hernán 2026-12-06). Candidates: DEBT-031 LCP margin
   (12 ms), DEBT-033 brand fonts never loaded; also C-05 (head copy to data).
-- Spec 004 retro H-1 … H-8 PROPOSED, pending approval. Owner follow-ups OF-2 … OF-4 open.
+- Spec 004 retro H-1 … H-8 APPLIED 2026-12-06 (approved). Owner follow-ups OF-2 … OF-4 open.
 - **main is protected** since 2026-11-26: required checks `frontend`, `api`; PR required (0
   reviews); no force push or deletion; `enforce_admins: false` (owner choice). `e2e` not required.
 
@@ -42,9 +42,9 @@
 - 001: APPLIED 2026-11-27. Still deferred: react/no-multi-comp.
 - 002: cycles 1/3. APPLIED H-1…H-7 (baselines before G-Plan, preview not dev, mutation, …).
 - 003: cycles 1/3. APPLIED H-1…H-8 2026-12-05 (mutation revert, local axe, validate order, …).
-- 004: cycles 3/3 + T-25a beyond the limit (Hernán). PROPOSED H-1…H-8 (Linux e2e before
-  APPROVED, no amend, plain replace, preview reachability at G-Plan, partial results, MCP
+- 004: cycles 3/3 + T-25a beyond the limit (Hernán). APPLIED H-1…H-8 2026-12-06 (Linux e2e
+  before APPROVED, no amend, plain replace, preview reachability at G-Plan, partial results, MCP
   fallback, quiet machine for measurements, thin-margin / font risks at G-Plan).
 
 ## Active blockers and open questions
-- None blocking. Pending: approval of spec 004 retro H-1 … H-8.
+- None blocking.
