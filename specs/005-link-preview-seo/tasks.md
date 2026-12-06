@@ -36,7 +36,7 @@ Source: `specs/005-link-preview-seo/plan.md` v1.0 (Approved, G-Plan 2026-12-06, 
 
 ## Phase A — DEBT-034 diagnosis (early: CI turnaround is the long pole)
 
-- [ ] **T-01** — Read the existing CI evidence, no push. `gh run download 47689943362 -n
+- [x] **T-01** — Read the existing CI evidence, no push. `gh run download 47689943362 -n
   playwright-report -D <scratchpad>/r1` and the same for 47687006116 (`r2`); open the traces of
   the failing "Shift+Tab back to Close" cases (`npx --prefix frontend playwright show-trace
   <trace.zip>` or unzip and read the action log, console and DOM snapshots). Create
@@ -313,6 +313,13 @@ Source: `specs/005-link-preview-seo/plan.md` v1.0 (Approved, G-Plan 2026-12-06, 
 | AC-005-20, AC-005-21 | Retired (spec §10) |
 
 ## Evidence
+- T-01 ✅ (this commit) · `playwright-report` artifacts of 47687006116 (16004025922) and
+  47689943362 attempt 1 (16004646512, fetched by artifact id: `-n` returns only the latest
+  attempt; plan B-8 size mapping corrected in `debt-034.md`) and attempt 2 (16005515753) read in
+  the scratchpad; 6 failing traces: keys sent 22–40 ms after the stub fulfil, frame not
+  committed (4/6) or focus on the stub's last button (2/6); the same 6 cases passed on
+  47687006116 → H-a supported, H-b / H-c weakened, H-d open · T-01 Verify → exit 0 · docs only
+  (no package touched, so no package checks)
 
 ## Change log
 | Date | Change | Approved by |
