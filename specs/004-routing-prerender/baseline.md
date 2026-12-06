@@ -121,3 +121,57 @@ The local build with `.env` gives the same initial JS (98.22 kB); only the conta
 ## 6. Production (from the spec, ASM-004-05)
 `/` 200, 792 bytes, empty `#root`; unknown paths and `/404.html` 404 with Vercel's 79-byte body
 (2026-12-05). Not re-measured.
+
+## 7. After (T-27)
+Measured: 2026-12-05 · Commit: `ed966b5` (T-01 … T-26 done) · Same machine, Node 22.17.0, no
+other heavy job running · Measured by: implementer (AC-004-15, AC-004-16; OQ-004-06 (a)).
+
+### Lighthouse mobile (AC-004-15)
+Method exactly as §1: `npm run build --prefix frontend` (local `frontend/.env` present), then
+`npm run preview --prefix frontend -- --port 4173 --strictPort`; `lighthouse@12.8.2` via `npx -y`,
+Chrome 158 headless, the §1 command, 5 runs in a row. The preview was stopped by PID (28256,
+`cmd` wrapper 28800) after the measurements; port 4173 free afterwards.
+
+| Run | LCP (ms) | CLS | LCP element |
+|---|---|---|---|
+| after run 1 | 2067 | 0.000 | `section#home > div.w-full > div > h1.font-display` |
+| after run 2 | 2045 | 0.000 | same `h1` |
+| after run 3 | 2516 | 0.000 | same `h1` |
+| after run 4 | 2488 | 0.000 | same `h1` |
+| after run 5 | 2490 | 0.000 | same `h1` |
+| **after median** | **2488** | **0.000** | hero `h1` in 5 / 5 |
+
+Other metrics per run (FCP / TBT / Speed Index ms, score; LCP render delay ms): run 1 1392 / 40 /
+1685, 0.99; 1596 · run 2 1370 / 14 / 1538, 0.99; 1585 · run 3 1409 / 16 / 1459, 0.97; 2058 ·
+run 4 1363 / 16 / 1417, 0.97; 2031 · run 5 1365 / 19 / 1443, 0.97; 2033. Medians: FCP 1370,
+TBT 16, Speed Index 1459, score 0.97. TTFB ≈ 460 ms in every run; no resource load phase.
+
+- Verdict: **passes NFR-001** (OQ-004-06 (a)): median LCP 2488 ≤ 2500 ms, median CLS 0.000 ≤ 0.1,
+  LCP element the hero `h1` in 5 / 5.
+- Margin is thin (12 ms) and the runs are bimodal again: two at ≈ 2.05 s (render delay ≈ 1.59 s)
+  and three at ≈ 2.50 s (render delay ≈ 2.03 s); run 3 alone is above 2500 ms. The gate is the
+  median (MEMORY: mobile LCP is bimodal, use medians).
+- Before → after (medians): LCP 7157 → 2488 ms (−65 %), render delay 6699 → 2031 ms, FCP 1624 →
+  1370 ms, TBT 175 → 16 ms, Speed Index 2129 → 1459 ms, score 0.73 → 0.97, CLS 0.000 → 0.000.
+
+### Stored-ES load CLS (information, not a gate)
+Playwright MCP (Chromium), viewport 412×823, preview build: `localStorage` cleared and
+`portfolio-language=es` set, a `layout-shift` `PerformanceObserver` (buffered) added as an init
+script, reload, wait 4 s. Result: CLS **0** (no layout-shift entry); `<html lang="es">`, hero role
+"Desarrollador Full Stack". No CPU / network throttling.
+
+### Bundle (AC-004-16)
+The §5 / `docs/architecture/overview.md` method: `VITE_API_BASE_URL=` and
+`VITE_TURNSTILE_SITE_KEY=` (empty, as in CI), `npx vite build` into a scratch `outDir`.
+
+| Item | gzip | Before (§5) | Note |
+|---|---|---|---|
+| Initial JS (`index-*.js`) | **99.20 kB** | 98.22 kB | budget < 106.28 kB → headroom 7.08 kB |
+| Initial CSS (`index-*.css`) | 4.50 kB | 4.46 kB | |
+| Lazy `PortfolioSection` | 9.88 kB | 9.43 kB | separate chunk |
+| Lazy `AboutSection` | 1.62 kB | 1.61 kB | separate chunk |
+| Lazy `ContactSection` | 2.09 kB | 2.09 kB | separate chunk (2.14 kB with `.env`) |
+| `index.html` (client build) | 0.46 kB | 0.47 kB | filled by the SSR step of `npm run build` |
+
+- Verdict: **passes NFR-002**: 99.20 < 106.28 kB and the three section chunks are separate lazy
+  chunks. The local build with `.env` gives the same initial JS (99.20 kB).
