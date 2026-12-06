@@ -70,20 +70,39 @@ function expectInDomOrder(elements: HTMLElement[]): void {
   });
 }
 
+/**
+ * Collects the skill chips in one pass over the section: for each skill, in data order, the
+ * section elements whose whole text is that label. One DOM walk instead of one whole-document
+ * query per label keeps the test fast (QS-01).
+ *
+ * @param section - The About section.
+ * @returns One list of matching elements per skill, in the order of `skills`.
+ */
+function collectSkillChips(section: HTMLElement): HTMLElement[][] {
+  const matchesByLabel = new Map<string, HTMLElement[]>(skills.map((skill) => [skill.label, []]));
+  section.querySelectorAll<HTMLElement>("*").forEach((element) => {
+    matchesByLabel.get(element.textContent?.trim() ?? "")?.push(element);
+  });
+  return skills.map((skill) => matchesByLabel.get(skill.label) ?? []);
+}
+
 describe("AC-003-08 AboutSection bio and portrait follow the language", () => {
   it("AC-003-08 switching EN to ES shows ES bio after the ES-named portrait, still mounted", () => {
     renderAbout();
     const section = getAboutSection();
     expectInDomOrder(getBio(enDictionary));
-    const skillLabels = skills.map((skill) => screen.getByText(skill.label));
+    const chipsBefore = collectSkillChips(section);
     fireEvent.click(screen.getByRole("button", { name: SWITCH_TO_ES }));
     expectInDomOrder(getBio(esDictionary));
     expect(screen.queryByText(enDictionary.about.bioParagraphOne)).not.toBeInTheDocument();
     const enPortrait = enDictionary.about.portraitAlt;
     expect(screen.queryByRole("img", { name: enPortrait })).not.toBeInTheDocument();
-    expect(skillLabels).toHaveLength(36);
-    skills.forEach((skill, index) => {
-      expect(screen.getByText(skill.label)).toBe(skillLabels[index]);
+    const chipsAfter = collectSkillChips(section);
+    expect(chipsBefore).toHaveLength(36);
+    chipsBefore.forEach((matches, index) => {
+      expect(matches).toHaveLength(1);
+      expect(chipsAfter[index]).toHaveLength(1);
+      expect(chipsAfter[index][0]).toBe(matches[0]);
     });
     expect(getAboutSection()).toBe(section);
   });
