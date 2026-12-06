@@ -361,4 +361,63 @@ production and AC-004-25 CI part green on PR #15. Open after merge: DEBT-031 …
 in spec 005) and the FR-023 priority confirmation (C-04).
 
 ## Retrospective (GENESIS §C.9)
-<!-- To be filled after the merge. -->
+1. **Missing or ambiguous instructions:**
+   - **Validation ran on Windows only.** Build, preview, unit and e2e evidence all came from
+     Hernán's Windows machine. The first Linux run was PR #15 CI, after validation was APPROVED.
+     It found a 360 px horizontal scroll (DejaVu Sans is wider than Segoe UI, because the brand
+     fonts are never loaded: T-18a, DEBT-033) and 6 flaky video-dialog Shift+Tab cases (T-25a,
+     DEBT-034). No harness rule says on which OS the e2e evidence must run.
+   - **Vercel preview protection was not planned for.** AC-004-08 asked for a `curl` on the
+     Vercel preview, but the preview is behind Vercel Authentication. The check moved to
+     production after merge (option A, decided late in T-18a). G-Plan did not check that an M AC
+     can reach its target.
+   - **Shared machine during measurements.** One agent ran the whole frontend suite while
+     another was measuring; the loaded machine pushed AC-003-08 to an 8.3 s timeout (QS-01 /
+     E-1). The validate order (spec 003 H-8) covers build / preview and mutations, not test runs
+     during a measurement.
+   - **No early write of partial results.** A rate-limit interruption hit mid-validation; the
+     reviewer had to rebuild state because its findings were not yet on disk.
+2. **Repeated errors:**
+   - **Amends despite the "new commit" rule.** T-09 and T-16 amended unpushed `tasks.md`-only
+     commits (C-02). The rule lives in the coordinator prompt (Bash tool guidance) but not in
+     `implementer.md`.
+   - **`$` in a JS `String.replace` replacement** corrupted `tasks.md` once (`$&`, `$1` and
+     similar patterns are special in the replacement string); it was caught and repaired.
+     Close-out briefs since say "plain string replace".
+   - **Playwright MCP `CONNECT_TIMEOUT`** after a session interruption (as at spec 001 session
+     start). The script fallback on `frontend/node_modules/playwright` 1.65.1 worked and Hernán
+     approved it.
+3. **What can be made deterministic:** a Linux e2e run before APPROVED, a reachability check of
+   every M AC target at G-Plan, partial-result files from the first minute of each focus, a
+   quiet-machine rule for measurements, an explicit no-amend rule, a file-edit rule that avoids
+   regex replacement strings, the Playwright script fallback, and an earlier risk check of
+   thin budgets (LCP margin 12 ms, DEBT-031) and fonts (DEBT-033). See H-1 … H-8 below.
+4. **Correction cycles:** 3 of 3 used. Cycle 1: QS-01 MAJOR (T-20a) and QS-02 (T-12a);
+   cycle 2: re-verification APPROVED; cycle 3: PR CI found the navbar overflow (T-18a). The
+   Shift+Tab flake (T-25a) would have been a fourth cycle: it was escalated, and Hernán chose
+   option C (skip on CI only, DEBT-034) with root cause and lifting in spec 005. The limit was
+   reached because Linux was first exercised after validation, not because fixes failed.
+
+**What worked:**
+- The CI `e2e` job on the PR did its job: it caught two OS-dependent problems before merge.
+- Baselines and measurements before G-Plan (spec 002 H-1) made NFR-001 / NFR-002 judgeable:
+  median LCP 2488 ms (from 7157 ms) and 99.20 kB gzip.
+- Local `axe-core` (spec 003 H-4) ran 16 / 16 axe checks in CI with no CDN injection.
+- Mutations by inverse edit (spec 003 H-1) killed every planted fault in cycle 2; QS-02 came from
+  a surviving mutant (M1) in cycle 1.
+- Escalation instead of a fourth self-correction (T-25a) kept the limit honest and the debt
+  visible.
+- Production verification (option A) gave strong AC-004-08 evidence: status codes, raw HTML,
+  `noindex` and a browser pass at 360 / 1280.
+
+**Harness improvements: PROPOSED (pending Hernán's approval; not applied)**
+| # | File | Change (status: PROPOSED 2026-12-06) |
+|---|---|---|
+| H-1 | `.harness/commands/sdd-validate.md` (e2e focus) and `.harness/agents/coordinator.md` (Procedure 2) | Before a consolidated APPROVED, the e2e suite must pass on Linux: push the feature branch (with Hernán's approval) and wait for the CI `e2e` job with `gh pr checks --watch`, or run it in a Linux container; Windows-only local e2e is not enough |
+| H-2 | `.harness/agents/implementer.md` (Rules) | Never `git commit --amend`, even unpushed; every fix or evidence update is a new commit with the same task id |
+| H-3 | `.harness/agents/implementer.md`, `.harness/agents/planner.md` and `.harness/agents/reviewer.md` | Edit files with the Edit tool or a plain substring replace; never pass doc text as the replacement of a JS `String.replace` (or `sed`) where `$&`, `$1`, `\1` are special; check `git diff` after every scripted edit |
+| H-4 | `.harness/commands/sdd-plan.md` (step 4) | For every M AC and production check, the plan names the target URL and confirms it is reachable by an agent (e.g. Vercel preview behind Vercel Authentication → verify in production after merge, decided at G-Plan) |
+| H-5 | `.harness/commands/sdd-validate.md` and `.harness/agents/reviewer.md` | Each focus writes `<scratchpad>/validation-<focus>.md` from its first step and appends after every run, so an interruption (rate limit, session loss) loses at most one step |
+| H-6 | `.harness/agents/reviewer.md` (e2e focus) and `.harness/mcp.md` | If the Playwright MCP server does not connect (CONNECT_TIMEOUT), fall back to a Playwright script on `frontend/node_modules/playwright` (same pinned version) and record it; no need to wait for a new session |
+| H-7 | `.harness/commands/sdd-validate.md` (parallel order) and `.harness/skills/testing-conventions/SKILL.md` | No full test suite, build or e2e run while another agent measures (timings, Lighthouse, timeouts); a measurement states that the machine was otherwise idle, or is recorded as a range over ≥ 3 runs |
+| H-8 | `.harness/commands/sdd-plan.md` (baseline) and `.harness/commands/sdd-tasks.md` | A baseline that meets its budget with < 5 % headroom (e.g. LCP 2488 / 2500 ms) is flagged as a risk at G-Plan with a debt id; the plan lists which brand fonts are actually loaded and checks layout with a wide fallback font at 360 px |
