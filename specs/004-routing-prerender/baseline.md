@@ -175,3 +175,51 @@ The §5 / `docs/architecture/overview.md` method: `VITE_API_BASE_URL=` and
 
 - Verdict: **passes NFR-002**: 99.20 < 106.28 kB and the three section chunks are separate lazy
   chunks. The local build with `.env` gives the same initial JS (99.20 kB).
+
+## 8. AC-004-17 — reduced-motion offsets (DEBT-010, T-28)
+Measured: 2026-12-05 · Commit: `0cd413e` (T-01 … T-27 done) · Same machine, Node 22.17.0 ·
+Measured by: implementer (AC-004-17; OQ-004-08 (a), OQ-004-18 (a)).
+
+### Method (the fixed path)
+- **Site under test:** `npm run build --prefix frontend`, then `npx vite preview --port 4173
+  --strictPort` from `frontend/` (same as `npm run preview`). Stopped by PID (29224) afterwards;
+  port 4173 free. A fourth confirmation run (same path, preview PID 24572, stopped by PID) also
+  checked opacity.
+- **Browser:** a Node script in the session scratchpad (outside the repository) that loads
+  `@playwright/test` 1.65.1 from `frontend/node_modules`; Chromium 159.0.8154.6 headless. Each run
+  is a fresh context: viewport 1280×720, `reducedMotion: "reduce"` (checked in the page:
+  `matchMedia("(prefers-reduced-motion: reduce)").matches === true`).
+- **Path:** load `/`, wait 2 s; then for `#home → #portfolio → #about → #contact`:
+  `scrollIntoView({ block: "start", behavior: "instant" })`, wait 2 s. Counts are taken after the
+  load wait and after each step.
+- **Count:** per section, every descendant whose computed `transform` is not `none` and whose
+  matrix `m42` (translateY) is non-zero. "In view" means the section box intersects the viewport.
+- 3 runs in a row, one browser, a new context per run.
+
+### Result (identical in runs 1, 2 and 3)
+Offset elements per section (`*` = section in view at that step):
+
+| Step | `#home` | `#portfolio` | `#about` | `#contact` | Total |
+|---|---|---|---|---|---|
+| load + 2 s | 0* | 5 | 42 | 6 | 53 |
+| home | 0* | 5* | 42 | 6 | 53 |
+| portfolio | 6 | 1* | 42 | 6 | 55 |
+| about | 6 | 5 | 0* | 6 | 17 |
+| contact (end of path) | 6 | 5 | 42 | 0* | 53 |
+
+- **In view at the end of the path:** 0 (`#contact`). **Out of view:** 53 (home 6, portfolio 5,
+  about 42, contact 0). Every offset element also has `opacity: 0` at every step (0 offset elements
+  with non-zero opacity, confirmation run): it is in the `hidden` entry state, not stuck
+  mid-animation.
+- **The two non-zero in-view cells are below the reveal threshold, not stuck:**
+  - Step "home": only 72 px of `#portfolio` (1974 px tall) peek in, under the 15 % `amount` of
+    `REPLAY_VIEWPORT`, so its header and four cards (`matrix(0.96, 0, 0, 0.96, 0, 24)`) wait.
+  - Step "portfolio": the one offset element is the fourth project card (top at 1128 px, below
+    the 720 px fold); each card has its own `REPLAY_VIEWPORT`, so it enters when scrolled to.
+- **Cause:** `REPLAY_VIEWPORT = { once: false, amount: 0.15 }` (`motionPresets.ts`): a section that
+  leaves the viewport resets to `hidden` (`opacity: 0`, `translateY(24px)`, cards also
+  `scale(0.96)`) and plays its entry again when it comes back. The elements do finish their
+  entry; the counts are those of sections (or cards) out of view. Earlier counts (32, 34, 18, 54)
+  depended on the scroll path; with this fixed path the numbers are stable.
+- **Verdict:** DEBT-010 closed as by design (OQ-004-08 (a)). The replayed opacity fade under
+  reduced motion is logged as DEBT-030 (OQ-004-18 (a), D-4), not fixed in spec 004.
