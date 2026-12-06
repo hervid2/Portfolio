@@ -28,6 +28,7 @@
 | UI-06 | Architecture map modal | Visitor | Interactive map with views | FR-022 | Should |
 | UI-07 | Credentials modal (existing) | Visitor | Demo accounts | FR-006 | Should |
 | UI-08 | Video modal (existing) | Visitor | Demo video | FR-007 | Could |
+| UI-09 | Not-found page (`404.html`) | Visitor | Unknown path: heading "Page not found", message "The page you’re looking for doesn’t exist or has moved." and link "Back to home" to `/` (spec 004 §7, NF-01 … NF-04) | FR-023 | Must |
 
 ## 4. Navigation per role
 ```mermaid
