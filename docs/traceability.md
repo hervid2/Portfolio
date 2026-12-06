@@ -16,7 +16,7 @@
 | FR-009 | BR-006 | (existing) / 003 | AC-003-04, AC-003-07 | `frontend/src/data/skills.test.ts` (AC-003-04, incl. the T-10 `<svg>` tag guard), `frontend/src/components/sections/AboutSkillsGrid.test.tsx` (AC-003-07, incl. the T-10 DOM counts: 36 chips, 72 images) | 🧪 Tested (spec 003); confirmed at G-Merge 2026-12-05 (PR #13, `25b6536`) |
 | FR-010 | BR-005 | 002 | AC-002-04 … AC-002-08, AC-002-14a, AC-002-14b | `frontend/src/data/contact.test.ts` (AC-002-04), `frontend/src/components/ui/DownloadCvLink.test.tsx` (AC-002-05, AC-002-06), `frontend/src/components/sections/HeroSection.test.tsx` (AC-002-05, AC-002-07), `frontend/src/components/sections/ContactAlternatives.test.tsx` (AC-002-08), `frontend/src/utils/cvLinkCheck.test.ts` (AC-002-14a); AC-002-14b manual: live run of `frontend/src/utils/cvLinkCheck.live.ts` (`npm run check:cv-links --prefix frontend`) and `.github/workflows/cv-link-check.yml`, recorded in `specs/002-hero-contact-ctas/validation.md` | 🧪 Tested (spec 002); confirmed at G-Merge 2026-11-29 (PR #10, `3f01bc8`) |
 | FR-011 | — | 002 | AC-002-09 … AC-002-13 | `frontend/src/components/ui/CopyEmailControl.test.tsx` (AC-002-09 … AC-002-11), `frontend/src/hooks/useCopyToClipboard.test.ts` (AC-002-10, AC-002-11), `frontend/src/components/sections/HeroSection.test.tsx` (AC-002-09, AC-002-10, AC-002-13), `frontend/src/components/sections/ContactAlternatives.test.tsx` (AC-002-09, AC-002-10), `frontend/src/data/contact.test.ts` (AC-002-12) | 🧪 Tested (spec 002); confirmed at G-Merge 2026-11-29 (PR #10, `3f01bc8`) |
-| FR-012 | — | 004 | — | — | Planned |
+| FR-012 | — | 004 | AC-004-02, AC-004-04, AC-004-05, AC-004-06, AC-004-08, AC-004-30 | `frontend/src/utils/prerenderTemplate.test.ts` (AC-004-02), `frontend/src/components/sections/HeroSection.test.tsx` (AC-004-04), `frontend/src/utils/prerenderContent.test.ts` (AC-004-05, AC-004-06), `frontend/src/utils/themeBootScript.test.ts` (AC-004-30), `frontend/src/utils/prerenderOutput.check.ts` (built HTML: `npm run check:prerender --prefix frontend` after the build and CI step "Content check (NFR-005)"; AC-004-02, AC-004-04, AC-004-05, AC-004-06, AC-004-30); AC-004-08 manual: Vercel preview and production `curl`, recorded in `specs/004-routing-prerender/validation.md` (ASM-004-16) | 🧪 Tested (spec 004); AC-004-08 pending (Vercel preview after push) |
 | FR-013 | BR-006 | 006 | — | — | Planned |
 | FR-014 | BR-006 | 001 | AC-001-01 … AC-001-05 | `frontend/src/data/projects.test.ts`, `frontend/src/utils/techIcons.test.ts` | 🧪 Tested (spec 001) |
 | FR-015 | — | 001 | AC-001-06, AC-001-07 | `frontend/src/data/projects.test.ts`, `frontend/src/components/ui/ProjectCard.test.tsx` | 🧪 Tested (spec 001) |
@@ -27,6 +27,7 @@
 | FR-020 | — | 005 | — | — | Planned |
 | FR-021 | BR-007 | 008 | — | — | Planned |
 | FR-022 | — | 007 | — | — | Planned |
+| FR-023 | BR-001 | 004 | AC-004-07, AC-004-10, AC-004-13 | `frontend/src/i18n/dictionaries.test.ts` (AC-004-07), `frontend/src/NotFoundPage.test.tsx` (AC-004-10), `frontend/e2e/notFound.spec.ts` (AC-004-13, `npm run e2e --prefix frontend`); also AC-004-30 (`noindex` only in `404.html`, `prerenderOutput.check.ts`) and AC-004-08 (production 404, manual) | 🧪 Tested (spec 004); AC-004-08 pending |
 
 Spec 001 regression ACs, shared by FR-014, FR-015, FR-016 and FR-019: AC-001-21 (the five
 `--prefix frontend` commands on every code task, plus CI's `frontend` job: green on PR #8, run
@@ -44,3 +45,36 @@ AC-002-17 (Playwright WebKit approximation), both manual and recorded in
 gzip budget and CI's `frontend` job: green on PR #10, head `26eef3d`); AC-002-14b completed by the
 first post-merge `cv-link-check.yml` run (46225856773). Spec 002 rows written at T-16
 (2026-11-28); confirmed at G-Merge 2026-11-29 (PR #10 merged as `3f01bc8`).
+
+Spec 004 ACs outside the FR rows (written at T-33, 2026-12-06; confirmed at G-Merge). Test files are
+under `frontend/`:
+- ADR-0003 route table, SSG and hydration: AC-004-01 (`src/data/routes.test.ts`), AC-004-03
+  (`src/entry-server.test.tsx`), AC-004-09 and AC-004-28 (FR-002 / BR-001, FR-003 / BR-002:
+  `src/context/LanguageContext.test.tsx`, `src/hooks/useThemeMode.test.ts`,
+  `src/utils/safeStorage.test.ts`, `src/utils/themeBootScript.test.ts`), AC-004-11
+  (`e2e/hydration.spec.ts`), AC-004-27 (`src/hooks/useThemeMode.test.ts`), AC-004-29
+  (`src/components/layout/Footer.test.tsx`).
+- NFR-001: AC-004-04 (FR-012 row), AC-004-14 (`e2e/firstPaint.spec.ts`), AC-004-15 manual (5
+  Lighthouse runs, median LCP 2488 ms, `specs/004-routing-prerender/baseline.md` §7; thin margin
+  DEBT-031).
+- NFR-002: AC-004-16 (`src/utils/prerenderOutput.check.ts`: initial JS gzip < 106.28 kB, lazy chunks
+  separate).
+- NFR-003: AC-004-12 (`e2e/axe.spec.ts`, local `axe-core`), AC-004-31 (`e2e/contrast.spec.ts`,
+  `src/components/ui/ProjectCard.test.tsx`, `src/components/ui/ProjectFilterBar.test.tsx`),
+  AC-004-18 (`src/components/ui/CredentialsModal.test.tsx`, `src/components/ui/VideoModal.test.tsx`,
+  `e2e/modals.spec.ts`), AC-004-19 (`src/context/LanguageContext.test.tsx`), AC-004-20
+  (`src/components/sections/AboutSkillsGrid.test.tsx`,
+  `src/components/sections/ContactAlternatives.test.tsx`,
+  `src/components/sections/HeroSection.test.tsx`, `src/components/ui/ProjectCard.test.tsx`,
+  `src/components/ui/ProjectLink.test.tsx`), AC-004-21 (`e2e/contrast.spec.ts`), AC-004-24
+  (`src/components/layout/NavbarControls.test.tsx`,
+  `src/components/sections/ContactSection.test.tsx`, `HeroSection.test.tsx`, `VideoModal.test.tsx`,
+  `src/i18n/dictionaries.test.ts`).
+- NFR-004: AC-004-14 (above), AC-004-17 manual (reduced-motion measurement, `baseline.md` §8;
+  DEBT-010 closed by design, DEBT-030 open).
+- NFR-005: AC-004-05, AC-004-06, AC-004-08 (FR-012 row).
+- NFR-006: `npm run typecheck`, AC-004-07 (FR-023 row), AC-004-23
+  (`src/components/ui/CredentialsModal.test.tsx`, `e2e/modals.spec.ts`), AC-004-24 (above).
+- NFR-007, NFR-008: AC-004-25 (the five `--prefix frontend` commands on every code task, plus CI's
+  `frontend` job with the content check and the non-required `e2e` job; CI part pending the PR run),
+  AC-004-26 (`src/data/skills.test.ts`, O-6 test hygiene). AC-004-22 is retired (O-4 dropped).

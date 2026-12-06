@@ -1,7 +1,7 @@
 # Plan — Spec 004
-Spec: `specs/004-routing-prerender/spec.md` v0.2 (Approved, G-Spec 2026-12-05, Hernán; ASM-004-16
-accepted) · Planned: 2026-12-05 · Status: Approved (G-Plan 2026-12-05, Hernán: D-1 A, D-2 A,
-D-3 A, D-4 DEBT-030, D-5 A, D-6 A) · Branch:
+Spec: `specs/004-routing-prerender/spec.md` v0.3 (Approved, G-Spec 2026-12-05, Hernán; amended
+2026-12-05, F-T16-1; ASM-004-16 accepted) · Planned: 2026-12-05 · Status: Approved (G-Plan
+2026-12-05, Hernán: D-1 A, D-2 A, D-3 A, D-4 DEBT-030, D-5 A, D-6 A) · Branch:
 `feat/004-routing-prerender` at `c027c40` · Baselines: `specs/004-routing-prerender/baseline.md`
 
 Checked on 2026-12-05 (Art. 14, `npm view`):

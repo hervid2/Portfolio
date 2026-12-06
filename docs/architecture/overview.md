@@ -103,6 +103,9 @@ with status 404 for unmatched paths by default (no `vercel.json`).
 `configurePreviewServer` middleware: an HTML `GET` / `HEAD` for a path other than `/` with no
 file in `dist/` (nor `<path>/index.html`) gets status 404 and `dist/404.html`, as on Vercel,
 instead of Vite's SPA fallback. Existing files fall through (200). `npm run dev` is unaffected.
+The middleware answers 404 only when the request's `Accept` header includes `text/html`, as
+browsers send it; a plain `curl` gets the SPA shell with 200 (Vercel answers 404 either way), so
+check the preview with `curl -i -H "Accept: text/html" http://localhost:4173/does-not-exist`.
 
 **Checks.** The content check (`npm run check:prerender --prefix frontend`, NFR-005) and the
 e2e job verify the built output; see Testing strategy.
