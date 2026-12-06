@@ -88,7 +88,12 @@ export function Navbar({ variant = "home" }: NavbarProps): JSX.Element {
         "sticky top-0 z-50 border-b border-border-subtle bg-surface-base/95 backdrop-blur-sm"
       }
     >
-      <div className="mx-auto flex w-full max-w-6xl items-center justify-between px-5 py-4 md:px-8">
+      <div
+        className={
+          "mx-auto flex flex-wrap w-full max-w-6xl items-center justify-between gap-x-3 gap-y-2 " +
+          "px-5 py-4 md:flex-nowrap md:px-8"
+        }
+      >
         {renderBrand(isHome)}
 
         {isHome && <NavbarSectionLinks onNavigate={scrollToSection} />}

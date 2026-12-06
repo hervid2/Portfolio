@@ -299,3 +299,28 @@ for (const viewport of VIEWPORTS) {
     }
   });
 }
+
+/**
+ * Wide fallback fonts for (g): Verdana on Windows / macOS, DejaVu Sans on Linux CI. Both are
+ * wider than Segoe UI or Roboto, which left the 360 px navbar only 1-3 px to spare (T-18a).
+ */
+const WIDE_FONT_CSS = '*{font-family:Verdana,"DejaVu Sans",sans-serif !important}';
+
+/** Both navbar variants: the home navbar and the minimal one of the not-found page. */
+const WIDE_FONT_ROUTES = ["/", "/does-not-exist"] as const;
+
+test.describe("AC-004-11 (g) no horizontal scroll at 360x640 with a wide font", () => {
+  test.use({ viewport: VIEWPORTS[0] });
+
+  for (const route of WIDE_FONT_ROUTES) {
+    test(`AC-004-11 (g) ${route}: the navbar fits with a wide fallback font`, async ({ page }) => {
+      await page.goto(route);
+      await waitForHydration(page, ["h1"]);
+      await page.addStyleTag({ content: WIDE_FONT_CSS });
+      await expect(page.locator("header button").first()).toHaveCSS("font-family", /Verdana/);
+
+      const facts = await readHeadAndLayout(page);
+      expect(facts.scrollsSideways, "(g) no horizontal scroll with a wide font").toBe(false);
+    });
+  }
+});
