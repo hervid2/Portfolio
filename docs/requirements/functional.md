@@ -214,3 +214,12 @@
 - **Acceptance criteria (summary):** 4 maps; EN/ES labels; keyboard operable; lazy-loaded.
 - **Origin:** PO-12 (added 2026-11-26)
 - **Status:** Approved (implementation: ADR-0004 Option A)
+
+## FR-023 — Not-found page
+- **Actor(s):** Visitor / crawler
+- **Priority:** Must
+- **Requirement:** If a visitor or crawler requests a path that is not a public route, then the system shall answer with HTTP status 404 and a pre-rendered, branded not-found page in the active language (EN/ES) with a link back to the home page. The not-found page shall carry `<meta name="robots" content="noindex">`.
+- **Related rules:** BR-001
+- **Acceptance criteria (summary):** `/does-not-exist` answers 404 with the not-found page; copy NF-01 … NF-04 (spec 004 §7) in EN and ES; the link goes to `/`; `noindex` present (AC-004-07, AC-004-10, AC-004-13).
+- **Origin:** Spec 004 US-04; OQ-004-14 (a) (added 2026-12-05)
+- **Status:** Approved

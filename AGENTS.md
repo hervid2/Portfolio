@@ -65,7 +65,8 @@ Run from the repository root.
 | Type check | `npm run typecheck --prefix frontend` · `npm run typecheck --prefix api` |
 | Build | `npm run build --prefix frontend` · `npm run build --prefix api` |
 | Preview production build | `npm run preview --prefix frontend` |
-| e2e | defined in spec 004 (Playwright) |
+| Content check | `npm run check:prerender --prefix frontend` (after build) |
+| e2e | `npm run build --prefix frontend` then `npm run e2e --prefix frontend` (first time: `cd frontend && npx playwright install chromium`) |
 | API diagnostics (manual) | `npm run test:e2e --prefix api` · `test:persistence` · `test:smtp` |
 
 ## Repository structure

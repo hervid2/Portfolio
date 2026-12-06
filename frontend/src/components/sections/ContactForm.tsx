@@ -39,6 +39,7 @@ async function handleSubmit(
 
 /**
  * Renders the animated submit button, disabled and relabeled while the submission is loading.
+ * It has no `aria-label`: its name is the visible, translated label (WCAG 2.5.3).
  *
  * @param submissionState - Current submission state.
  * @param contact - Contact section dictionary with the submit and sending labels.
@@ -53,7 +54,6 @@ function renderSubmitButton(
       type="submit"
       className="btn-primary"
       disabled={submissionState === "loading"}
-      aria-label="Send contact message"
       variants={fadeUpVariants}
       whileHover={{ y: HOVER_LIFT_Y_SMALL, transition: HOVER_SPRING }}
     >

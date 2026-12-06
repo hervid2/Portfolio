@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { LanguageProvider } from "@/context/LanguageContext";
 import { skills } from "@/data/skills";
@@ -7,8 +7,8 @@ import { AboutSkillsGrid } from "./AboutSkillsGrid";
 /**
  * Renders the skills grid inside the real `LanguageProvider`.
  *
- * Chips are found through their label text and their icons' alt text. If a later spec makes
- * the chip icons decorative (`alt=""`, DEBT-023), it updates these queries (plan R-1).
+ * Chips are found through their label text. Their icons are decorative (`alt=""`, DEBT-023),
+ * so they have no `img` role and are queried with the `img` selector inside each chip.
  */
 function renderGrid(): void {
   render(
@@ -16,6 +16,27 @@ function renderGrid(): void {
       <AboutSkillsGrid />
     </LanguageProvider>
   );
+}
+
+/**
+ * Returns the images inside the chip whose text is the given label.
+ *
+ * @param label - The skill label shown in the chip.
+ * @returns The chip's `<img>` elements (decorative, so queried by selector).
+ */
+function chipImages(label: string): HTMLImageElement[] {
+  return Array.from(screen.getByText(label).querySelectorAll("img"));
+}
+
+/**
+ * Approximates what a screen reader announces for a chip: its text plus every image `alt`.
+ *
+ * @param chip - The chip element.
+ * @returns The non-empty parts joined by single spaces.
+ */
+function spokenText(chip: HTMLElement): string {
+  const alts = Array.from(chip.querySelectorAll("img"), (image) => image.alt);
+  return [...alts, chip.textContent ?? ""].filter((part) => part !== "").join(" ");
 }
 
 describe("AC-003-07 AboutSkillsGrid renders every skill chip", () => {
@@ -32,10 +53,8 @@ describe("AC-003-07 AboutSkillsGrid renders every skill chip", () => {
   it("AC-003-07 each chip has a dark and a light icon with the right sources", () => {
     renderGrid();
     skills.forEach((skill) => {
-      const chip = screen.getByText(skill.label);
-      const images = screen.getAllByAltText(`${skill.label} icon`);
+      const images = chipImages(skill.label);
       expect(images).toHaveLength(2);
-      images.forEach((image) => expect(chip).toContainElement(image));
       const dark = images.find((image) => image.classList.contains("theme-icon-dark"));
       const light = images.find((image) => image.classList.contains("theme-icon-light"));
       expect(dark).toHaveAttribute("src", skill.iconPathDark ?? skill.iconPath);
@@ -51,7 +70,7 @@ describe("AC-003-07 AboutSkillsGrid renders every skill chip", () => {
       throw new Error("skills grid not rendered");
     }
     expect(grid.children).toHaveLength(36);
-    expect(within(grid).getAllByRole("img")).toHaveLength(72);
+    expect(grid.querySelectorAll("img")).toHaveLength(72);
   });
 
   it("AC-003-07 every chip is compact below sm and keeps today's size from sm up", () => {
@@ -60,6 +79,19 @@ describe("AC-003-07 AboutSkillsGrid renders every skill chip", () => {
       const classes = screen.getByText(skill.label).className.split(/\s+/);
       expect(classes).toEqual(expect.arrayContaining(["px-3", "py-1.5", "text-xs"]));
       expect(classes).toEqual(expect.arrayContaining(["sm:px-4", "sm:py-2", "sm:text-sm"]));
+    });
+  });
+});
+
+describe("AC-004-20 AboutSkillsGrid chip icons are decorative", () => {
+  it("AC-004-20 every chip icon has alt='' and each chip's text is its label once", () => {
+    renderGrid();
+    expect(screen.queryAllByRole("img")).toHaveLength(0);
+    skills.forEach((skill) => {
+      const images = chipImages(skill.label);
+      expect(images).toHaveLength(2);
+      images.forEach((image) => expect(image).toHaveAttribute("alt", ""));
+      expect(spokenText(screen.getByText(skill.label))).toBe(skill.label);
     });
   });
 });

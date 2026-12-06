@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef } from "react";
 import { motion } from "motion/react";
 import type { MotionProps } from "motion/react";
 import { CredentialRow } from "@/components/ui/CredentialRow";
@@ -32,6 +32,12 @@ const CONTENT_FADE: MotionProps = {
   exit: { opacity: 0, transition: { duration: 0.1 } }
 };
 
+/** Spring and corner radius the panel uses while it morphs out of the project card. */
+const PANEL_MORPH: MotionProps = {
+  transition: { layout: LAYOUT_SPRING },
+  style: { borderRadius: CARD_CORNER_RADIUS }
+};
+
 /** Classes for the full-screen backdrop that dims the page. */
 const BACKDROP_CLASSES =
   "fixed inset-0 z-50 flex items-center justify-center bg-black/60 px-4 backdrop-blur-sm";
@@ -49,21 +55,30 @@ const CLOSE_BUTTON_CLASSES =
 /**
  * Renders the modal header: the section eyebrow, the project title and the close button.
  *
- * @param eyebrow - Localized modal title shown above the project title.
+ * @param dictionary - Active dictionary for the eyebrow and the close name (K-01).
  * @param projectTitle - Project title shown in the header.
  * @param onClose - Called when the close button is used.
  * @returns Header element.
  */
-function renderHeader(eyebrow: string, projectTitle: string, onClose: () => void): JSX.Element {
+function renderHeader(
+  dictionary: AppDictionary,
+  projectTitle: string,
+  onClose: () => void
+): JSX.Element {
   return (
     <div className="mb-5 flex items-start justify-between gap-4">
       <div>
         <p className="text-[11px] font-semibold uppercase tracking-widest text-accent-cyan">
-          {eyebrow}
+          {dictionary.portfolio.credentialsTitle}
         </p>
         <h3 className="mt-1 text-lg font-bold text-text-primary">{projectTitle}</h3>
       </div>
-      <button type="button" onClick={onClose} className={CLOSE_BUTTON_CLASSES} aria-label="Close">
+      <button
+        type="button"
+        onClick={onClose}
+        className={CLOSE_BUTTON_CLASSES}
+        aria-label={dictionary.common.close}
+      >
         <svg
           className="h-5 w-5"
           viewBox="0 0 24 24"
@@ -86,17 +101,13 @@ function renderHeader(eyebrow: string, projectTitle: string, onClose: () => void
  *
  * @param credential - Demo account to render.
  * @param language - Active language used to pick the localized role name.
- * @param dictionary - Active dictionary for the password and pending labels.
- * @param copiedKey - Key of the row currently showing copy confirmation.
- * @param onCopy - Copies a value and marks its row as copied.
+ * @param dictionary - Active dictionary for the row labels and the pending notice.
  * @returns Credential card element.
  */
 function renderCredential(
   credential: DemoCredential,
   language: Language,
-  dictionary: AppDictionary,
-  copiedKey: string | null,
-  onCopy: (value: string, key: string) => void
+  dictionary: AppDictionary
 ): JSX.Element {
   return (
     <div
@@ -107,18 +118,14 @@ function renderCredential(
       {credential.username !== null ? (
         <div className="space-y-2">
           <CredentialRow
-            label="User"
+            label={dictionary.portfolio.userLabel}
             value={credential.username}
-            copyKey={`${credential.role.en}-user`}
-            copiedKey={copiedKey}
-            onCopy={onCopy}
+            dictionary={dictionary}
           />
           <CredentialRow
             label={dictionary.portfolio.passwordLabel}
             value={credential.password ?? ""}
-            copyKey={`${credential.role.en}-pass`}
-            copiedKey={copiedKey}
-            onCopy={onCopy}
+            dictionary={dictionary}
           />
         </div>
       ) : (
@@ -154,29 +161,15 @@ export function CredentialsModal({
   language,
   dictionary
 }: CredentialsModalProps): JSX.Element {
-  const [copiedKey, setCopiedKey] = useState<string | null>(null);
-  useModalBehavior(onClose);
-
-  /**
-   * Copies a credential value and shows transient confirmation on its row.
-   *
-   * @async
-   * @param value - Value to write to the clipboard.
-   * @param key - Row key used to target the confirmation state.
-   * @returns {Promise<void>} Resolves once the value is copied.
-   */
-  async function handleCopy(value: string, key: string): Promise<void> {
-    await navigator.clipboard.writeText(value);
-    setCopiedKey(key);
-    setTimeout(() => setCopiedKey(null), 2000);
-  }
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useModalBehavior(onClose, dialogRef);
 
   return (
     <motion.div {...BACKDROP_FADE} className={BACKDROP_CLASSES} onClick={onClose}>
       <motion.div
         layoutId={buildCardLayoutId(projectId)}
-        transition={{ layout: LAYOUT_SPRING }}
-        style={{ borderRadius: CARD_CORNER_RADIUS }}
+        {...PANEL_MORPH}
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-label={`${dictionary.portfolio.credentialsTitle} — ${projectTitle}`}
@@ -184,11 +177,9 @@ export function CredentialsModal({
         onClick={(event) => event.stopPropagation()}
       >
         <motion.div {...CONTENT_FADE} className="p-6">
-          {renderHeader(dictionary.portfolio.credentialsTitle, projectTitle, onClose)}
+          {renderHeader(dictionary, projectTitle, onClose)}
           <div className="space-y-3">
-            {credentials.map((credential) =>
-              renderCredential(credential, language, dictionary, copiedKey, handleCopy)
-            )}
+            {credentials.map((credential) => renderCredential(credential, language, dictionary))}
           </div>
         </motion.div>
       </motion.div>

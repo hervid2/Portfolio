@@ -9,7 +9,9 @@ interface CopyEmailControlProps {
 
 /**
  * Outlined contact chip look (the GitHub / LinkedIn chips), used by the copy button so both
- * read as one set of controls; the single source for the contact chips (C-01 option a).
+ * read as one set of controls; the single source for the contact chips (C-01 option a). Each
+ * chip adds the light-theme hover override itself (`[.theme-light_&]:hover:text-text-primary`,
+ * D-2 A), so a hovered chip label stays at `text-primary` in light.
  */
 export const OUTLINED_CHIP_CLASSES =
   "inline-flex items-center gap-2 rounded-md border border-border-subtle px-3 py-2 " +
@@ -19,9 +21,10 @@ export const OUTLINED_CHIP_CLASSES =
 /**
  * Classes the copy button adds to the chip look. `min-w-40` fits the longest label ("Copiar
  * correo") plus the icon, so switching to "Copied!" or between languages never resizes the row
- * (CL-12).
+ * (CL-12). In the light theme the hover label stays at `text-primary` (D-2 A, AC-004-21).
  */
-const COPY_BUTTON_EXTRA_CLASSES = "justify-center min-w-40 text-sm text-text-secondary";
+const COPY_BUTTON_EXTRA_CLASSES =
+  "justify-center min-w-40 text-sm text-text-secondary [.theme-light_&]:hover:text-text-primary";
 
 /**
  * Renders the copy glyph (same shapes as `CredentialRow`), drawn in the text color.

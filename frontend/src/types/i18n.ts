@@ -1,11 +1,22 @@
 export type Language = "en" | "es";
 
 export interface AppDictionary {
+  common: {
+    close: string;
+    loading: string;
+  };
   nav: {
     home: string;
     portfolio: string;
     about: string;
     contact: string;
+  };
+  navbar: {
+    menu: string;
+    switchToLight: string;
+    switchToDark: string;
+    lightModeTitle: string;
+    darkModeTitle: string;
   };
   hero: {
     role: string;
@@ -13,6 +24,8 @@ export interface AppDictionary {
     statement: string;
     ctaPrimary: string;
     ctaSecondary: string;
+    githubProfileLabel: string;
+    linkedinProfileLabel: string;
   };
   contactActions: {
     downloadCv: string;
@@ -40,6 +53,10 @@ export interface AppDictionary {
       personalQualifier: string;
     };
     coldStartNotice: string;
+    userLabel: string;
+    copyLabel: string;
+    copyFailed: string;
+    videoDialogName: string;
   };
   about: {
     title: string;
@@ -68,5 +85,11 @@ export interface AppDictionary {
   };
   footer: {
     rights: string;
+  };
+  notFound: {
+    title: string;
+    heading: string;
+    message: string;
+    homeLink: string;
   };
 }

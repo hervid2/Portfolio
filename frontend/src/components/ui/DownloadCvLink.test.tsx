@@ -2,30 +2,13 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { LanguageProvider } from "@/context/LanguageContext";
 import { cvUrl } from "@/data/contact";
-import { useLanguage } from "@/hooks/useLanguage";
 import { enDictionary } from "@/i18n/en";
 import { esDictionary } from "@/i18n/es";
+import { SWITCH_TO_ES, SwitchToSpanish } from "@/test/SwitchToSpanish";
 import { DownloadCvLink } from "./DownloadCvLink";
 
 /** Storage key the `LanguageProvider` reads the initial language from. */
 const LANGUAGE_STORAGE_KEY = "portfolio-language";
-
-/** Accessible name of the test-only control that switches the language to ES. */
-const SWITCH_TO_ES = "switch to es";
-
-/**
- * Test-only control that switches the active language to Spanish through the context.
- *
- * @returns A button that calls `setLanguage("es")`.
- */
-function SwitchToSpanish(): JSX.Element {
-  const { setLanguage } = useLanguage();
-  return (
-    <button type="button" onClick={() => setLanguage("es")}>
-      {SWITCH_TO_ES}
-    </button>
-  );
-}
 
 /**
  * Renders the link (plus the language switch) inside the real `LanguageProvider`.

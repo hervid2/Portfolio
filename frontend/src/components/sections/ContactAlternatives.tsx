@@ -10,7 +10,6 @@ interface AlternativeContactLink {
   label: string;
   iconPath: string;
   iconPathDark?: string;
-  iconAlt: string;
 }
 
 const ALTERNATIVE_CONTACT_LINKS: readonly AlternativeContactLink[] = [
@@ -18,19 +17,24 @@ const ALTERNATIVE_CONTACT_LINKS: readonly AlternativeContactLink[] = [
     href: "https://github.com/hervid2",
     label: "GitHub",
     iconPath: "/assets/icons/social/github.svg",
-    iconPathDark: "/assets/icons/social/github-dark.svg",
-    iconAlt: "GitHub icon"
+    iconPathDark: "/assets/icons/social/github-dark.svg"
   },
   {
     href: "https://www.linkedin.com/in/hern%C3%A1n-david-cardona-becerra/",
     label: "LinkedIn",
-    iconPath: "/assets/icons/social/linkedin.svg",
-    iconAlt: "LinkedIn icon"
+    iconPath: "/assets/icons/social/linkedin.svg"
   }
 ];
 
 /**
- * Renders one external profile chip (GitHub or LinkedIn) that opens in a new tab.
+ * Profile chip classes: the shared outlined chip look, with the hover label kept at
+ * `text-primary` in the light theme (the border still turns cyan; D-2 A, AC-004-21).
+ */
+const PROFILE_CHIP_CLASSES = `${OUTLINED_CHIP_CLASSES} [.theme-light_&]:hover:text-text-primary`;
+
+/**
+ * Renders one external profile chip (GitHub or LinkedIn) that opens in a new tab. The icon is
+ * decorative (`alt=""`): the visible label is the accessible name (AC-004-20).
  *
  * @param link - The profile link to render; its label is also the React key.
  * @returns Chip anchor element.
@@ -40,7 +44,7 @@ function renderAlternativeContactChip(link: AlternativeContactLink): JSX.Element
     <motion.a
       key={link.label}
       href={link.href}
-      className={OUTLINED_CHIP_CLASSES}
+      className={PROFILE_CHIP_CLASSES}
       rel="noopener noreferrer"
       target="_blank"
       whileHover={{ y: HOVER_LIFT_Y_SMALL, transition: HOVER_SPRING }}
@@ -48,7 +52,7 @@ function renderAlternativeContactChip(link: AlternativeContactLink): JSX.Element
       <ThemeIcon
         iconPath={link.iconPath}
         iconPathDark={link.iconPathDark}
-        alt={link.iconAlt}
+        alt=""
         className="h-4 w-4 object-contain"
       />
       {link.label}

@@ -1,11 +1,22 @@
 import type { AppDictionary } from "@/types/i18n";
 
 export const enDictionary: AppDictionary = {
+  common: {
+    close: "Close",
+    loading: "Loading..."
+  },
   nav: {
     home: "Home",
     portfolio: "Portfolio",
     about: "About Me",
     contact: "Get in Touch"
+  },
+  navbar: {
+    menu: "Menu",
+    switchToLight: "Switch to light mode",
+    switchToDark: "Switch to dark mode",
+    lightModeTitle: "Light mode",
+    darkModeTitle: "Dark mode"
   },
   hero: {
     role: "Full Stack Developer",
@@ -13,7 +24,9 @@ export const enDictionary: AppDictionary = {
     statement:
       "Custom web apps, end to end: I think like the client, decide like an engineer and add AI where it pays off.",
     ctaPrimary: "View My Work",
-    ctaSecondary: "Get in Touch"
+    ctaSecondary: "Get in Touch",
+    githubProfileLabel: "Visit GitHub profile",
+    linkedinProfileLabel: "Visit LinkedIn profile"
   },
   contactActions: {
     downloadCv: "Download CV",
@@ -40,7 +53,11 @@ export const enDictionary: AppDictionary = {
       personal: "Personal project",
       personalQualifier: "deployed"
     },
-    coldStartNotice: "Heads-up: the first load may be slow while the demo server wakes up."
+    coldStartNotice: "Heads-up: the first load may be slow while the demo server wakes up.",
+    userLabel: "User",
+    copyLabel: "Copy {label}",
+    copyFailed: "Couldn't copy. Select the text to copy it.",
+    videoDialogName: "{projectTitle} demo video"
   },
   about: {
     title: "About Me",
@@ -73,5 +90,11 @@ export const enDictionary: AppDictionary = {
   },
   footer: {
     rights: "All rights reserved."
+  },
+  notFound: {
+    title: "Page not found | Hernán David Cardona",
+    heading: "Page not found",
+    message: "The page you’re looking for doesn’t exist or has moved.",
+    homeLink: "Back to home"
   }
 };

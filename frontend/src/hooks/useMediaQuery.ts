@@ -7,11 +7,14 @@ import { useEffect, useState } from "react";
  * breakpoints—lets behaviour, not just styling, react to device capabilities
  * such as pointer type or the reduced motion preference.
  *
+ * It starts as `false` (server-safe, no `window` during the pre-render) and reads the real
+ * match after mount.
+ *
  * @param query - Media query string, e.g. `(hover: hover)`.
  * @returns True while the query matches, updating on every change.
  */
 export function useMediaQuery(query: string): boolean {
-  const [matches, setMatches] = useState<boolean>(() => window.matchMedia(query).matches);
+  const [matches, setMatches] = useState<boolean>(false);
 
   useEffect(() => {
     const mediaQueryList = window.matchMedia(query);

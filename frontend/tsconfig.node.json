@@ -11,5 +11,11 @@
     "strict": true,
     "noImplicitAny": true
   },
-  "include": ["vite.config.ts", "tailwind.config.ts", "vitest.config.ts", "vitest.links.config.ts"]
+  "include": [
+    "vite.config.ts",
+    "tailwind.config.ts",
+    "vitest.config.ts",
+    "vitest.links.config.ts",
+    "vitest.prerender.config.ts"
+  ]
 }

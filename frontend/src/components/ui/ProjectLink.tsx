@@ -19,7 +19,8 @@ export const INTERACTIVE_BASE_CLASSES =
 const NEUTRAL_LINK_CLASSES = `${INTERACTIVE_BASE_CLASSES} border-border-subtle text-text-secondary`;
 
 /**
- * Renders an external project link, or a muted placeholder when no URL exists.
+ * Renders an external project link, or a muted placeholder when no URL exists. The icon is
+ * decorative (`alt=""`): the visible label is the accessible name (AC-004-20).
  *
  * @param label - Link label.
  * @param url - Destination URL, or null when the link is not published yet.
@@ -39,7 +40,7 @@ export function ProjectLink({
     <ThemeIcon
       iconPath={iconPath}
       iconPathDark={iconPathDark}
-      alt={`${label} icon`}
+      alt=""
       className="h-4 w-4 object-contain"
     />
   );

@@ -22,9 +22,11 @@ export default mergeConfig(
         exclude: [
           "src/**/*.test.{ts,tsx}",
           "src/**/*.live.ts",
+          "src/**/*.check.ts",
           "src/test/**",
           "**/*.d.ts",
-          "src/main.tsx"
+          "src/main.tsx",
+          "src/prerender.ts"
         ]
       }
     }

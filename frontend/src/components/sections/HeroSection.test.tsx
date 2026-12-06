@@ -2,31 +2,12 @@ import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { LanguageProvider } from "@/context/LanguageContext";
 import { cvUrl, PUBLIC_EMAIL } from "@/data/contact";
-import { useLanguage } from "@/hooks/useLanguage";
 import { enDictionary } from "@/i18n/en";
 import { esDictionary } from "@/i18n/es";
+import { SWITCH_TO_ES, SwitchToSpanish } from "@/test/SwitchToSpanish";
+import { HERO_NAME } from "./HeroIntro";
 import { HeroSection } from "./HeroSection";
 import type { AppDictionary, Language } from "@/types/i18n";
-
-/** The hero h1 is the owner's name; it is not translated, so it is not in the dictionaries. */
-const OWNER_NAME = "Hernán David Cardona";
-
-/** Accessible name of the test-only control that switches the language to ES. */
-const SWITCH_TO_ES = "switch to es";
-
-/**
- * Test-only control that switches the active language to Spanish through the context.
- *
- * @returns A button that calls `setLanguage("es")`.
- */
-function SwitchToSpanish(): JSX.Element {
-  const { setLanguage } = useLanguage();
-  return (
-    <button type="button" onClick={() => setLanguage("es")}>
-      {SWITCH_TO_ES}
-    </button>
-  );
-}
 
 /** Storage key the `LanguageProvider` reads the initial language from. */
 const LANGUAGE_STORAGE_KEY = "portfolio-language";
@@ -100,7 +81,7 @@ function setClipboard(clipboard: Pick<Clipboard, "writeText"> | undefined): void
  */
 function getHeadline(dictionary: AppDictionary): HTMLElement[] {
   return [
-    screen.getByRole("heading", { level: 1, name: OWNER_NAME }),
+    screen.getByRole("heading", { level: 1, name: HERO_NAME }),
     screen.getByText(dictionary.hero.role),
     screen.getByText(dictionary.hero.stack),
     screen.getByText(dictionary.hero.statement)
@@ -139,6 +120,17 @@ describe("AC-002-03 HeroSection headline", () => {
     esNodes.forEach((node, index) => expect(node).toBe(enNodes[index]));
     expect(screen.queryByText(enDictionary.hero.role)).not.toBeInTheDocument();
     expect(screen.queryByText(enDictionary.hero.statement)).not.toBeInTheDocument();
+  });
+});
+
+describe("AC-004-04 HeroSection static h1", () => {
+  it("AC-004-04 the h1 shows HERO_NAME with no inline style; the role line keeps one", () => {
+    renderHero();
+    const heading = screen.getByRole("heading", { level: 1 });
+    expect(HERO_NAME).toBe("Hernán David Cardona");
+    expect(heading).toHaveTextContent(HERO_NAME);
+    expect(heading).not.toHaveAttribute("style");
+    expect(screen.getByText(enDictionary.hero.role)).toHaveAttribute("style");
   });
 });
 
@@ -248,5 +240,41 @@ describe("AC-002-13 HeroSection without the clipboard API", () => {
     expect(() => renderHero()).not.toThrow();
     const name = enDictionary.contactActions.copyEmail;
     expect(within(getHomeSection()).getByRole("button", { name })).toBeInTheDocument();
+  });
+});
+
+/**
+ * Approximates what a screen reader announces for an element: every image `alt` plus its text.
+ *
+ * @param element - The link element.
+ * @returns The non-empty parts joined by single spaces.
+ */
+function spokenText(element: HTMLElement): string {
+  const alts = Array.from(element.querySelectorAll("img"), (image) => image.alt);
+  return [...alts, element.textContent ?? ""].filter((part) => part !== "").join(" ");
+}
+
+describe("AC-004-20 HeroSection profile link icons are decorative", () => {
+  it.each(["GitHub", "LinkedIn"])(
+    "AC-004-20 the %s link icons have alt='' and its text reads the label once",
+    (label) => {
+      renderHero();
+      const link = within(getHomeSection()).getByRole("link", { name: new RegExp(label) });
+      const images = Array.from(link.querySelectorAll("img"));
+      expect(images.length).toBeGreaterThan(0);
+      images.forEach((image) => expect(image).toHaveAttribute("alt", ""));
+      expect(spokenText(link)).toBe(label);
+    }
+  );
+});
+
+describe("AC-004-24 HeroSection profile link names follow the language", () => {
+  it.each(LANGUAGE_CASES)("AC-004-24 in %s the links are named by K-10 and K-11", (lang, dict) => {
+    renderHero(lang);
+    const home = within(getHomeSection());
+    const github = home.getByRole("link", { name: dict.hero.githubProfileLabel });
+    const linkedin = home.getByRole("link", { name: dict.hero.linkedinProfileLabel });
+    expect(github).toHaveAttribute("href", "https://github.com/hervid2");
+    expect(linkedin.getAttribute("href")).toContain("linkedin.com");
   });
 });

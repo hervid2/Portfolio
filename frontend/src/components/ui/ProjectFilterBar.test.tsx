@@ -63,3 +63,22 @@ describe("AC-000-05(d) ProjectFilterBar", () => {
     expect(onSelect).toHaveBeenCalledWith(category);
   });
 });
+
+/** Light-only text override (plan §1.9, D-3 = A): the selector variant, not a color value. */
+const LIGHT_TEXT_OVERRIDE = "[.theme-light_&]:text-text-primary";
+
+describe("AC-004-31(prep) ProjectFilterBar light-theme active label", () => {
+  it.each(categories)(
+    "AC-004-31(prep) only active chip %s carries the light text-primary override",
+    (active) => {
+      renderBar(active);
+      const buttons = screen.getAllByRole("button");
+      const activeButton = buttons[categories.indexOf(active)];
+      expect(activeButton).toHaveClass(LIGHT_TEXT_OVERRIDE);
+      expect(activeButton).toHaveClass("text-accent-cyan");
+      buttons
+        .filter((button) => button !== activeButton)
+        .forEach((button) => expect(button).not.toHaveClass(LIGHT_TEXT_OVERRIDE));
+    }
+  );
+});
