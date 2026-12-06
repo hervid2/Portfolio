@@ -137,7 +137,7 @@ mode. No build, preview or test run (owned by e2e / quality-security).
 | C-01 | MINOR | `tasks.md:468-469`; spec §10 | AC-004-08 and the AC-004-25 CI part have no evidence yet, as planned | ✅ Closed at G-Merge (2026-12-06) |
 | C-02 | MINOR | reflog `4339563 → c5dcaf3` (T-09), `b2e7d1c → 6e35eec` (T-16) | Two unpushed `tasks.md`-only amends; project prefers new commits | ✅ Accepted |
 | C-03 | MINOR | `plan.md:2`; `tasks.md:354`; `tasks.md:459-464` | Plan cites v0.2; T-21 Verify command invalid with two paths; T-33 file list incomplete | ⏭ T-33 |
-| C-04 | MINOR | `docs/requirements/functional.md` FR-023 | Priority Must (consistent with US-04 Core, roadmap row 004 Must) but never fixed by Hernán | ⏳ G-Merge confirmation |
+| C-04 | MINOR | `docs/requirements/functional.md` FR-023 | Priority Must (consistent with US-04 Core, roadmap row 004 Must) but never fixed by Hernán | ✅ Confirmed by Hernán 2026-12-06 at G-Merge ("las preguntas que me hiciste las apruebo") |
 | C-05 | SUGGESTION | `prerenderOutput.check.ts:30-32` vs `App.tsx:25,40` | Home title / description literals duplicated (AC-004-30 pins them) | ⏭ Spec 005 (head copy to data) |
 | C-06 | SUGGESTION | `skills.test.ts:152-172` | README prose transcribed a second time in the test | ✅ Accepted (optional weekly README diff) |
 | C-07 | SUGGESTION | `main.tsx:33-38` | `createRoot` fallback for an empty `#root` (dev) not in plan §1.4 | ✅ Accepted (AC-004-02 guards production) |
@@ -319,8 +319,9 @@ deferred to T-33 by Hernán, 5 SUGGESTION.
       FR-012 / FR-023 rows, C-03 and QS-03 / 04 / 05 (QS-06); DEBT-033 (T-18a) and DEBT-034
       (T-25a) added on the PR
 - [x] Post-merge / PR CI tasks T-18a `8d5c51d` and T-25a `fb36a91` approved by Hernán and recorded
-- [ ] FR-023 priority Must confirmed by Hernán (C-04): merged as Must, but no explicit
-      confirmation is recorded; still open for Hernán
+- [x] FR-023 priority Must confirmed by Hernán (C-04): 2026-12-06 at G-Merge, when he opened
+      PR #15: "las preguntas que me hiciste las apruebo" (FR-023 stays Must; roadmap row 004
+      "Validated" interim status)
 - [x] Spec, `traceability.md` and `roadmap.md` set to Implemented at close-out (`chore/004-closeout`)
 - [x] `MEMORY.md` updated at phase close (`chore/004-closeout`)
 - [x] Human approval of the merge (G-Merge): Hernán; PR #15 merged 2026-12-06 as `f28de9a`
@@ -340,7 +341,7 @@ deferred to T-33 by Hernán, 5 SUGGESTION.
 | e2e tooling | Manual pass finished with a Playwright script after the MCP server timed out | Hernán 2026-12-06 |
 | DEBT-031 | New debt for the thin LCP margin (12 ms, bimodal runs); added to `docs/roadmap.md` in T-33 | Hernán (id); T-33 |
 | E-2 | `break-all` on demo passwords at 360 px accepted as is | Accepted at consolidation (2026-12-06) |
-| FR-023 | Priority Must, set in T-30 (C-04) | Merged as Must; explicit confirmation by Hernán still open |
+| FR-023 | Priority Must, set in T-30 (C-04) | Confirmed by Hernán 2026-12-06 at G-Merge ("las preguntas que me hiciste las apruebo") |
 | T-18a | Navbar header row wraps on small screens; DEBT-033 (brand fonts never loaded); AC-004-08 verified in production after merge (option A) | Hernán 2026-12-06 ("sí, apruebo T-18a y DEBT-033, opción A") |
 | T-25a | Skip the 6 video-dialog Shift+Tab e2e cases on CI only (option C, beyond the 3-cycle limit); DEBT-034, root cause and lifting in spec 005 | Hernán 2026-12-06 |
 | G-Merge | PR #15 merged as `f28de9a` | Hernán 2026-12-06 |
@@ -352,13 +353,15 @@ deferred to T-33 by Hernán, 5 SUGGESTION.
 3. [x] **Production:** AC-004-08 Pass on https://portfolio-hernan-cardona.vercel.app (coordinator,
    2026-12-06, after the deployment completed 19:35:50 UTC; evidence in "Post-merge / PR CI").
 4. [x] **API:** no `api/` change → no droplet deploy; `GET /health` → 200.
-5. [ ] **FR-023 priority (C-04):** merged as Must; explicit confirmation by Hernán not recorded.
+5. [x] **FR-023 priority (C-04):** Must, confirmed by Hernán 2026-12-06 when he opened PR #15:
+   "las preguntas que me hiciste las apruebo" (both G-Merge decisions: FR-023 stays Must;
+   roadmap row 004 "Validated" interim status).
 
 ## Overall verdict
 **IMPLEMENTED (2026-12-06).** Validation APPROVED at cycle 2; PR CI fixes T-18a (cycle 3 of 3)
 and T-25a (beyond the limit, Hernán's decision); 0 BLOCKER and 0 MAJOR open. AC-004-08 verified in
-production and AC-004-25 CI part green on PR #15. Open after merge: DEBT-031 … DEBT-034 (DEBT-034
-in spec 005) and the FR-023 priority confirmation (C-04).
+production and AC-004-25 CI part green on PR #15; FR-023 priority Must confirmed (C-04). Open
+after merge: DEBT-031 … DEBT-034 (DEBT-034 in spec 005).
 
 ## Retrospective (GENESIS §C.9)
 1. **Missing or ambiguous instructions:**

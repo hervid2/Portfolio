@@ -5,7 +5,7 @@
   `/` pre-rendered 200, `/does-not-exist` 404 + noindex). Spec 003 2026-12-05 (PR #13).
 - Next: spec 005 link-preview SEO via `/feature`. It MUST diagnose DEBT-034 and lift the CI skip
   of the 6 video-dialog Shift+Tab e2e cases (Hernán 2026-12-06). Candidates: DEBT-031 LCP margin
-  (12 ms), DEBT-033 brand fonts never loaded; also C-05 (head copy to data), FR-023 priority (C-04).
+  (12 ms), DEBT-033 brand fonts never loaded; also C-05 (head copy to data).
 - Spec 004 retro H-1 … H-8 PROPOSED, pending approval. Owner follow-ups OF-2 … OF-4 open.
 - **main is protected** since 2026-11-26: required checks `frontend`, `api`; PR required (0
   reviews); no force push or deletion; `enforce_admins: false` (owner choice). `e2e` not required.
@@ -47,4 +47,4 @@
   fallback, quiet machine for measurements, thin-margin / font risks at G-Plan).
 
 ## Active blockers and open questions
-- None blocking. Pending: approval of spec 004 retro H-1 … H-8; FR-023 priority Must (C-04).
+- None blocking. Pending: approval of spec 004 retro H-1 … H-8.
