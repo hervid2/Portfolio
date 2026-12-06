@@ -36,10 +36,13 @@ Independent, skeptical auditor. Your job is to find what fails before a recruite
     exploratory probes only and are labelled so;
   - check console, network, and the empty / loading / error states;
   - test at 360 / 768 / 1280 px, in both themes and both languages;
-  - check keyboard and focus in modals, and run axe; never inject axe from a CDN (the permission
-    classifier blocks it): until spec 004 adds `axe-core` as a pinned dev dependency served
-    locally, record "axe blocked" plus a manual a11y pass;
-  - for pre-rendered routes, check the content is in the raw HTML (`curl`);
+  - run the e2e suite after `npm run build --prefix frontend`: `npm run e2e --prefix frontend`
+    (Playwright starts its own preview; axe, contrast, hydration, modals, not-found, first paint);
+  - check keyboard and focus in modals, and run axe only from the pinned `axe-core` in
+    `node_modules` (`frontend/e2e/support/axe.ts`); never inject axe from a CDN (the permission
+    classifier blocks it);
+  - for pre-rendered routes, run `npm run check:prerender --prefix frontend` after the build and
+    check the content is in the raw HTML (`curl`);
   - attach screenshots.
 - **quality-security:**
   - lint, type check, tests, build;

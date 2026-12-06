@@ -9,7 +9,8 @@ description: Use when writing, changing or reviewing unit or component tests in 
 - Any change to `frontend/vitest.config.ts`, `api/vitest.config.ts` or `frontend/src/test/setup.ts`.
 - Writing the failing test first for a task (GENESIS §C.2) and reviewing a diff that adds tests or
   classes.
-- e2e (Playwright) is out of scope here: it is defined in spec 004.
+- e2e (Playwright) lives in `frontend/e2e/` and runs with `npm run e2e --prefix frontend` after
+  `npm run build`: `*.spec.ts` only there, helpers in `e2e/support/`, AC ids in names.
 
 ## Deterministic rules
 1. **Location and naming:**
