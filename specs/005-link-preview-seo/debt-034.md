@@ -143,8 +143,8 @@ JSON prints once):
 | Docker headed | same, with `xvfb-run -a npx playwright test … --headed` | same, `headless: false` | **40/40 pass** |
 
 The T-02 Verify on the committed file (Windows) exits 0; because `grep -q` stops reading at the
-first summary it captured only 360×640 V-1 … V-3 (12/12 pass, same sequence). The probe is not
-yet run on the CI runner (push point P-1).
+first summary it captured only 360×640 V-1 … V-3 (12/12 pass, same sequence). The CI run of the
+probe (after push point P-1) is in § Linux runs.
 
 Per variant, both viewports together (8 iterations each; ranges in ms; "frame load before Tab" =
 page `keydown Tab` − frame `load`, negative = Tab came first):
@@ -202,5 +202,88 @@ Local reading (input for T-03, not the root cause):
   passed (above).
   Why CI behaves differently in the same state is the open question for T-03.
 
+## Linux runs
+| Where | Run / command | Commit | Probe result |
+|---|---|---|---|
+| CI, draft PR #17, job `e2e` | run 47718391544 (`gh run view 47718391544 --log-failed`; traces: `gh run download 47718391544 -n playwright-report`) | `3b75af3` (merge commit `c79eaeb`) | 72 tests: 56 passed, 10 failed (the probe, on purpose), 6 skipped (the CI `test.fixme`). Probe iterations: **38/40 pass, 2 fail (both V-1)** |
+| Local Docker headless | `docker run --rm --ipc=host -v <repo>:/src:ro -v <out>:/out mcr.microsoft.com/playwright:v1.65.1-noble bash docker-probe.sh` (§ Probe local runs) | probe of `3b75af3` | 40/40 pass |
+| Local Docker headed | same with `xvfb-run -a … --headed` | same | 40/40 pass |
+
+CI run 47718391544, per variant and viewport (4 iterations each; ms):
+
+| Variant | 360×640 | 1280×720 | Enter→Tab | Tab→Shift+Tab | Frame `load` before Tab |
+|---|---|---|---|---|---|
+| V-1 as today | 3/4 (#2 failed) | 3/4 (#1 failed) | 37–69 | 8–29 | −14…24 |
+| V-2 waits (frame load, Close, stub "Play") | 4/4 | 4/4 | 50–79 | 17–34 | 7–41 |
+| V-3 full Chromium | 4/4 | 4/4 | 65–84 | 16–40 | 6–41 |
+| V-4 React-free page | 4/4 | 4/4 | 23–38 | 5–15 | 3–15 |
+| V-5 bringToFront + click | 4/4 | 4/4 | 597–1103 | 9–13 | 551–1069 |
+
+The two failing iterations (page and frame logs merged; times relative to the page's
+`keydown Tab`):
+
+| Event | 360×640 V-1 #2 | 1280×720 V-1 #1 |
+|---|---|---|
+| frame `init loading` (stub document created, not parsed) | −13 | −15 |
+| page `keydown Tab` on Close → page `focusout` Close, `window blur` | 0 | 0 |
+| frame `window focus` (no `focusin`: no control exists yet) | 0 | 0 |
+| frame `DOMContentLoaded` / `load` | +11 | +14 |
+| frame `keydown Shift`, `keydown Tab shift=true` with `active=BODY` | +16 | +22 |
+| frame `focusin` "Settings" (the stub's **last** button) | +16 | +23 |
+| page samples at 0 / 100 / 500 / 2000 ms | `IFRAME`, frame `BUTTON"Settings"` | same |
+| page `keydown` for Shift+Tab | none | none |
+
+The trace screencast of 1280×720 V-1 #1 shows the focus ring on "Settings" after Shift+Tab, as in
+the spec 004 traces (§ Evidence). In all 38 passing iterations the frame had fired `load` 3–1069 ms
+**before** Tab, Tab produced frame `focusin` "Play", and Shift+Tab from "Play" left the frame and
+gave page `focusin` Close (§ Probe local runs, same sequence).
+
 ## Root cause
-pending T-03
+**Mechanism.** When Tab moves focus into the player iframe while the frame's document exists but
+is still being parsed (after the stub navigation committed, before `DOMContentLoaded`), Chromium
+focuses the frame's document itself: the frame gets `window focus` but no control gets focus,
+because the stub's buttons are not in the DOM yet, and the frame's `activeElement` stays `BODY`.
+The next Shift+Tab is delivered to the frame (it is the focused frame), not to the page. With no
+focused element in the frame, backward sequential navigation starts from the end of the frame's
+document and lands on its **last** focusable element ("Settings"), so focus never leaves the
+frame and Close is never focused. When the document has loaded before Tab, Tab focuses the
+frame's **first** control ("Play"), and Shift+Tab from the first control leaves the frame to the
+previous element of the page, Close.
+
+**Which hypothesis held.** H-a (test timing). The test presses Tab right after
+`toBeVisible()` of the dialog, without waiting for the embedded document, and on the CI runner
+that moment falls inside the stub's ~10–15 ms parse window in about 1 of 4 iterations (V-1 2/8 on
+run 47718391544; 2/6 and 4/6 cases on run 47689943362; 0/6 on run 47687006116). The spec 004
+failing traces fit the same mechanism: in 2/6 the stub had committed just before Tab and focus
+ended on "Settings"; in the other 4/6 Shift+Tab came before the stub was in any snapshot, the
+same "frame focused before its controls exist" state (the ring was not visible in those
+screencasts, so for them the end state is inferred, not observed).
+- **H-b rejected:** full Chromium (V-3) passes 8/8 on CI. Headless shell, full Chromium and
+  headed (xvfb) all deliver Shift+Tab to the out-of-process frame and leave it when a control
+  holds focus.
+- **H-c rejected:** in the failing iterations the page received no `keydown` for Shift+Tab, so
+  the dialog's `keydown` wrap and `focusin` redirect never ran; focus moved inside the
+  cross-origin stub, which the product cannot script. Focus stayed inside the dialog (the iframe
+  is in it). The React-free page (V-4) passes 8/8 on CI; its frame happened to load 3–15 ms
+  before Tab, so it never hit the window, which supports timing rather than React as the
+  variable.
+- **H-d rejected:** V-5 (`bringToFront` + click) passes 8/8; in the failures the page lost focus
+  to the frame normally (`window blur` / frame `window focus`), so window focus was not missing.
+
+**Why Windows passes.** Locally Enter→Tab is ≥ 106 ms in the app variants (CI: 37–69 ms in V-1),
+so the stub had loaded before Tab in 119/120 local iterations. In the one local iteration where
+it had not, the stub document did not exist yet at Tab (it was created 458 ms later), so the
+iframe still held its initial empty document; Shift+Tab never reached a stub document and focus
+returned to Close. The failing state needs the narrow "document created, not parsed" window,
+which the faster CI runner hits and the local machines practically never do. It is a property of
+the test's timing, not of Linux.
+
+**Product impact.** A keyboard user cannot press Tab within ~10 ms of the dialog opening, and with
+the real YouTube player the outcome of tabbing in before the player has loaded is the same
+browser behavior on every OS: focus stays inside the dialog (in the player), and the next
+Shift+Tab moves within the player. Nothing in `useModalBehavior.ts` / `VideoModal.tsx` takes part
+in the failing sequence. The behavior AC-004-18 describes (Tab into a loaded player, Shift+Tab
+back to Close) is what the 38 passing CI iterations, V-2 8/8 on CI and the headed Linux runs
+(40/40) show.
+
+Classification: test

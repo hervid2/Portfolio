@@ -67,7 +67,7 @@ Source: `specs/005-link-preview-seo/plan.md` v1.0 (Approved, G-Plan 2026-12-06, 
   PR** `feat/005-link-preview-seo` → `main` (CL-01 (a)); CI (`frontend`, `api`, `e2e`) then runs
   on every push. D-1 = (a) (Docker Desktop already running): the probe also runs in
   `mcr.microsoft.com/playwright:v1.65.1-noble` (headed with `xvfb-run` for the A7 evidence).
-- [ ] **T-03** — Root cause. Read the probe output of the draft-PR `e2e` job (`gh run view <id>
+- [x] **T-03** — Root cause. Read the probe output of the draft-PR `e2e` job (`gh run view <id>
   --log-failed`, plus the `playwright-report` artifact traces) and the Docker run (D-1 (a))
   (`docker run --rm -v <copy>:/work -w /work/frontend mcr.microsoft.com/playwright:v1.65.1-noble
   bash -lc "npm ci && npm run build && npx playwright test e2e/debt034.probe.spec.ts"`; headed:
@@ -330,6 +330,13 @@ Source: `specs/005-link-preview-seo/plan.md` v1.0 (Approved, G-Plan 2026-12-06, 
   test or mutation (diagnostic probe, plan D-2) · format:check, lint, typecheck, test (36 files,
   416 passed), build, check:prerender (77 passed) green · e2e `--grep-invert "DEBT-034 probe"` →
   62 passed · `modals.spec.ts` untouched
+- T-03 ✅ (this commit) · CI run 47718391544 on `3b75af3` (PR #17): probe 38/40 iterations pass,
+  2 fail, both V-1 (360 #2, 1280 #1): Tab arrived 13–15 ms after the stub document was created
+  and 11–14 ms before its `DOMContentLoaded` → frame focused with `activeElement` BODY, Shift+Tab
+  delivered to the frame (no page `keydown`) moved to the stub's last button "Settings"; V-2 …
+  V-5 8/8 each; screencast confirms · Docker headless / headed 40/40 each (§ Probe local runs) ·
+  H-a held, H-b / H-c / H-d rejected · `Classification: test` · T-03 Verify → exit 0 · docs
+  only (no package touched)
 
 ## Change log
 | Date | Change | Approved by |
