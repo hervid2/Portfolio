@@ -49,7 +49,7 @@ Source: `specs/005-link-preview-seo/plan.md` v1.0 (Approved, G-Plan 2026-12-06, 
   · Verify: `f=specs/005-link-preview-seo/debt-034.md && grep -q "47689943362" $f && grep -q
   "47687006116" $f && for h in "## Environment" "## Evidence from existing traces" "##
   Hypotheses" "## Root cause"; do grep -qF "$h" $f || exit 1; done` · Depends on: —
-- [ ] **T-02** — Temporary probe `frontend/e2e/debt034.probe.spec.ts` (plan §1.6 step 2):
+- [x] **T-02** — Temporary probe `frontend/e2e/debt034.probe.spec.ts` (plan §1.6 step 2):
   `describe("DEBT-034 probe")`, viewports 360×640 and 1280×720, variants V-1 … V-5 (as today;
   wait for frame load + focus on the stub's first button; `channel: "chromium"` full Chromium;
   React-free `setContent` page with the same structure and stub route; `bringToFront` + click on
@@ -320,6 +320,16 @@ Source: `specs/005-link-preview-seo/plan.md` v1.0 (Approved, G-Plan 2026-12-06, 
   committed (4/6) or focus on the stub's last button (2/6); the same 6 cases passed on
   47687006116 → H-a supported, H-b / H-c weakened, H-d open · T-01 Verify → exit 0 · docs only
   (no package touched, so no package checks)
+- T-02 ✅ (this commit) · `frontend/e2e/debt034.probe.spec.ts`: 2 viewports × V-1 … V-5, 4
+  fresh-context iterations each, page + frame focus / key logs, samples at 0 / 100 / 500 / 2000
+  ms, deliberate failure `DEBT-034 probe summary {json}` · T-02 Verify → exit 0 · local runs
+  (D-1 (a)): Windows 40/40, Docker `mcr.microsoft.com/playwright:v1.65.1-noble` headless 40/40
+  and headed (`xvfb-run`) 40/40 iterations pass: CI failure not reproduced locally (stub loaded
+  before Tab in 119/120), results in `debt-034.md` § Probe local runs · probe fix during the
+  task: `setContent`'s `document.open()` drops listeners → `installProbeLog(force)` · no AC unit
+  test or mutation (diagnostic probe, plan D-2) · format:check, lint, typecheck, test (36 files,
+  416 passed), build, check:prerender (77 passed) green · e2e `--grep-invert "DEBT-034 probe"` →
+  62 passed · `modals.spec.ts` untouched
 
 ## Change log
 | Date | Change | Approved by |
