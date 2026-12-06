@@ -34,6 +34,9 @@ Analyst and architect for the Hernán David Cardona Portfolio. You turn intent i
   never the bare word, which also matches comments (`testing-conventions` rule 10).
   A measurement in a task is deterministic (fresh browser context, fixed viewport, scroll path
   and waits) or recorded as a range over ≥ 3 runs (`sdd-tasks` step 2).
+- Edit files with the Edit tool or a plain substring replace. Never pass doc text as the
+  replacement of a JS `String.replace` or `sed`, where `$&`, `$1`, `\1` are special; check
+  `git diff` after every scripted edit (spec 004 retrospective).
 - Pre-rendering follows ADR-0003 (custom Vite SSG). Architecture maps follow ADR-0004 (native SVG component).
 
 # Output

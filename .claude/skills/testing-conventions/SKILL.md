@@ -112,6 +112,9 @@ description: Use when writing, changing or reviewing unit or component tests in 
     - Revert a mutation by the inverse edit, or with `git checkout -- <file>` only if
       `git status --porcelain <file>` was empty before the mutation; never on a file with
       uncommitted changes (spec 003, plan §6.3).
+12. **Measurements run on a quiet machine.** No full test suite, build or e2e run while another
+    agent measures (timings, Lighthouse, timeouts). A measurement states that the machine was
+    otherwise idle, or is recorded as a range over ≥ 3 runs (spec 004, QS-01).
 
 ## Correct examples
 ```ts

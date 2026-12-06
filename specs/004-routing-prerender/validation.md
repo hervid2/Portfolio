@@ -413,8 +413,10 @@ after merge: DEBT-031 … DEBT-034 (DEBT-034 in spec 005).
 - Production verification (option A) gave strong AC-004-08 evidence: status codes, raw HTML,
   `noindex` and a browser pass at 360 / 1280.
 
-**Harness improvements: PROPOSED (pending Hernán's approval; not applied)**
-| # | File | Change (status: PROPOSED 2026-12-06) |
+**Harness improvements: APPLIED 2026-12-06 (approved by Hernán)** in commit
+`chore(harness): apply spec 004 retrospective improvements [004]` on `chore/004-closeout`; Claude
+Code adapters regenerated with `node .harness/sync-claude-code.mjs`.
+| # | File | Change (status: APPLIED 2026-12-06, approved by Hernán) |
 |---|---|---|
 | H-1 | `.harness/commands/sdd-validate.md` (e2e focus) and `.harness/agents/coordinator.md` (Procedure 2) | Before a consolidated APPROVED, the e2e suite must pass on Linux: push the feature branch (with Hernán's approval) and wait for the CI `e2e` job with `gh pr checks --watch`, or run it in a Linux container; Windows-only local e2e is not enough |
 | H-2 | `.harness/agents/implementer.md` (Rules) | Never `git commit --amend`, even unpushed; every fix or evidence update is a new commit with the same task id |

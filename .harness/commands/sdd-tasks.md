@@ -15,6 +15,8 @@ Spec: $ARGUMENTS
    - Every measurement in a task is deterministic (fresh browser context, fixed viewport, fixed
      scroll path and waits) or is recorded as a range over ≥ 3 runs. Counts affected by
      replaying animations (`once: false`) state the scroll path (spec 003, DEBT-010: 54 vs 18).
+   - A thin-headroom baseline (< 5 %, flagged in the plan) gets a task that re-measures it after
+     the change; a layout task at 360 px checks it with a wide fallback font (spec 004, DEBT-033).
    - Browser evidence for an AC that names the built site runs on
      `npm run build --prefix frontend && npm run preview --prefix frontend`, never
      `npm run dev`. The dev server is only for probes labelled "exploratory".
