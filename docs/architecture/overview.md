@@ -67,13 +67,17 @@ The script name stays `build`, so the Vercel build command is unchanged.
 
 **Route table.** `frontend/src/data/routes.ts` exports `ROUTES` (`AppRoute`: `id`, `path`,
 `outputFile`): `home` → `/` → `index.html`, `notFound` → `null` (any path not in the table) →
-`404.html`. The id → component map is `ROUTE_COMPONENTS` in `frontend/src/routeComponents.tsx`
-(`home: App`, `notFound: NotFoundPage`), kept apart so the content check can import the table
-without React. A new route is one entry in each file; the pipeline does not change.
+`404.html`. Since spec 005 `AppRoute` is a union on `path`: a `ShareableRoute` (`path` set) also
+carries `preview` (Open Graph image path and alt text); an `UnlistedRoute` (`path: null`) has no
+preview; `isShareableRoute` narrows. The id → component map is `ROUTE_COMPONENTS` in
+`frontend/src/routeComponents.tsx` (`home: App`, `notFound: NotFoundPage`), kept apart so the
+content check can import the table without React. A new route is one entry in each file; the
+pipeline does not change.
 
 **Server entry.** `frontend/src/entry-server.tsx`:
 - `renderRoute(routeId)` wraps the page in `HelmetProvider` (with a context) and
-  `LanguageProvider`, and returns `{ html, head }` (`head` = Helmet title + meta).
+  `LanguageProvider`, and returns `{ html, head }` (`head` = Helmet title + meta + link; the
+  link output carries the canonical, spec 005).
 - `renderElementToHtml(element, routeId)` uses `renderToPipeableStream` and pipes into a
   collecting `Writable` only in `onAllReady`, so the three `lazy()` sections are in the
   markup, never the Suspense fallback. Both `onShellError` and `onError` reject: an error
@@ -95,9 +99,29 @@ false, footer year = build year; stored preferences are applied in mount effects
 inline script in `frontend/index.html` adds `theme-light` before first paint. The hero `h1` has
 no motion, so the server HTML carries no `opacity: 0` on it.
 
-**Not-found page.** `frontend/src/NotFoundPage.tsx` (FR-023, UI-09): Helmet title, description
-and `robots noindex`, the minimal navbar, a link home, the footer. Vercel serves `dist/404.html`
-with status 404 for unmatched paths by default (no `vercel.json`).
+**Head metadata (spec 005, FR-020).** `App.tsx` and `NotFoundPage.tsx` render
+`<RouteHead routeId>` (`frontend/src/components/layout/RouteHead.tsx`) instead of their own
+`<Helmet>` block. It writes `<title>` and the meta description from `AppDictionary.head` in the
+active language (EN in the pre-rendered HTML; the client switches them with the language). For
+a shareable route it also writes, always in EN and with absolute URLs built from `SITE_ORIGIN`
+(`frontend/src/data/linkPreview.ts`), never from `window.location`: `<link rel="canonical">`
+(emitted through `helmet.link`), the `og:*` tags (`property`) and `twitter:card` (`name`). The
+not-found route gets `robots noindex` and no preview tag. Helmet marks every tag `data-rh`, so
+the client takes them over at hydration without duplicates. The content check and
+`frontend/e2e/linkPreview.spec.ts` verify the tags.
+
+**Open Graph image.** `frontend/public/og-image.png` (1200×630, served at `/og-image.png`) is
+committed, not built. `npm run og:image --prefix frontend` (a manual script, like
+`check:cv-links`; not part of `npm test` or the build) runs `frontend/src/og/renderOgImage.og.ts`
+through `vitest.og.config.ts`: it builds the HTML of `frontend/src/og/ogImageTemplate.ts` with
+the theme colors read from `src/styles/index.css`, screenshots it with Playwright's Chromium into
+that file and writes three approval renders to `frontend/test-results/og-approval/`. Re-render
+only on a machine matching `OG_RENDER_ENV`; Hernán approves the renders before the image is
+committed.
+
+**Not-found page.** `frontend/src/NotFoundPage.tsx` (FR-023, UI-09): `RouteHead` title,
+description and `robots noindex`, the minimal navbar, a link home, the footer. Vercel serves
+`dist/404.html` with status 404 for unmatched paths by default (no `vercel.json`).
 
 **Preview parity.** `notFoundPreviewPlugin()` in `frontend/vite.config.ts` registers only a
 `configurePreviewServer` middleware: an HTML `GET` / `HEAD` for a path other than `/` with no

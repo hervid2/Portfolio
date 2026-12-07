@@ -74,4 +74,5 @@ flowchart LR
   - FlyWorkFlow Archify JSON: <https://github.com/hervid2/flyworkflowapp/tree/main/docs/architecture>
   - Slicing Edge map: <https://hervid2.github.io/Slicing-edge-e-commerce/architecture/>
   - Sushi Burrito Web: <https://hervid2.github.io/SushiBurritoFinal/>
-- Open Graph image: to be designed in spec 005 (1200×630, dark/cyan).
+- Open Graph image (`og:image`): 1200×630, dark/cyan, rendered by `npm run og:image --prefix
+  frontend` (spec 005) into `frontend/public/og-image.png`; served at `/og-image.png`.

@@ -240,7 +240,7 @@ Source: `specs/005-link-preview-seo/plan.md` v1.0 (Approved, G-Plan 2026-12-06, 
   `specs/005-link-preview-seo/tasks.md` · Verify: `npm run build --prefix frontend && npm run e2e
   --prefix frontend -- e2e/linkPreview.spec.ts && npm run e2e --prefix frontend -- --grep-invert
   "DEBT-034 probe"` · Depends on: T-11
-- [ ] **T-13** [P] — Docs (plan §1.7, D-5): `docs/glossary.md` rows *Head metadata*
+- [x] **T-13** [P] — Docs (plan §1.7, D-5): `docs/glossary.md` rows *Head metadata*
   (`RouteHead`, `AppDictionary.head`), *Open Graph image* (`OG_IMAGE_PATH`, `og:image`),
   *Shareable route* (`ShareableRoute`, `path !== null`); `docs/requirements/functional.md` FR-020
   `Priority: Should`; `docs/discovery/brief.md` PO-10 moved under **Should**;
@@ -459,6 +459,20 @@ Source: `specs/005-link-preview-seo/plan.md` v1.0 (Approved, G-Plan 2026-12-06, 
   format:check, lint, typecheck, test (41 files, 457 passed, no intermittent failure), build,
   check:prerender (89 passed) green · no browser check: test file only, nothing rendered changed
   · no preview left running (Playwright `webServer`; ports 4173 / 5173 free after the run)
+- T-13 ✅ (this commit) · `docs/glossary.md`: rows *Shareable route* (`ShareableRoute`, `path
+  !== null`, `isShareableRoute`), *Head metadata* (`RouteHead`, `AppDictionary.head`), *Open
+  Graph image* (`OG_IMAGE_PATH`, `og:image`, `npm run og:image`), text from spec §6 ·
+  `functional.md` FR-020 Priority Should (was Could, OQ-005-09 (a)); its Status stays
+  "Approved": plan §1.7 says "+ status", but no FR moves to Implemented before G-Merge (FR-012 /
+  FR-023 of spec 004 are still "Approved"), so the status update is left to the close-out ·
+  `brief.md` PO-10 moved under **Should**, Could now "None today" · `ui-brief.md` §8 OG image
+  line → 1200×630, dark/cyan, `npm run og:image` (spec 005), `/og-image.png` ·
+  `overview.md` pre-render section: route-table union, `head` = title + meta + link (canonical),
+  new paragraphs *Head metadata* (`RouteHead`, EN preview tags on `SITE_ORIGIN`, `helmet.link`,
+  `data-rh` takeover) and *Open Graph image* (manual script, approval renders,
+  `OG_RENDER_ENV`), not-found paragraph now names `RouteHead` · T-13 Verify → exit 0 · added
+  prose lines ≤ 100 chars (glossary rows follow the existing one-line table style) · docs only
+  (no package touched, so no package checks)
 
 ## Change log
 | Date | Change | Approved by |

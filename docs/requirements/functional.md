@@ -183,7 +183,7 @@
 
 ## FR-020 — Link preview metadata
 - **Actor(s):** Link unfurler
-- **Priority:** Could
+- **Priority:** Should (was Could; aligned with the roadmap by spec 005, OQ-005-09 (a), 2026-12-06)
 - **Requirement:** The system shall serve for each public route a specific meta description, `og:title`, `og:description`, `og:image` (1200×630), `og:url` and `twitter:card`.
 - **Related rules:** —
 - **Acceptance criteria (summary):** Tags present in pre-rendered HTML; preview renders in a validator.
