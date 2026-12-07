@@ -502,6 +502,20 @@ Source: `specs/005-link-preview-seo/plan.md` v1.0 (Approved, G-Plan 2026-12-06, 
   AC-005-10 … AC-005-14 next to AC-004-18, and AC-005-17; NFR-001 adds AC-005-15; NFR-002 adds
   AC-005-16; FR-012 row notes "AC-004-30 home copy superseded by AC-005-02" · T-15 Verify → exit
   0 · docs only (no package touched, so no package checks)
+- T-16 local part ✅ (this commit; the box stays open until P-3) · on `ed95d32`: format:check,
+  lint, typecheck green; `npm test` 41 files, 457 passed (61.6 s, no intermittent failure, one
+  run); build green; check:prerender 89 passed (incl. AC-005-16 bundle budget); full e2e `npm
+  run e2e --prefix frontend` (no grep filter) → 67 passed, 0 failed / skipped / flaky (6.1 min);
+  AC-005-11 grep `grep -rnE "\.(fixme|skip)\(|process\.env\.CI" frontend/e2e` → no match,
+  `retries: 0,` at `playwright.config.ts:12`; `git diff --stat main -- frontend/package-lock.json
+  api` → empty (no dependency, no `api/` change: no api checks or droplet deploy needed;
+  `frontend/package.json` differs only by the `og:image` script) · T-16 Verify (local) → exit 0
+  · browser check (Playwright 1.65.1 script on a manual preview, PID 11216 stopped, port 4173
+  free): `/` and `/does-not-exist` × 360 / 1280 px × EN / ES × dark / light (16 loads): no page
+  error, no horizontal scroll, `theme-light` as stored, title per language (H-01 EN / ES,
+  NF-01 EN / ES), `/` one canonical + 10 `og:*`, `/does-not-exist` `noindex` and no preview tag;
+  screenshots checked (360 ES light, 1280 EN dark) · pending: **P-3** push by the coordinator
+  and CI `frontend`, `api`, `e2e` green on the PR (Linux)
 
 ## Change log
 | Date | Change | Approved by |
