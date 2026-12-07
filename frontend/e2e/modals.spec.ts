@@ -29,6 +29,9 @@ const PLAYER_STUB_HTML =
   "<!doctype html><html><head><title>player stub</title></head><body>" +
   '<button type="button">Play</button><button type="button">Settings</button></body></html>';
 
+/** Accessible name of the stub's first focusable control. */
+const PLAYER_STUB_FIRST_CONTROL = "Play";
+
 /** Safety cap for the Tab presses of one full cycle through a dialog. */
 const MAX_CYCLE_PRESSES = 12;
 
@@ -104,6 +107,26 @@ async function focusIsInDialog(page: Page): Promise<boolean> {
  */
 async function focusIsInPlayer(page: Page): Promise<boolean> {
   return page.evaluate(() => document.activeElement?.tagName === "IFRAME");
+}
+
+/**
+ * Waits until the video dialog is ready for keyboard tests: Close holds focus and the player
+ * document has been parsed (its first control exists). Tab pressed while the embedded document
+ * is still loading focuses the frame with no control in it, and the next Shift+Tab then moves to
+ * the frame's last control instead of leaving it (DEBT-034 root cause, spec 005 debt-034.md).
+ *
+ * @param dialog - The open video dialog.
+ * @param closeButton - Its Close button.
+ * @returns The player's first control, inside the frame.
+ */
+async function waitForPlayerReady(dialog: Locator, closeButton: Locator): Promise<Locator> {
+  await expect(closeButton).toBeFocused();
+  const playerControl = dialog
+    .locator("iframe")
+    .contentFrame()
+    .getByRole("button", { name: PLAYER_STUB_FIRST_CONTROL, exact: true });
+  await expect(playerControl, "player document loaded").toBeAttached();
+  return playerControl;
 }
 
 /**
@@ -233,18 +256,15 @@ for (const viewport of VIEWPORTS) {
       test(`AC-004-18 Tab into the player, Shift+Tab back to Close, ${method} closes`, async ({
         page
       }) => {
-        test.fixme(
-          !!process.env.CI,
-          "DEBT-034: on the Linux CI runner Shift+Tab from the stubbed player iframe does not " +
-            "return focus to Close; skipped on CI only (T-25a), root cause in spec 005"
-        );
         await openHome(page, "en");
         const trigger = await findTrigger(page, portfolio.watchDemo);
         const dialog = await openByKeyboard(page, trigger);
         const closeButton = dialog.getByRole("button", { name: common.close, exact: true });
+        const playerControl = await waitForPlayerReady(dialog, closeButton);
 
         await page.keyboard.press("Tab");
         expect(await focusIsInPlayer(page), "Tab from Close enters the player").toBe(true);
+        await expect(playerControl, "Tab lands on the player's first control").toBeFocused();
         await page.keyboard.press("Shift+Tab");
         await expect(closeButton, "Shift+Tab from the player returns to Close").toBeFocused();
         await closeWith(page, dialog, method, common.close);

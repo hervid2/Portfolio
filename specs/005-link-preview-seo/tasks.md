@@ -78,7 +78,7 @@ Source: `specs/005-link-preview-seo/plan.md` v1.0 (Approved, G-Plan 2026-12-06, 
   `specs/005-link-preview-seo/tasks.md` · Verify: `f=specs/005-link-preview-seo/debt-034.md &&
   grep -q "## Linux runs" $f && grep -qE "^Classification: (product|test)$" $f && ! grep -q
   "pending T-03" $f` · Depends on: T-02, P-1
-- [ ] **T-04** — Fix by classification and lift the exception (one fix attempt = one cycle; max
+- [x] **T-04** — Fix by classification and lift the exception (one fix attempt = one cycle; max
   3, then the spec §2 O-B stall rule). Product: fix in `useModalBehavior.ts` and/or
   `VideoModal.tsx`; the red-first test and the mutation (revert of the fix) run on Linux (CI on
   the draft PR or the container), recorded in `debt-034.md` with run id or command. Test: fix
@@ -337,6 +337,14 @@ Source: `specs/005-link-preview-seo/plan.md` v1.0 (Approved, G-Plan 2026-12-06, 
   V-5 8/8 each; screencast confirms · Docker headless / headed 40/40 each (§ Probe local runs) ·
   H-a held, H-b / H-c / H-d rejected · `Classification: test` · T-03 Verify → exit 0 · docs
   only (no package touched)
+- T-04 ✅ (this commit) · classification test (A7), cycle 1/3: `modals.spec.ts` helper
+  `waitForPlayerReady` (Close focused + stub "Play" attached in the frame) before Tab in the 6
+  cases, new assertion "Play" focused after Tab, all existing assertions kept; 6 CI `test.fixme`
+  removed; probe deleted · T-04 Verify → exit 0 (grep empty, `retries: 0,` at config line 12,
+  probe gone, `CI=` modals 22 passed, `CI=1` modals 22 passed) · mutation: `test.fixme` re-added
+  → AC-005-11 grep printed `modals.spec.ts:259`; inverse edit → empty · format:check, lint,
+  typecheck, test (36 files, 416 passed), build, check:prerender (77 passed) green · full e2e →
+  62 passed · Linux runs pending T-05 (P-2)
 
 ## Change log
 | Date | Change | Approved by |

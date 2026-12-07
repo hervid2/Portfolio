@@ -287,3 +287,27 @@ back to Close) is what the 38 passing CI iterations, V-2 8/8 on CI and the heade
 (40/40) show.
 
 Classification: test
+
+## Fix (T-04)
+Test fix (A7), cycle 1/3. `frontend/e2e/modals.spec.ts`:
+- New helper `waitForPlayerReady(dialog, closeButton)`: waits for Close to hold focus, then for
+  the stub's first control ("Play") to be attached inside the player frame
+  (`dialog.locator("iframe").contentFrame()`), i.e. the embedded document has been parsed. The
+  6 "Tab into the player, Shift+Tab back to Close, {Esc | close button | backdrop} closes" cases
+  call it before Tab. This is the V-2 precondition (8/8 on CI run 47718391544).
+- New assertion after Tab: "Play" (the player's first control) is focused. It states the
+  precondition the root cause depends on.
+- Every existing assertion is kept: Tab from Close enters the player (`IFRAME` is the page's
+  active element), Shift+Tab focuses Close (`toBeFocused`), the close method removes the dialog
+  and returns focus to the trigger.
+- The 6 `test.fixme(!!process.env.CI, …)` are removed; `frontend/e2e/debt034.probe.spec.ts` is
+  deleted. `playwright.config.ts` (`retries: 0`), `useModalBehavior.ts`, `VideoModal.tsx` and
+  `e2e/support/*` are unchanged.
+
+Local evidence (Windows, 2026-12-06): AC-005-11 grep prints nothing; `CI= npm run e2e --prefix
+frontend -- e2e/modals.spec.ts` → 22 passed and `CI=1 …` → 22 passed (the 6 cases run, none
+skipped); full `npm run e2e --prefix frontend` → 62 passed. Mutation: one
+`test.fixme(!!process.env.CI, "mutation")` re-added → the AC-005-11 grep printed
+`frontend/e2e/modals.spec.ts:259`; reverted by the inverse edit → grep empty. Linux acceptance
+(3 consecutive green CI `e2e` runs, AC-005-12) and the Linux evidence (AC-005-13) are T-05,
+after push point P-2.
