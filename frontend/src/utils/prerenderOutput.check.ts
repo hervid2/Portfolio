@@ -11,7 +11,16 @@ import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
 import { HERO_NAME } from "@/components/sections/HeroIntro";
-import { ROUTES, type AppRoute } from "@/data/routes";
+import {
+  OG_IMAGE_HEIGHT,
+  OG_IMAGE_WIDTH,
+  OG_LOCALE,
+  OG_TYPE,
+  SITE_ORIGIN,
+  TWITTER_CARD,
+  toAbsoluteUrl
+} from "@/data/linkPreview";
+import { ROUTES, isShareableRoute, type ShareableRoute } from "@/data/routes";
 import { enDictionary } from "@/i18n/en";
 import { collapseWhitespace, extractRootText, getPrimaryText } from "@/utils/prerenderContent";
 
@@ -19,6 +28,7 @@ import { collapseWhitespace, extractRootText, getPrimaryText } from "@/utils/pre
 const FRONTEND_DIR = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const DIST_DIR = `${resolve(FRONTEND_DIR, "dist")}/`;
 const SOURCE_INDEX = resolve(FRONTEND_DIR, "index.html");
+const SOURCE_APP = resolve(FRONTEND_DIR, "src/App.tsx");
 
 /** NFR-002 budget: spec 000 baseline 96.62 kB gzip + 10 %, in bytes (Vite's kB = 1000 B). */
 const INITIAL_JS_BUDGET_BYTES = 106_280;
@@ -26,14 +36,19 @@ const INITIAL_JS_BUDGET_BYTES = 106_280;
 /** The lazy section chunks that must stay out of the initial load (AC-004-16). */
 const LAZY_SECTIONS = ["PortfolioSection", "AboutSection", "ContactSection"] as const;
 
-/** Expected head copy per route (AC-004-30). */
-const EXPECTED_HEAD: Record<AppRoute["id"], { title: string; description: string }> = {
-  home: enDictionary.head.home,
-  notFound: {
-    title: enDictionary.head.notFound.title,
-    description: enDictionary.notFound.message
-  }
-};
+/**
+ * Expected head copy per route (AC-004-30): the same dictionary entry `RouteHead` reads, so
+ * the check holds no copy literal (AC-005-06, C-05).
+ */
+const EXPECTED_HEAD = enDictionary.head;
+
+/** Selectors of the link-preview tags a non-shareable page must not have (AC-005-04). */
+const PREVIEW_TAG_SELECTORS = [
+  'meta[property^="og:"]',
+  'meta[name^="og:"]',
+  'meta[name^="twitter:"]',
+  'link[rel="canonical"]'
+] as const;
 
 /**
  * Markup React streams for a Suspense boundary that was not resolved when the HTML was written
@@ -219,7 +234,7 @@ describe("AC-004-30 one title and one meta description per file", () => {
   });
 });
 
-describe("AC-004-16 initial JS budget and lazy chunks", () => {
+describe("AC-004-16 / AC-005-16 initial JS budget and lazy chunks", () => {
   it("AC-004-16 initial JS referenced by dist/index.html is < 106.28 kB gzip", () => {
     const scripts = getInitialScripts(parseHtml(readDist("index.html")));
     expect(scripts.length).toBeGreaterThan(0);
@@ -236,6 +251,105 @@ describe("AC-004-16 initial JS budget and lazy chunks", () => {
       const chunks = readdirSync(`${DIST_DIR}assets`).filter((file) => pattern.test(file));
       expect(chunks).toHaveLength(1);
       expect(readDist("index.html")).not.toContain(chunks[0]);
+    });
+  }
+});
+
+/**
+ * Builds the expected `og:*` values of a shareable route (AC-005-02): EN copy, absolute URLs.
+ *
+ * @param route - The shareable route.
+ * @returns Property → expected content.
+ */
+function expectedOpenGraph(route: ShareableRoute): Record<string, string> {
+  return {
+    "og:title": EXPECTED_HEAD[route.id].title,
+    "og:description": EXPECTED_HEAD[route.id].description,
+    "og:url": toAbsoluteUrl(route.path),
+    "og:type": OG_TYPE,
+    "og:site_name": HERO_NAME,
+    "og:locale": OG_LOCALE,
+    "og:image": toAbsoluteUrl(route.preview.imagePath),
+    "og:image:alt": route.preview.imageAlt,
+    "og:image:width": String(OG_IMAGE_WIDTH),
+    "og:image:height": String(OG_IMAGE_HEIGHT)
+  };
+}
+
+/**
+ * Reads the `content` of every tag of a page that matches a selector.
+ *
+ * @param page - Parsed page.
+ * @param selector - CSS selector.
+ * @returns The content values, in document order.
+ */
+function contentsOf(page: Document, selector: string): Array<string | null> {
+  return [...page.querySelectorAll(selector)].map((tag) => tag.getAttribute("content"));
+}
+
+describe("AC-005-02 link-preview tags in the built HTML of each shareable route", () => {
+  for (const route of ROUTES.filter(isShareableRoute)) {
+    it(`AC-005-02 ${route.id}: one meta property per og tag, with the EN values`, () => {
+      const page = parseHtml(readDist(route.outputFile));
+      for (const [property, content] of Object.entries(expectedOpenGraph(route))) {
+        expect(contentsOf(page, `meta[property="${property}"]`), property).toEqual([content]);
+      }
+      expect(page.querySelectorAll('meta[name^="og:"]')).toHaveLength(0);
+    });
+
+    it(`AC-005-02 ${route.id}: canonical and og URLs are absolute on the site origin`, () => {
+      const page = parseHtml(readDist(route.outputFile));
+      const canonical = [...page.querySelectorAll('link[rel="canonical"]')];
+      expect(canonical.map((link) => link.getAttribute("href"))).toEqual([
+        toAbsoluteUrl(route.path)
+      ]);
+      for (const property of ["og:url", "og:image"]) {
+        const [url] = contentsOf(page, `meta[property="${property}"]`);
+        expect(url?.startsWith(`${SITE_ORIGIN}/`), property).toBe(true);
+      }
+    });
+
+    it(`AC-005-02 ${route.id}: one twitter:card, no twitter:site / creator, no noindex`, () => {
+      const page = parseHtml(readDist(route.outputFile));
+      const twitter = [...page.querySelectorAll('meta[name^="twitter:"]')];
+      expect(twitter.map((tag) => tag.getAttribute("name"))).toEqual(["twitter:card"]);
+      expect(contentsOf(page, 'meta[name="twitter:card"]')).toEqual([TWITTER_CARD]);
+      expect(page.querySelectorAll('meta[property^="twitter:"]')).toHaveLength(0);
+      expect(readRobots(route.outputFile).some((value) => value.includes("noindex"))).toBe(false);
+    });
+  }
+});
+
+describe("AC-005-04 no link-preview tag in dist/404.html", () => {
+  for (const selector of PREVIEW_TAG_SELECTORS) {
+    it(`AC-005-04 404.html matches no ${selector}`, () => {
+      expect(parseHtml(readDist("404.html")).querySelectorAll(selector)).toHaveLength(0);
+    });
+  }
+});
+
+describe("AC-005-06 head copy has one source", () => {
+  it("AC-005-06 the expected head copy is the enDictionary.head object itself", () => {
+    expect(EXPECTED_HEAD).toBe(enDictionary.head);
+  });
+
+  it("AC-005-06 src/App.tsx has no <title> and no meta description literal", () => {
+    const source = readFileSync(SOURCE_APP, "utf8");
+    expect(source).not.toMatch(/<title\b/);
+    expect(source).not.toMatch(/name=["']description["']/);
+  });
+});
+
+describe("AC-005-09 the static head is neither duplicated nor dropped", () => {
+  const favicon = parseHtml(readFileSync(SOURCE_INDEX, "utf8")).querySelector('link[rel="icon"]');
+
+  for (const route of ROUTES) {
+    it(`AC-005-09 ${route.id}: one charset, one viewport and the favicon link`, () => {
+      const page = parseHtml(readDist(route.outputFile));
+      expect(page.querySelectorAll("meta[charset]")).toHaveLength(1);
+      expect(page.querySelectorAll('meta[name="viewport"]')).toHaveLength(1);
+      const icons = [...page.querySelectorAll('link[rel="icon"]')];
+      expect(icons.map((icon) => icon.outerHTML)).toEqual([favicon?.outerHTML]);
     });
   }
 });

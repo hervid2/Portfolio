@@ -182,7 +182,7 @@ Source: `specs/005-link-preview-seo/plan.md` v1.0 (Approved, G-Plan 2026-12-06, 
   (otherwise unused: lint / typecheck fail). T-09 does the rest of that file. Committed with
   T-08 · Files: `frontend/src/utils/prerenderOutput.check.ts`, `specs/005-link-preview-seo/tasks.md`
   · Depends on: T-08
-- [ ] **T-09** — Content check (plan §1.3): `EXPECTED_HEAD` from `enDictionary.head` (AC-004-30
+- [x] **T-09** — Content check (plan §1.3): `EXPECTED_HEAD` from `enDictionary.head` (AC-004-30
   home literals removed, CL-15); new describes AC-005-02 (`dist/index.html`: exactly one of each
   tag with `property` for `og:*` and `name` for `twitter:card`, values, absolute URLs on
   `SITE_ORIGIN`, no `twitter:site` / `twitter:creator` / `noindex`), AC-005-04 (`dist/404.html`
@@ -398,6 +398,20 @@ Source: `specs/005-link-preview-seo/plan.md` v1.0 (Approved, G-Plan 2026-12-06, 
   `colorScheme` dark and light (head-only change, theme irrelevant): title / description follow
   the language (H-01 / H-02), `og:title` stays EN, one canonical, `scrollWidth` = viewport;
   `/does-not-exist` title NF-01
+- T-09 ✅ (this commit) · `EXPECTED_HEAD = enDictionary.head`; new describes AC-005-02 (per
+  shareable route: 10 `og:*` by `property` with values, no `meta[name^="og:"]`, canonical and
+  `og:url` / `og:image` on `SITE_ORIGIN`, only `twitter:card`, no `noindex`), AC-005-04 (4
+  selectors on `404.html`), AC-005-06 (`EXPECTED_HEAD` is `enDictionary.head`; `App.tsx` has no
+  `<title` / `name="description"`), AC-005-09 (one charset, one viewport, the source favicon link,
+  both files); AC-004-16 describe also labelled AC-005-16 · no red-first run: the tests check
+  output T-08 already ships, so each new AC test is proven by a mutation (build +
+  check:prerender, each reverted, file identical after): P1 `og:title` on `notFound` → AC-005-04
+  `meta[property^="og:"]` red; P2 `twitter:site` on home → AC-005-02 twitter red; P3 Helmet
+  `<meta charSet>` → AC-005-09 red (both routes); P4 `EXPECTED_HEAD = { ...enDictionary.head }` →
+  AC-005-06 identity red; P5 `<title>` in a JSX comment of `App.tsx` → AC-005-06 source red ·
+  T-09 Verify → exit 0 (check:prerender 88 passed, no "Full-stack" / "modern web solutions",
+  `AC-005-0[2469]` count 14) · format:check, lint, typecheck, test (39 files, 444 passed), build
+  green · full e2e → 62 passed · no browser check: check-file change only, nothing rendered
 
 ## Change log
 | Date | Change | Approved by |
