@@ -65,6 +65,16 @@ describe("AC-005-07 the image text is the BR-006 copy from data", () => {
     expect(html).not.toContain("Full-stack");
     expect(OG_IMAGE_LINES.filter((line) => line.includes("Full-stack"))).toEqual([]);
   });
+
+  it("AC-005-07 a line with <, > or & is drawn as escaped text, not markup", () => {
+    const escaped = buildOgImageHtml({
+      lines: ["<b>&</b>", "role", "stack", "market"],
+      colors: readThemeColors(FIXTURE_CSS),
+      fontFamily: OG_IMAGE_FONT
+    });
+    expect(escaped).toContain('<p class="name">&lt;b&gt;&amp;&lt;/b&gt;</p>');
+    expect(escaped).not.toContain("<b>");
+  });
 });
 
 describe("CL-18 the template writes no color of its own", () => {

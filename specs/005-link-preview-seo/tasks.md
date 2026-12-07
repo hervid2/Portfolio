@@ -286,6 +286,12 @@ Source: `specs/005-link-preview-seo/plan.md` v1.0 (Approved, G-Plan 2026-12-06, 
   frontend && npm test --prefix frontend && npm run build --prefix frontend && npm run
   check:prerender --prefix frontend && npm run e2e --prefix frontend && test -z "$(git diff
   --stat main -- frontend/package-lock.json api)"` · Depends on: T-15
+- [x] **T-16a** — Validation cycle 1: QS-01, QS-03, QS-04 test fixes, approved by Hernán
+  2026-12-07, option (a). QS-02 deferred (it touches `frontend/vitest.config.ts`, outside the
+  plan) · AC: AC-005-03, AC-005-06, AC-005-07 · Files:
+  `frontend/src/utils/imageHeader.test.ts`, `frontend/src/og/ogImageTemplate.test.ts`,
+  `frontend/src/utils/prerenderOutput.check.ts`, `specs/005-link-preview-seo/tasks.md` (test
+  files only, no product code) · Verify: the five commands + `check:prerender` · Depends on: T-16
 
 ## Phase C — after merge (last G-Merge item; evidence in `validation.md` via a close-out PR)
 - [ ] **T-17** — Production checks (spec §2, CL-13): after the Vercel deployment of `main`,
@@ -520,6 +526,24 @@ Source: `specs/005-link-preview-seo/plan.md` v1.0 (Approved, G-Plan 2026-12-06, 
   PR #17; Linux CI run 47744040622 green: `e2e` job 146381632562 → 67 passed; `frontend` job
   146381632981 → 457 unit tests passed, check:prerender 89 passed; `api` passed (AC-005-17,
   AC-005-19)
+- T-16a ✅ (this commit) · QS-01 `imageHeader.test.ts` +5 cases (JPEG cut at 28 bytes, FF fill
+  byte, PNG first chunk not IHDR, non-FF byte at a marker, no frame header); QS-04
+  `ogImageTemplate.test.ts` +1 case (`<b>&</b>` → `&lt;b&gt;&amp;&lt;/b&gt;`); QS-03
+  `prerenderOutput.check.ts`: tautological `EXPECTED_HEAD` test replaced by the source check
+  on `src/NotFoundPage.tsx` (no `<title`, no `name="description"`), looped with `src/App.tsx`
+  · mutations, each reverted by the inverse edit and byte-compared to HEAD with `cmp`:
+  M1 `imageHeader.ts` `offset + 9` → `offset + 8` → killed (28-byte case); M4 fill-byte skip
+  removed → killed (fill case); M5 IHDR check removed → killed (IHDR case); M6 non-0xFF guard
+  removed → killed (non-FF case); M15 `escapeHtml` removed (`ogImageTemplate.ts:92` and
+  `:127`; the brief's :187-189 / :222 do not exist in the 139-line file) → killed (escape
+  case); QS-03 `{/* <title>mutation</title> */}` in `NotFoundPage.tsx` + rebuild →
+  check:prerender 1 failed / 88 passed, exit 1 → killed · checks: format:check, lint,
+  typecheck, build exit 0; check:prerender 89 passed; `npm test` 463 tests (457 + 6): 462
+  passed, 1 timed out at 5000 ms (`AboutSection.test.tsx` AC-003-08, twice) under load (user
+  Chrome open, CPU 30 % idle); the same suite on HEAD with the changes stashed also timed out
+  1 test (`NotFoundPage.test.tsx` AC-004-10), so the timeout comes from load, not from this
+  change (QS-02 territory, deferred); the timed-out and changed files pass alone (4 files, 23
+  passed)
 
 ## Change log
 | Date | Change | Approved by |
@@ -529,3 +553,4 @@ Source: `specs/005-link-preview-seo/plan.md` v1.0 (Approved, G-Plan 2026-12-06, 
 | 2026-12-07 | T-07a: `frontend/src/i18n/dictionaries.test.ts` added outside the plan (AC-004-07 pins `head.notFound.title`) | Hernán (2026-12-07, "si, apruebo T-07a") |
 | 2026-12-07 | T-08a: home entry of `EXPECTED_HEAD` in `prerenderOutput.check.ts` moved into the T-08 commit | Hernán (2026-12-07, "si, apruebo T-08a") |
 | 2026-12-07 | T-11 gate: three Open Graph image renders approved | Hernán (2026-12-07, "si, apruebo la imagen") |
+| 2026-12-07 | T-16a: validation cycle 1, QS-01 / QS-03 / QS-04 test fixes; QS-02 deferred | Hernán (2026-12-07, option (a)) |

@@ -83,4 +83,31 @@ describe("AC-005-03 readImageHeader reads the format and size by hand", () => {
     expect(readImageHeader(pngHeader(1200, 630).slice(0, 20))).toBeNull();
     expect(readImageHeader(jpegHeader(0xc0, 1200, 630).slice(0, 24))).toBeNull();
   });
+
+  it("AC-005-03 a JPEG cut one byte short of the frame width gives null", () => {
+    // The SOF segment starts at byte 20, so its width ends at byte 28 (offset + 9).
+    expect(readImageHeader(jpegHeader(0xc0, 1200, 630).slice(0, 28))).toBeNull();
+  });
+
+  it("AC-005-03 an FF fill byte before a marker is skipped", () => {
+    const bytes = jpegHeader(0xc0, 800, 600);
+    const withFill = Uint8Array.from([...bytes.slice(0, 20), 0xff, ...bytes.slice(20)]);
+    expect(readImageHeader(withFill)).toEqual({ format: "jpeg", width: 800, height: 600 });
+  });
+
+  it("AC-005-03 a PNG whose first chunk is not IHDR gives null", () => {
+    const bytes = pngHeader(1200, 630);
+    bytes.set([0x49, 0x44, 0x41, 0x54], 12);
+    expect(readImageHeader(bytes)).toBeNull();
+  });
+
+  it("AC-005-03 a non-FF byte where a marker is expected gives null", () => {
+    const bytes = jpegHeader(0xc0, 1200, 630);
+    bytes[20] = 0x00;
+    expect(readImageHeader(bytes)).toBeNull();
+  });
+
+  it("AC-005-03 a JPEG whose segments end with no frame header gives null", () => {
+    expect(readImageHeader(jpegHeader(0xc0, 1200, 630).slice(0, 20))).toBeNull();
+  });
 });

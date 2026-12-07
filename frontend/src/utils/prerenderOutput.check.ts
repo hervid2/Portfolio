@@ -30,6 +30,7 @@ const FRONTEND_DIR = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const DIST_DIR = `${resolve(FRONTEND_DIR, "dist")}/`;
 const SOURCE_INDEX = resolve(FRONTEND_DIR, "index.html");
 const SOURCE_APP = resolve(FRONTEND_DIR, "src/App.tsx");
+const SOURCE_NOT_FOUND = resolve(FRONTEND_DIR, "src/NotFoundPage.tsx");
 
 /** NFR-002 budget: spec 000 baseline 96.62 kB gzip + 10 %, in bytes (Vite's kB = 1000 B). */
 const INITIAL_JS_BUDGET_BYTES = 106_280;
@@ -333,15 +334,16 @@ describe("AC-005-04 no link-preview tag in dist/404.html", () => {
 });
 
 describe("AC-005-06 head copy has one source", () => {
-  it("AC-005-06 the expected head copy is the enDictionary.head object itself", () => {
-    expect(EXPECTED_HEAD).toBe(enDictionary.head);
-  });
-
-  it("AC-005-06 src/App.tsx has no <title> and no meta description literal", () => {
-    const source = readFileSync(SOURCE_APP, "utf8");
-    expect(source).not.toMatch(/<title\b/);
-    expect(source).not.toMatch(/name=["']description["']/);
-  });
+  for (const [label, path] of [
+    ["src/App.tsx", SOURCE_APP],
+    ["src/NotFoundPage.tsx", SOURCE_NOT_FOUND]
+  ] as const) {
+    it(`AC-005-06 ${label} has no <title> and no meta description literal`, () => {
+      const source = readFileSync(path, "utf8");
+      expect(source).not.toMatch(/<title\b/);
+      expect(source).not.toMatch(/name=["']description["']/);
+    });
+  }
 });
 
 describe("AC-005-09 the static head is neither duplicated nor dropped", () => {
