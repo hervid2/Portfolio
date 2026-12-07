@@ -277,7 +277,7 @@ Source: `specs/005-link-preview-seo/plan.md` v1.0 (Approved, G-Plan 2026-12-06, 
   && grep -n "sitemap.xml" docs/roadmap.md && for a in AC-005-09 AC-005-14 AC-005-15 AC-005-16
   AC-005-17; do grep -q "$a" docs/traceability.md || exit 1; done && grep -q "AC-004-30 home copy
   superseded" docs/traceability.md` · Depends on: T-05, T-13, T-14
-- [ ] **T-16** — Final regression before validation: the five commands + `check:prerender` +
+- [x] **T-16** — Final regression before validation: the five commands + `check:prerender` +
   full e2e locally; `git diff --stat main -- frontend/package-lock.json api` empty (no
   dependency, no `api/` change); then **🚩 P-3** the coordinator pushes and the draft PR's CI
   shows `frontend`, `api`, `e2e` green (`gh pr checks --watch`, Linux, MEMORY rule) · AC:
@@ -516,6 +516,10 @@ Source: `specs/005-link-preview-seo/plan.md` v1.0 (Approved, G-Plan 2026-12-06, 
   NF-01 EN / ES), `/` one canonical + 10 `og:*`, `/does-not-exist` `noindex` and no preview tag;
   screenshots checked (360 ES light, 1280 EN dark) · pending: **P-3** push by the coordinator
   and CI `frontend`, `api`, `e2e` green on the PR (Linux)
+- T-16 ✅ (this commit, closes the box) · **P-3** done by the coordinator: `743f493` pushed to
+  PR #17; Linux CI run 47744040622 green: `e2e` job 146381632562 → 67 passed; `frontend` job
+  146381632981 → 457 unit tests passed, check:prerender 89 passed; `api` passed (AC-005-17,
+  AC-005-19)
 
 ## Change log
 | Date | Change | Approved by |
