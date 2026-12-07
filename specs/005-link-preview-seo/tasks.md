@@ -112,7 +112,7 @@ Source: `specs/005-link-preview-seo/plan.md` v1.0 (Approved, G-Plan 2026-12-06, 
 
 ## Phase B — O-A link preview
 
-- [ ] **T-06** [P] — `frontend/src/data/linkPreview.ts`: `SITE_ORIGIN`, `OG_IMAGE_PATH`
+- [x] **T-06** [P] — `frontend/src/data/linkPreview.ts`: `SITE_ORIGIN`, `OG_IMAGE_PATH`
   (`/og-image.png`), `OG_IMAGE_WIDTH` 1200, `OG_IMAGE_HEIGHT` 630, `OG_IMAGE_ALT` (H-03 verbatim
   from spec §7), `OG_IMAGE_MARKET_LINE` ("Remote · US, Canada and LATAM · UTC-5"), `OG_LOCALE`,
   `OG_TYPE`, `TWITTER_CARD`, `toAbsoluteUrl`; no component import. `routes.ts`: `AppRoute` =
@@ -351,6 +351,13 @@ Source: `specs/005-link-preview-seo/plan.md` v1.0 (Approved, G-Plan 2026-12-06, 
   --jq .conclusion` → success ×3 · `## Acceptance runs` (3 lines), `## Linux evidence` (A7:
   headed V-1 8/8 in Docker, CI probe run 47718391544, the 6 cases green ×3), `## Status`
   Resolved in `debt-034.md`; roadmap row left to T-15 · T-05 Verify → exit 0 · docs only
+- T-06 ✅ (this commit) · red first (routes.test.ts, linkPreview.test.ts: `./linkPreview` did not
+  resolve, 2 files failed) → `npm test --prefix frontend -- src/data/routes.test.ts
+  src/data/linkPreview.test.ts` → 10 passed; AC-004-01 table assertion now includes `home.preview`
+  · mutation: `preview?:` in `ShareableRoute` → `npm run typecheck` fails (TS2578 unused
+  `@ts-expect-error` at routes.test.ts:46); reverted by inverse edit → typecheck green · T-06
+  Verify → exit 0 · format:check, lint, typecheck, test (37 files, 423 passed), build,
+  check:prerender (77 passed) green · no browser check: data only, nothing renders it yet
 
 ## Change log
 | Date | Change | Approved by |
