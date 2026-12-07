@@ -7,7 +7,7 @@
 | 002 | Hero and contact CTAs: new headline, Download CV (by language), copy email | PO-7, PO-1 | FR-010, FR-011, FR-017 | Must | 000 | Implemented (2026-11-29) |
 | 003 | About and Skills alignment | PO-8 | FR-018 | Should | 000 | Implemented (2026-12-05) |
 | 004 | Routing and static pre-rendering (ADR-0003 Option C): typed route table, SSG build script, hydration, Vercel fallback, CI check that content is in the HTML; `axe-core` as a pinned dev dependency served locally, never injected from a CDN (spec 003 H-4) | PO-2 | FR-012 | Must | 000 | Implemented (2026-12-06) |
-| 005 | Link-preview SEO: per-route meta description, Open Graph and Twitter tags, OG image; DEBT-034 root cause and CI exception lifted | PO-10 | FR-020 | Should | 004 | In progress: T-01 … T-15 done on `feat/005-link-preview-seo` (2026-12-07); Validated (date set by `/sdd-validate`); Implemented after G-Merge |
+| 005 | Link-preview SEO: per-route meta description, Open Graph and Twitter tags, OG image; DEBT-034 root cause and CI exception lifted | PO-10 | FR-020 | Should | 004 | Validated (2026-12-07): T-01 … T-16a done on `feat/005-link-preview-seo`, `specs/005-link-preview-seo/validation.md` APPROVED; T-17 production checks (AC-005-08, AC-005-14) after merge; Implemented after G-Merge |
 | 006 | Case studies: FlyWorkFlow and Slicing Edge | PO-3 | FR-013 | Must | 005 | Planned |
 | 007 | Interactive architecture maps ×4 (per ADR-0004) | PO-12 | FR-022 | Should | 001 | Planned |
 | 008 | Sushi Burrito testimonial | PO-11 | FR-021 | Should | 001, OQ-001 (resolved 2026-11-26) | Planned |
