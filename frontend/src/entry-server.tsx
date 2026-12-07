@@ -10,7 +10,7 @@ import { ROUTE_COMPONENTS } from "@/routeComponents";
 export interface RenderedRoute {
   /** Markup that goes inside `#root`. */
   html: string;
-  /** Helmet title and meta tags that go before `</head>`. */
+  /** Helmet title, meta and link tags that go before `</head>`. */
   head: string;
 }
 
@@ -77,14 +77,15 @@ export function renderElementToHtml(element: ReactElement, routeId: string): Pro
 }
 
 /**
- * Reads the Helmet head output (title and meta tags) collected during the render.
+ * Reads the Helmet head output (title, meta and link tags, e.g. the canonical; spec 005)
+ * collected during the render.
  *
  * @param helmet - The server state Helmet wrote into the provider context.
  * @returns The head markup, or an empty string when nothing was collected.
  */
 function readHead(helmet: HelmetServerState | undefined): string {
   if (!helmet) return "";
-  return helmet.title.toString() + helmet.meta.toString();
+  return helmet.title.toString() + helmet.meta.toString() + helmet.link.toString();
 }
 
 /**

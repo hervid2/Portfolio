@@ -1,6 +1,6 @@
-import { Helmet } from "react-helmet-async";
 import { Footer } from "@/components/layout/Footer";
 import { Navbar } from "@/components/layout/Navbar";
+import { RouteHead } from "@/components/layout/RouteHead";
 import { useLanguage } from "@/hooks/useLanguage";
 
 /**
@@ -13,15 +13,10 @@ import { useLanguage } from "@/hooks/useLanguage";
 export default function NotFoundPage(): JSX.Element {
   const { dictionary } = useLanguage();
   const { heading, message, homeLink } = dictionary.notFound;
-  const { title } = dictionary.head.notFound;
 
   return (
     <>
-      <Helmet>
-        <title>{title}</title>
-        <meta name="description" content={message} />
-        <meta name="robots" content="noindex" />
-      </Helmet>
+      <RouteHead routeId="notFound" />
       <div className="min-h-screen bg-surface-base text-text-primary">
         <Navbar variant="minimal" />
         <main className="mx-auto w-full max-w-3xl px-5 py-24 text-center md:px-8">

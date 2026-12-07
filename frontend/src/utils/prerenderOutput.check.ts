@@ -26,14 +26,9 @@ const INITIAL_JS_BUDGET_BYTES = 106_280;
 /** The lazy section chunks that must stay out of the initial load (AC-004-16). */
 const LAZY_SECTIONS = ["PortfolioSection", "AboutSection", "ContactSection"] as const;
 
-/** Home head copy fixed verbatim by AC-004-30 (it lives in `App.tsx`, not in a dictionary). */
-const HOME_TITLE = "Hernán David Cardona | Full-stack Developer";
-const HOME_DESCRIPTION =
-  "Portfolio of Hernán David Cardona, full-stack developer focused on modern web solutions.";
-
 /** Expected head copy per route (AC-004-30). */
 const EXPECTED_HEAD: Record<AppRoute["id"], { title: string; description: string }> = {
-  home: { title: HOME_TITLE, description: HOME_DESCRIPTION },
+  home: enDictionary.head.home,
   notFound: {
     title: enDictionary.head.notFound.title,
     description: enDictionary.notFound.message

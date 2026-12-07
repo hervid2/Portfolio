@@ -155,7 +155,7 @@ Source: `specs/005-link-preview-seo/plan.md` v1.0 (Approved, G-Plan 2026-12-06, 
   `it` pins the NF-01 title at `head.notFound.title` with the same literals in EN and ES. No
   assertion weakened. Committed with T-07 · Files: `frontend/src/i18n/dictionaries.test.ts`,
   `specs/005-link-preview-seo/tasks.md` · Depends on: T-07
-- [ ] **T-08** — `components/layout/RouteHead.tsx` (plan §1.2): title / description from
+- [x] **T-08** — `components/layout/RouteHead.tsx` (plan §1.2): title / description from
   `dictionary.head[routeId]` (active language); for shareable routes the canonical link, the 10
   `og:*` tags as `<meta property>` with EN values and `og:site_name` = `HERO_NAME`, and
   `<meta name="twitter:card">`; for `notFound` `robots noindex` only; URLs from `toAbsoluteUrl`,
@@ -175,6 +175,13 @@ Source: `specs/005-link-preview-seo/plan.md` v1.0 (Approved, G-Plan 2026-12-06, 
   src/NotFoundPage.test.tsx && grep -n "helmet.link" frontend/src/entry-server.tsx && ! grep -nE
   "META_DESCRIPTION|<title>|<Helmet" frontend/src/App.tsx frontend/src/NotFoundPage.tsx` ·
   Depends on: T-07
+- [x] **T-08a** — Outside T-08's file list, approved by Hernán on 2026-12-07 ("si, apruebo
+  T-08a"): in `frontend/src/utils/prerenderOutput.check.ts` the home entry of `EXPECTED_HEAD`
+  becomes `enDictionary.head.home`, so `check:prerender` passes once T-08 changes the home copy;
+  the two AC-004-30 home constants it used (`HOME_TITLE`, `HOME_DESCRIPTION`) are deleted with it
+  (otherwise unused: lint / typecheck fail). T-09 does the rest of that file. Committed with
+  T-08 · Files: `frontend/src/utils/prerenderOutput.check.ts`, `specs/005-link-preview-seo/tasks.md`
+  · Depends on: T-08
 - [ ] **T-09** — Content check (plan §1.3): `EXPECTED_HEAD` from `enDictionary.head` (AC-004-30
   home literals removed, CL-15); new describes AC-005-02 (`dist/index.html`: exactly one of each
   tag with `property` for `og:*` and `name` for `twitter:card`, values, absolute URLs on
@@ -375,6 +382,22 @@ Source: `specs/005-link-preview-seo/plan.md` v1.0 (Approved, G-Plan 2026-12-06, 
   (deviation reported to the coordinator) · format:check, lint, typecheck, test (38 files, 436
   passed), build, check:prerender (77 passed) green · `e2e/notFound.spec.ts` → 4 passed · no
   visible change (title text identical; Helmet stays until T-08)
+- T-08 + T-08a ✅ (this commit) · red first (`entry-server.test.tsx` 4 AC-005-02 tests failed;
+  `RouteHead.test.tsx` did not resolve; the AC-005-04 test already held, plan B-2, kept as a
+  guard) → `npm test --prefix frontend -- src/entry-server.test.tsx
+  src/components/layout/RouteHead.test.tsx src/NotFoundPage.test.tsx` → 15 passed · mutations
+  (each reverted by inverse edit, file identical after): M1 drop `helmet.link` from `readHead` →
+  AC-005-02 canonical red; M2 `og:*` with `name=` → AC-005-02 "one meta property per og tag" red;
+  M3 `og:title` added to `notFound` → both AC-005-04 tests red; M4 title / description from
+  `enDictionary` instead of the active language → AC-005-05 red · T-08 Verify → exit 0 ·
+  format:check, lint, typecheck, test (39 files, 444 passed), build, check:prerender (77 passed,
+  after T-08a; 1 failed before it: AC-004-30 home literals) green · full e2e → 62 passed · built
+  `dist/index.html` head: one title, description, canonical, 10 `og:*` (`property`),
+  `twitter:card` (`name`); `dist/404.html`: title, description, `noindex`, no preview tag ·
+  browser (Playwright script on preview, PID stopped): `/` at 360 and 1280 px, EN and ES,
+  `colorScheme` dark and light (head-only change, theme irrelevant): title / description follow
+  the language (H-01 / H-02), `og:title` stays EN, one canonical, `scrollWidth` = viewport;
+  `/does-not-exist` title NF-01
 
 ## Change log
 | Date | Change | Approved by |
@@ -382,3 +405,4 @@ Source: `specs/005-link-preview-seo/plan.md` v1.0 (Approved, G-Plan 2026-12-06, 
 | 2026-12-06 | Initial task list from plan v0.1 (T-01 … T-17, push points P-1 … P-3) | — |
 | 2026-12-06 | G-Plan approved: D-1 … D-6 (a); Docker Desktop running (D-1 from T-02) | Hernán (G-Plan 2026-12-06, "apruebo todo") |
 | 2026-12-07 | T-07a: `frontend/src/i18n/dictionaries.test.ts` added outside the plan (AC-004-07 pins `head.notFound.title`) | Hernán (2026-12-07, "si, apruebo T-07a") |
+| 2026-12-07 | T-08a: home entry of `EXPECTED_HEAD` in `prerenderOutput.check.ts` moved into the T-08 commit | Hernán (2026-12-07, "si, apruebo T-08a") |
