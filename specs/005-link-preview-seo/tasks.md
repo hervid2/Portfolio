@@ -129,7 +129,7 @@ Source: `specs/005-link-preview-seo/plan.md` v1.0 (Approved, G-Plan 2026-12-06, 
   --prefix frontend -- src/data/routes.test.ts src/data/linkPreview.test.ts && npm run typecheck
   --prefix frontend && grep -n "@ts-expect-error" frontend/src/data/routes.test.ts && ! grep -nE
   "from \"@/components" frontend/src/data/linkPreview.ts` · Depends on: —
-- [ ] **T-07** — Dictionaries: `types/i18n.ts` `head: Record<AppRouteId, { title; description
+- [x] **T-07** — Dictionaries: `types/i18n.ts` `head: Record<AppRouteId, { title; description
   }>` and `notFound.title` removed (D-4); `en.ts` / `es.ts` `head.home` = H-01 / H-02 (spec §7
   verbatim), `head.notFound` = NF-01 title + the NF-03 text shared with `notFound.message`
   through a local constant; `NotFoundPage.tsx` reads `dictionary.head.notFound.title` (Helmet
@@ -149,6 +149,12 @@ Source: `specs/005-link-preview-seo/plan.md` v1.0 (Approved, G-Plan 2026-12-06, 
   src/i18n/headCopy.test.ts src/NotFoundPage.test.tsx && npm run typecheck --prefix frontend && !
   grep -rn "notFound\.title" frontend/src frontend/e2e && grep -nF "Hernán David Cardona |
   Desarrollador Full Stack" frontend/src/i18n/es.ts` · Depends on: T-06
+- [x] **T-07a** — Outside the plan, approved by Hernán on 2026-12-07 ("si, apruebo T-07a"):
+  `frontend/src/i18n/dictionaries.test.ts`. The AC-004-07 describe and its literals stay; its 2
+  assertions pin the `notFound` group without `title` (heading, message, home link), and a new
+  `it` pins the NF-01 title at `head.notFound.title` with the same literals in EN and ES. No
+  assertion weakened. Committed with T-07 · Files: `frontend/src/i18n/dictionaries.test.ts`,
+  `specs/005-link-preview-seo/tasks.md` · Depends on: T-07
 - [ ] **T-08** — `components/layout/RouteHead.tsx` (plan §1.2): title / description from
   `dictionary.head[routeId]` (active language); for shareable routes the canonical link, the 10
   `og:*` tags as `<meta property>` with EN values and `og:site_name` = `HERO_NAME`, and
@@ -358,9 +364,21 @@ Source: `specs/005-link-preview-seo/plan.md` v1.0 (Approved, G-Plan 2026-12-06, 
   `@ts-expect-error` at routes.test.ts:46); reverted by inverse edit → typecheck green · T-06
   Verify → exit 0 · format:check, lint, typecheck, test (37 files, 423 passed), build,
   check:prerender (77 passed) green · no browser check: data only, nothing renders it yet
+- T-07 + T-07a ✅ (this commit) · red first (`headCopy.test.ts`: 12 failed, `head` missing) →
+  green; `npm test --prefix frontend -- src/i18n/headCopy.test.ts src/NotFoundPage.test.tsx
+  src/i18n/dictionaries.test.ts` → 3 files passed · mutation: EN `head.home.title` → "… |
+  Full-stack Developer" → 3 AC-005-07 tests red; inverse edit → green · T-07 Verify: tests and
+  typecheck pass, the es.ts grep prints line 106; the step `! grep -rn "notFound\.title"` cannot
+  pass as written, because the task itself puts `head.notFound.title` in the test, e2e and
+  check files (the pattern is a substring of the new key); the intended check `grep -rn
+  "notFound\.title" frontend/src frontend/e2e | grep -v "head\.notFound\.title"` → empty
+  (deviation reported to the coordinator) · format:check, lint, typecheck, test (38 files, 436
+  passed), build, check:prerender (77 passed) green · `e2e/notFound.spec.ts` → 4 passed · no
+  visible change (title text identical; Helmet stays until T-08)
 
 ## Change log
 | Date | Change | Approved by |
 |---|---|---|
 | 2026-12-06 | Initial task list from plan v0.1 (T-01 … T-17, push points P-1 … P-3) | — |
 | 2026-12-06 | G-Plan approved: D-1 … D-6 (a); Docker Desktop running (D-1 from T-02) | Hernán (G-Plan 2026-12-06, "apruebo todo") |
+| 2026-12-07 | T-07a: `frontend/src/i18n/dictionaries.test.ts` added outside the plan (AC-004-07 pins `head.notFound.title`) | Hernán (2026-12-07, "si, apruebo T-07a") |

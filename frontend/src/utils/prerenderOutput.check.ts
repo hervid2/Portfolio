@@ -34,7 +34,10 @@ const HOME_DESCRIPTION =
 /** Expected head copy per route (AC-004-30). */
 const EXPECTED_HEAD: Record<AppRoute["id"], { title: string; description: string }> = {
   home: { title: HOME_TITLE, description: HOME_DESCRIPTION },
-  notFound: { title: enDictionary.notFound.title, description: enDictionary.notFound.message }
+  notFound: {
+    title: enDictionary.head.notFound.title,
+    description: enDictionary.notFound.message
+  }
 };
 
 /**

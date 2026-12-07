@@ -1,5 +1,8 @@
 import type { AppDictionary } from "@/types/i18n";
 
+/** NF-03, shared by the not-found page and its meta description (spec 005, D-4). */
+const NOT_FOUND_MESSAGE = "La página que buscas no existe o se ha movido.";
+
 export const esDictionary: AppDictionary = {
   common: {
     close: "Cerrar",
@@ -94,9 +97,20 @@ export const esDictionary: AppDictionary = {
     rights: "Todos los derechos reservados."
   },
   notFound: {
-    title: "Página no encontrada | Hernán David Cardona",
     heading: "Página no encontrada",
-    message: "La página que buscas no existe o se ha movido.",
+    message: NOT_FOUND_MESSAGE,
     homeLink: "Volver al inicio"
+  },
+  head: {
+    home: {
+      title: "Hernán David Cardona | Desarrollador Full Stack",
+      description:
+        "Desarrollador Full Stack: apps web de punta a punta, con cliente en producción. " +
+        "Roles remotos en EE. UU., Canadá y LATAM. Girón, Colombia (UTC-5)."
+    },
+    notFound: {
+      title: "Página no encontrada | Hernán David Cardona",
+      description: NOT_FOUND_MESSAGE
+    }
   }
 };

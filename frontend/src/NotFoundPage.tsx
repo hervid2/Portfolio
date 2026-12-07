@@ -12,7 +12,8 @@ import { useLanguage } from "@/hooks/useLanguage";
  */
 export default function NotFoundPage(): JSX.Element {
   const { dictionary } = useLanguage();
-  const { title, heading, message, homeLink } = dictionary.notFound;
+  const { heading, message, homeLink } = dictionary.notFound;
+  const { title } = dictionary.head.notFound;
 
   return (
     <>
