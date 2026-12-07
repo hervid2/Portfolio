@@ -255,7 +255,7 @@ Source: `specs/005-link-preview-seo/plan.md` v1.0 (Approved, G-Plan 2026-12-06, 
   '/^\*\*Should\*\*/,/^\*\*Could\*\*/p' docs/discovery/brief.md | grep -q "PO-10" && grep -q "og:image"
   docs/ux/ui-brief.md && grep -q "RouteHead" docs/architecture/overview.md` · Depends on: T-08
   (identifiers exist)
-- [ ] **T-14** — Re-measure NFR-001 (AC-005-15, flagged thin / noisy margin, DEBT-031): quiet
+- [x] **T-14** — Re-measure NFR-001 (AC-005-15, flagged thin / noisy margin, DEBT-031): quiet
   machine; build + `npm run preview --prefix frontend -- --port 4173 --strictPort`; 5 runs of the
   plan §0 B-4 command into `<scratchpad>/lh-after/runN.json`; record each LCP / CLS / LCP element
   and the median here (Evidence); stop the preview by PID. If the median > 2500 ms: 5 runs of
@@ -473,6 +473,23 @@ Source: `specs/005-link-preview-seo/plan.md` v1.0 (Approved, G-Plan 2026-12-06, 
   `OG_RENDER_ENV`), not-found paragraph now names `RouteHead` · T-13 Verify → exit 0 · added
   prose lines ≤ 100 chars (glossary rows follow the existing one-line table style) · docs only
   (no package touched, so no package checks)
+- T-14 ✅ (this commit) · quiet machine per the coordinator (Hernán closed his browser,
+  2026-12-07) · context before the runs: i5-12450H (8 cores / 12 threads), CPU load 1–9 % (3
+  samples, `Win32_Processor.LoadPercentage`); running: VS Code (20 processes) and its silent
+  updater (`CodeSetup … /verysilent /update`, idle), 10 background `msedge` processes with no
+  window (CPU ≤ 4 s total), the 2 Playwright MCP servers (idle); no build, suite or other agent;
+  ports 4173 / 5173 / 4000 free · method = plan §0 B-4 (spec 004 `baseline.md` §1): `npm run
+  build --prefix frontend` on `a66f48b` (local `frontend/.env` present), `npm run preview
+  --prefix frontend -- --port 4173 --strictPort`, `npx -y lighthouse@12.8.2
+  http://localhost:4173 --form-factor=mobile --only-categories=performance --output=json
+  --output-path=runN.json --quiet --chrome-flags="--headless=new"`, Chrome 158, 5 runs in a row
+  into `<scratchpad>/lh-after/` · LCP runs 2056 / 2042 / 2115 / 2517 / 2044 ms → **median 2056
+  ms** (≤ 2500; baseline B-4 2116 ms on `682238c`: −60 ms, inside the run noise; one 2517 ms
+  outlier, as B-4 had 3118 ms) · CLS 0.000 × 5 · LCP element
+  `section#home > div.w-full > div > h1.font-display` 5 / 5 · median ≤ 2500, so the CL-05 (a)
+  A/B against `main` was not needed · T-14 Verify → exit 0 (sorted LCPs, median 2056.3) ·
+  preview stopped by PID (node 14744); port 4173 free afterwards · no code change, so no package
+  checks
 
 ## Change log
 | Date | Change | Approved by |
