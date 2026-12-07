@@ -1,5 +1,8 @@
 import type { AppDictionary } from "@/types/i18n";
 
+/** NF-03, shared by the not-found page and its meta description (spec 005, D-4). */
+const NOT_FOUND_MESSAGE = "The page you’re looking for doesn’t exist or has moved.";
+
 export const enDictionary: AppDictionary = {
   common: {
     close: "Close",
@@ -92,9 +95,20 @@ export const enDictionary: AppDictionary = {
     rights: "All rights reserved."
   },
   notFound: {
-    title: "Page not found | Hernán David Cardona",
     heading: "Page not found",
-    message: "The page you’re looking for doesn’t exist or has moved.",
+    message: NOT_FOUND_MESSAGE,
     homeLink: "Back to home"
+  },
+  head: {
+    home: {
+      title: "Hernán David Cardona | Full Stack Developer",
+      description:
+        "Full Stack Developer building web apps end to end, with client work in production. " +
+        "Open to remote roles in the US, Canada and LATAM. Girón, Colombia (UTC-5)."
+    },
+    notFound: {
+      title: "Page not found | Hernán David Cardona",
+      description: NOT_FOUND_MESSAGE
+    }
   }
 };

@@ -16,6 +16,7 @@
     "tailwind.config.ts",
     "vitest.config.ts",
     "vitest.links.config.ts",
+    "vitest.og.config.ts",
     "vitest.prerender.config.ts"
   ]
 }

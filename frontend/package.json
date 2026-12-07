@@ -11,6 +11,7 @@
     "test:watch": "vitest",
     "check:cv-links": "vitest run --config vitest.links.config.ts",
     "check:prerender": "vitest run --config vitest.prerender.config.ts",
+    "og:image": "vitest run --config vitest.og.config.ts",
     "e2e": "playwright test",
     "typecheck": "tsc -b",
     "lint": "eslint . --max-warnings 0",

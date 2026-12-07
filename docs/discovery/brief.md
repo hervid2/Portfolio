@@ -56,10 +56,11 @@ Version: 1.0 · Status: Approved (G-Brief, 2026-11-26) · Date: 2026-11-26
 - PO-11 Testimonial from the Sushi Burrito owner.
 - **PO-12 (new, 2026-11-26)** An interactive architecture map per project (all 4), opened from a
   "Show interactive architecture map" button (EN/ES) in a modal.
+- PO-10 Specific meta description + Open Graph image. It ships together with PO-2. Moved from
+  Could to Should on 2026-12-06 (spec 005, OQ-005-09 (a)).
 
 **Could**
-- PO-10 Specific meta description + Open Graph image. Low priority in the backlog, but it ships
-  together with PO-2.
+- None today (PO-10 moved to Should by spec 005).
 
 **Won't (explicit out of scope)** `[OUT]`
 - A new visual design or palette: the dark/cyan direction of the approved mockup stays.

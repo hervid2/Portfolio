@@ -1,8 +1,8 @@
 import { lazy, Suspense } from "react";
-import { Helmet } from "react-helmet-async";
 import { MotionConfig } from "motion/react";
 import { HeroSection } from "@/components/sections/HeroSection";
 import { Navbar } from "@/components/layout/Navbar";
+import { RouteHead } from "@/components/layout/RouteHead";
 import { Footer } from "@/components/layout/Footer";
 import { useLanguage } from "@/hooks/useLanguage";
 
@@ -20,12 +20,9 @@ const ContactSection = lazy(() =>
   }))
 );
 
-/** Default meta description; English copy kept as-is (plan R-12). */
-const META_DESCRIPTION =
-  "Portfolio of Hernán David Cardona, full-stack developer focused on modern web solutions.";
-
 /**
- * Renders the portfolio single-page application with all primary sections.
+ * Renders the portfolio single-page application with all primary sections; its head metadata
+ * comes from `RouteHead` (spec 005, AC-005-06).
  * The Suspense fallback reads K-09 from the dictionary (EN on the first render, so it matches
  * the pre-rendered HTML).
  *
@@ -36,10 +33,7 @@ export default function App(): JSX.Element {
 
   return (
     <>
-      <Helmet>
-        <title>Hernán David Cardona | Full-stack Developer</title>
-        <meta name="description" content={META_DESCRIPTION} />
-      </Helmet>
+      <RouteHead routeId="home" />
       <MotionConfig reducedMotion="user">
         <div className="min-h-screen bg-surface-base text-text-primary">
           <Navbar />

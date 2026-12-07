@@ -50,7 +50,7 @@ for (const viewport of VIEWPORTS) {
       expect(response?.status(), "status of the unknown path").toBe(404);
       await waitForHydratedPage(page, "en");
 
-      await expect(page).toHaveTitle(enDictionary.notFound.title);
+      await expect(page).toHaveTitle(enDictionary.head.notFound.title);
       const heading = page.getByRole("heading", { level: 1 });
       await expect(heading).toHaveText(enDictionary.notFound.heading);
       await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex");

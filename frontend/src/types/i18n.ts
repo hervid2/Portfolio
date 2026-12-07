@@ -1,3 +1,5 @@
+import type { AppRouteId } from "@/data/routes";
+
 export type Language = "en" | "es";
 
 export interface AppDictionary {
@@ -87,9 +89,10 @@ export interface AppDictionary {
     rights: string;
   };
   notFound: {
-    title: string;
     heading: string;
     message: string;
     homeLink: string;
   };
+  /** `<title>` and meta description of each pre-rendered route (spec 005, CL-10). */
+  head: Record<AppRouteId, { title: string; description: string }>;
 }

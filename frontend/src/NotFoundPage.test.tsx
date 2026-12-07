@@ -37,12 +37,12 @@ describe("AC-004-10 NotFoundPage", () => {
   it("AC-004-10 shows NF-02, NF-03 and NF-04 (href '/') in EN, then in ES", async () => {
     renderPage();
     expectCopy(enDictionary);
-    await waitFor(() => expect(document.title).toBe(enDictionary.notFound.title));
+    await waitFor(() => expect(document.title).toBe(enDictionary.head.notFound.title));
 
     fireEvent.click(screen.getByRole("button", { name: "ES" }));
 
     expectCopy(esDictionary);
-    await waitFor(() => expect(document.title).toBe(esDictionary.notFound.title));
+    await waitFor(() => expect(document.title).toBe(esDictionary.head.notFound.title));
   });
 
   it("AC-004-10 uses the minimal navbar: brand links to '/', no Menu button", () => {
