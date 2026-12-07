@@ -22,6 +22,7 @@ import {
 } from "@/data/linkPreview";
 import { ROUTES, isShareableRoute, type ShareableRoute } from "@/data/routes";
 import { enDictionary } from "@/i18n/en";
+import { readImageHeader } from "@/utils/imageHeader";
 import { collapseWhitespace, extractRootText, getPrimaryText } from "@/utils/prerenderContent";
 
 /** `frontend/`; resolved from a string because jsdom replaces the global `URL` class. */
@@ -41,6 +42,9 @@ const LAZY_SECTIONS = ["PortfolioSection", "AboutSection", "ContactSection"] as 
  * the check holds no copy literal (AC-005-06, C-05).
  */
 const EXPECTED_HEAD = enDictionary.head;
+
+/** Size cap of the Open Graph image (ASM-005-05: WhatsApp field limit, plan §0.1). */
+const MAX_OG_IMAGE_BYTES = 300_000;
 
 /** Selectors of the link-preview tags a non-shareable page must not have (AC-005-04). */
 const PREVIEW_TAG_SELECTORS = [
@@ -350,6 +354,22 @@ describe("AC-005-09 the static head is neither duplicated nor dropped", () => {
       expect(page.querySelectorAll('meta[name="viewport"]')).toHaveLength(1);
       const icons = [...page.querySelectorAll('link[rel="icon"]')];
       expect(icons.map((icon) => icon.outerHTML)).toEqual([favicon?.outerHTML]);
+    });
+  }
+});
+
+describe("AC-005-03 the Open Graph image of each shareable route is in dist/", () => {
+  for (const route of ROUTES.filter(isShareableRoute)) {
+    it(`AC-005-03 ${route.id}: PNG or JPEG by signature, 1200×630, ≤ 300 000 B`, () => {
+      const file = `${DIST_DIR}${route.preview.imagePath.slice(1)}`;
+      expect(existsSync(file), file).toBe(true);
+      const bytes = readFileSync(file);
+      expect(readImageHeader(bytes)).toEqual({
+        format: route.preview.imagePath.endsWith(".jpg") ? "jpeg" : "png",
+        width: OG_IMAGE_WIDTH,
+        height: OG_IMAGE_HEIGHT
+      });
+      expect(bytes.length).toBeLessThanOrEqual(MAX_OG_IMAGE_BYTES);
     });
   }
 });

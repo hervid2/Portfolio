@@ -210,7 +210,7 @@ Source: `specs/005-link-preview-seo/plan.md` v1.0 (Approved, G-Plan 2026-12-06, 
   `specs/005-link-preview-seo/tasks.md` · Verify: `npm test --prefix frontend --
   src/og/ogImageTemplate.test.ts && ! grep -nE "#[0-9a-fA-F]{3,8}\b"
   frontend/src/og/ogImageTemplate.ts` · Depends on: T-06
-- [ ] **T-11** — Render and add the image (plan §1.4): `src/og/renderOgImage.og.ts`,
+- [x] **T-11** — Render and add the image (plan §1.4): `src/og/renderOgImage.og.ts`,
   `vitest.og.config.ts` (node environment, `include: ["src/**/*.og.ts"]`, coverage off),
   `tsconfig.node.json` include, `package.json` script `og:image` (no dependency change);
   `src/utils/imageHeader.ts` + test (PNG IHDR, JPEG SOFn, unknown → `null`); content check
@@ -426,6 +426,25 @@ Source: `specs/005-link-preview-seo/plan.md` v1.0 (Approved, G-Plan 2026-12-06, 
   452 passed: an intermittent flake, not reproduced (the existing AC-004-10 `NotFoundPage` test
   takes ~1.4 s under the full suite with 1 s `waitFor` timeouts; reported to the coordinator) ·
   full e2e → 62 passed · no browser check: nothing on the site renders the template (T-11 does)
+- T-11 ✅ (this commit) · **Gate (M): Hernán approved the three renders on 2026-12-07** ("si,
+  apruebo la imagen"): `og-1200x630.png` (40 460 B), `og-600x315.png` (22 772 B),
+  `og-crop-1200x600.png` (40 224 B, band y 15 … 615) · `npm run og:image --prefix frontend` → 2
+  passed; Chromium at render 159.0.8154.6 (Playwright 1.65.1) = `OG_RENDER_ENV`, no change;
+  platform fonts: name / stack / market "Segoe UI", role (weight 600) "Segoe UI Semibold" ·
+  `frontend/public/og-image.png`: PNG, 1200×630, 40 460 B (≤ 300 000, no JPEG fallback,
+  `linkPreview.ts` untouched); `dist/og-image.png` byte-identical · deviation: the plan's font
+  assertion ("the font actually used is `OG_IMAGE_FONT`") failed on the role line, whose 600 face
+  Chromium names "Segoe UI Semibold" (same family, as plan B-5 saw on the site); the script now
+  accepts "Segoe UI" or any "Segoe UI <face>", rejects any other family and writes the faces to
+  `font-faces.json` · red first (`imageHeader.test.ts`: module did not resolve) → 5 passed ·
+  mutations (each reverted, file identical after): R1 PNG width / height swapped → PNG test red;
+  R2 JPEG width / height swapped → 3 JPEG tests red · T-11 Verify → exit 0 (check:prerender 89
+  passed incl. AC-005-03; `package-lock.json` unchanged vs `main`) · format:check, lint,
+  typecheck, build green; full e2e → 62 passed · `npm test`: load-dependent timeouts in tests
+  unrelated to T-11 (run 1: 5 failed at 5.8–6.9 s each; run 2: 1 failed; run 3: 457 passed;
+  different tests each time; no leftover project process) → re-check on a quiet machine and on
+  Linux CI · note: `vitest.config.ts` coverage lists `renderOgImage.og.ts` at 0 % (file outside
+  this task; coverage is not gated)
 
 ## Change log
 | Date | Change | Approved by |
@@ -434,3 +453,4 @@ Source: `specs/005-link-preview-seo/plan.md` v1.0 (Approved, G-Plan 2026-12-06, 
 | 2026-12-06 | G-Plan approved: D-1 … D-6 (a); Docker Desktop running (D-1 from T-02) | Hernán (G-Plan 2026-12-06, "apruebo todo") |
 | 2026-12-07 | T-07a: `frontend/src/i18n/dictionaries.test.ts` added outside the plan (AC-004-07 pins `head.notFound.title`) | Hernán (2026-12-07, "si, apruebo T-07a") |
 | 2026-12-07 | T-08a: home entry of `EXPECTED_HEAD` in `prerenderOutput.check.ts` moved into the T-08 commit | Hernán (2026-12-07, "si, apruebo T-08a") |
+| 2026-12-07 | T-11 gate: three Open Graph image renders approved | Hernán (2026-12-07, "si, apruebo la imagen") |
