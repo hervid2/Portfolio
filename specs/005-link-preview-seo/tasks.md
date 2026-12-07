@@ -229,7 +229,7 @@ Source: `specs/005-link-preview-seo/plan.md` v1.0 (Approved, G-Plan 2026-12-06, 
   frontend/public/og-image.png) -le 300000 && npm run build --prefix frontend && npm run
   check:prerender --prefix frontend && git diff --quiet main -- frontend/package-lock.json` (JPEG
   fallback: the size test on `og-image.jpg`) · Depends on: T-09, T-10
-- [ ] **T-12** — `frontend/e2e/linkPreview.spec.ts` AC-005-05 (plan §1.5): (a) fresh context,
+- [x] **T-12** — `frontend/e2e/linkPreview.spec.ts` AC-005-05 (plan §1.5): (a) fresh context,
   hydrated: one of each tag, values equal to the pre-rendered EN ones, title / description EN;
   (b) stored ES: title / description ES, `og:*` / `twitter:card` / canonical unchanged; (c) EN →
   click the ES language button → title / description ES, still one of each; (d) `GET` of the
@@ -445,6 +445,20 @@ Source: `specs/005-link-preview-seo/plan.md` v1.0 (Approved, G-Plan 2026-12-06, 
   different tests each time; no leftover project process) → re-check on a quiet machine and on
   Linux CI · note: `vitest.config.ts` coverage lists `renderOgImage.og.ts` at 0 % (file outside
   this task; coverage is not gated)
+- T-12 ✅ (this commit) · `frontend/e2e/linkPreview.spec.ts`: 5 tests (a) … (e); pre-rendered
+  tags read from `request.get("/")` parsed with `DOMParser`, live tags read after hydration
+  (`h1` fiber + `<html lang>`) and two animation frames (Helmet writes the client head in a
+  `requestAnimationFrame`, so an earlier read would still see the pre-rendered tags and hide a
+  client-side regression) · no red-first run: the e2e checks behaviour T-08 / T-11 already
+  ship, so the AC test is proven by the mutation: `og:url` = `window.location.href` on the
+  client (`typeof window` guard so the pre-render still builds) → build → (a), (b), (c) and (e)
+  red ("og:url equals the pre-rendered EN value", "(e) og:url"), (d) green; inverse edit,
+  `RouteHead.tsx` identical after (`git status` clean) · T-12 Verify → exit 0
+  (`linkPreview.spec.ts` 5 passed; full e2e `--grep-invert "DEBT-034 probe"` → 67 passed, no
+  skipped / flaky: axe, hydration, not-found, contrast, first-paint, modals green, AC-005-17) ·
+  format:check, lint, typecheck, test (41 files, 457 passed, no intermittent failure), build,
+  check:prerender (89 passed) green · no browser check: test file only, nothing rendered changed
+  · no preview left running (Playwright `webServer`; ports 4173 / 5173 free after the run)
 
 ## Change log
 | Date | Change | Approved by |
