@@ -265,7 +265,7 @@ Source: `specs/005-link-preview-seo/plan.md` v1.0 (Approved, G-Plan 2026-12-06, 
   `specs/005-link-preview-seo/tasks.md` · Verify: `node -e "const f=require('fs');const
   d=process.argv[1];const l=[1,2,3,4,5].map(n=>JSON.parse(f.readFileSync(d+'/run'+n+'.json')).audits['largest-contentful-paint'].numericValue).sort((a,b)=>a-b);console.log(l);process.exit(l[2]<=2500?0:1)"
   <scratchpad>/lh-after` · Depends on: T-12
-- [ ] **T-15** — `docs/roadmap.md`: row 005 Status "Validated (date); Implemented after G-Merge";
+- [x] **T-15** — `docs/roadmap.md`: row 005 Status "Validated (date); Implemented after G-Merge";
   DEBT-034 Closed with the root cause and the T-04 commit (or, under the O-B stall rule approved
   by Hernán, Open with the `debt-034.md` findings); DEBT-031 / DEBT-033 proposals → "a later
   dedicated spec (spec 005 OQ-005-06 (a))"; Future ideas add `robots.txt`, `sitemap.xml`, JSON-LD
@@ -490,6 +490,18 @@ Source: `specs/005-link-preview-seo/plan.md` v1.0 (Approved, G-Plan 2026-12-06, 
   A/B against `main` was not needed · T-14 Verify → exit 0 (sorted LCPs, median 2056.3) ·
   preview stopped by PID (node 14744); port 4173 free afterwards · no code change, so no package
   checks
+- T-15 ✅ (this commit) · `docs/roadmap.md`: row 005 Status "In progress: T-01 … T-15 done …
+  (2026-12-07); Validated (date set by `/sdd-validate`); Implemented after G-Merge" (the task's
+  "Validated (date)" cannot carry a date before validation, so the date is left to
+  `/sdd-validate`), feature text adds the DEBT-034 objective; DEBT-034 → Closed with the root
+  cause (test timing, H-a), the fix `e77028a` (T-04) and the 3 green Linux runs (47720460390);
+  DEBT-031 / DEBT-033 proposals → "a later dedicated spec (spec 005 OQ-005-06 (a))", DEBT-031
+  also records the T-14 re-measurement (median 2056 ms, `1be74cc`); Future ideas add
+  `robots.txt`, `sitemap.xml`, JSON-LD `Person` (spec 006 candidates) · `docs/traceability.md`:
+  FR-020 row → AC-005-01 … AC-005-09 with test files, AC-005-08 manual (T-17); NFR-003 adds
+  AC-005-10 … AC-005-14 next to AC-004-18, and AC-005-17; NFR-001 adds AC-005-15; NFR-002 adds
+  AC-005-16; FR-012 row notes "AC-004-30 home copy superseded by AC-005-02" · T-15 Verify → exit
+  0 · docs only (no package touched, so no package checks)
 
 ## Change log
 | Date | Change | Approved by |
