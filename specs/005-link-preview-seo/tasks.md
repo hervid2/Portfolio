@@ -196,7 +196,7 @@ Source: `specs/005-link-preview-seo/plan.md` v1.0 (Approved, G-Plan 2026-12-06, 
   check:prerender --prefix frontend && ! grep -nE "Full-stack|modern web solutions"
   frontend/src/utils/prerenderOutput.check.ts && grep -c "AC-005-0[2469]"
   frontend/src/utils/prerenderOutput.check.ts` · Depends on: T-08
-- [ ] **T-10** [P] — `frontend/src/og/ogImageTemplate.ts` (plan §1.4): `readThemeColors(css)`
+- [x] **T-10** [P] — `frontend/src/og/ogImageTemplate.ts` (plan §1.4): `readThemeColors(css)`
   (parses the `:root` block of `src/styles/index.css`), `OG_IMAGE_LINES` = `[HERO_NAME,
   enDictionary.hero.role, enDictionary.hero.stack, OG_IMAGE_MARKET_LINE]`, `OG_IMAGE_FONT =
   "Segoe UI"` (D-6), `OG_RENDER_ENV` (OS, Chromium 159.0.8154.6 or the version measured at
@@ -412,6 +412,20 @@ Source: `specs/005-link-preview-seo/plan.md` v1.0 (Approved, G-Plan 2026-12-06, 
   T-09 Verify → exit 0 (check:prerender 88 passed, no "Full-stack" / "modern web solutions",
   `AC-005-0[2469]` count 14) · format:check, lint, typecheck, test (39 files, 444 passed), build
   green · full e2e → 62 passed · no browser check: check-file change only, nothing rendered
+- T-10 ✅ (this commit) · `ogImageTemplate.ts`: `readThemeColors` (`:root` `--name: R G B;` →
+  `rgb(R G B)`, throws on a missing variable), `OG_IMAGE_LINES`, `OG_IMAGE_FONT` "Segoe UI",
+  `OG_RENDER_ENV` (Windows 11, Chromium 159.0.8154.6 / Playwright 1.65.1, plan B-5; confirm at
+  render in T-11), `OG_SAFE_PADDING` 60, `OG_SAFE_BAND` 15 … 615, `buildOgImageHtml` (text box
+  `inset: 60px`, stack / market lines 26 px) · red first (test written first; with the module
+  moved aside the file failed to resolve) → `npm test --prefix frontend --
+  src/og/ogImageTemplate.test.ts` → 8 passed · mutations (each reverted by inverse edit, file
+  identical after): Q1 `#000` as the bar background → CL-18 red; Q2 role line "Full-stack
+  Developer" → 2 AC-005-07 tests red; Q3 `OG_SAFE_PADDING` 40 → CL-08 red · T-10 Verify → exit 0
+  · format:check, lint, typecheck, build, check:prerender (88 passed) green; test 40 files: one
+  full run had 1 failed / 451 passed (the failing name was not captured), then 4 runs in a row
+  452 passed: an intermittent flake, not reproduced (the existing AC-004-10 `NotFoundPage` test
+  takes ~1.4 s under the full suite with 1 s `waitFor` timeouts; reported to the coordinator) ·
+  full e2e → 62 passed · no browser check: nothing on the site renders the template (T-11 does)
 
 ## Change log
 | Date | Change | Approved by |
