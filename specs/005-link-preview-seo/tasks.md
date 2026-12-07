@@ -96,7 +96,7 @@ Source: `specs/005-link-preview-seo/plan.md` v1.0 (Approved, G-Plan 2026-12-06, 
   --prefix frontend && CI= npm run e2e --prefix frontend -- e2e/modals.spec.ts && CI=1 npm run e2e
   --prefix frontend -- e2e/modals.spec.ts` · Depends on: T-03
 - **🚩 P-2 — push point (coordinator):** push T-04; the draft PR's CI runs.
-- [ ] **T-05** — Acceptance on Linux CI (AC-005-12): 3 consecutive full `e2e` runs green (0
+- [x] **T-05** — Acceptance on Linux CI (AC-005-12): 3 consecutive full `e2e` runs green (0
   failed, 0 skipped) on a commit whose `modals.spec.ts`, `playwright.config.ts`,
   `useModalBehavior.ts` and `VideoModal.tsx` are final; re-runs (`gh run rerun <id>`, by the
   coordinator) of the same commit count; cancelled runs do not; any failure resets the count.
@@ -345,6 +345,12 @@ Source: `specs/005-link-preview-seo/plan.md` v1.0 (Approved, G-Plan 2026-12-06, 
   → AC-005-11 grep printed `modals.spec.ts:259`; inverse edit → empty · format:check, lint,
   typecheck, test (36 files, 416 passed), build, check:prerender (77 passed) green · full e2e →
   62 passed · Linux runs pending T-05 (P-2)
+- T-05 ✅ (this commit) · CI run 47720460390 on `e77028a`, attempts 1 / 2 / 3 (e2e jobs
+  146306689145, 146308297115, 146309995684): each log "Running 62 tests" → "62 passed", no
+  failed / skipped / flaky line; `frontend`, `api` success each attempt; `gh api …/attempts/<n>
+  --jq .conclusion` → success ×3 · `## Acceptance runs` (3 lines), `## Linux evidence` (A7:
+  headed V-1 8/8 in Docker, CI probe run 47718391544, the 6 cases green ×3), `## Status`
+  Resolved in `debt-034.md`; roadmap row left to T-15 · T-05 Verify → exit 0 · docs only
 
 ## Change log
 | Date | Change | Approved by |

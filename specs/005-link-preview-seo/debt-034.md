@@ -311,3 +311,33 @@ skipped); full `npm run e2e --prefix frontend` → 62 passed. Mutation: one
 `frontend/e2e/modals.spec.ts:259`; reverted by the inverse edit → grep empty. Linux acceptance
 (3 consecutive green CI `e2e` runs, AC-005-12) and the Linux evidence (AC-005-13) are T-05,
 after push point P-2.
+
+## Acceptance runs
+CI run 47720460390 on `e77028a` (PR #17, draft): three consecutive attempts of the same commit,
+the final `modals.spec.ts`, `playwright.config.ts`, `useModalBehavior.ts` and `VideoModal.tsx`.
+Each `e2e` job log (`gh api --allow-escape-sequences
+repos/hervid2/Portfolio/actions/jobs/<job id>/logs`, ANSI stripped) has "Running 62 tests using
+1 worker" and "62 passed", and no failed, skipped or flaky line; `frontend` and `api` passed in
+every attempt. e2e job ids: 146306689145, 146308297115, 146309995684.
+
+- Run 47720460390 attempt 1 on e77028a: e2e success, 0 failed, 0 skipped
+- Run 47720460390 attempt 2 on e77028a: e2e success, 0 failed, 0 skipped
+- Run 47720460390 attempt 3 on e77028a: e2e success, 0 failed, 0 skipped
+
+## Linux evidence
+AC-005-13, test-defect branch (A7; CL-03): the product behavior on Linux is shown correct with
+real key events, and the test change is justified by the documented mechanism (§ Root cause).
+- **Headed Linux, original keyboard path:** probe V-1 (the original case's steps, no added
+  waits) passed 8/8 headed (`xvfb-run -a … --headed`) in `mcr.microsoft.com/playwright:v1.65.1-noble`,
+  and all 40/40 probe iterations passed headed (§ Probe local runs). Real `keyboard.press` events:
+  frame `focusin` "Play" after Tab, then page `focusin` Close after Shift+Tab.
+- **CI, CDP-level key events with logging:** run 47718391544 (§ Linux runs): 38/40 iterations
+  show focus back on Close after Shift+Tab; the 2 failures are the documented load race, and
+  V-2 (the T-04 precondition) passed 8/8.
+- **CI, the 6 fixed cases:** they ran and passed in all three acceptance attempts above (62
+  passed, 0 skipped).
+
+## Status
+Resolved 2026-12-07: root cause found (test timing, § Root cause), fixed in T-04 (`e77028a`), CI
+exception lifted, accepted by 3 green Linux CI runs. The roadmap row (DEBT-034 → Closed) is
+updated in T-15.
