@@ -56,7 +56,7 @@ recomendadas", 2026-12-07).
 
 ## Phase A — Baseline and data
 
-- [ ] **T-01** — Re-measure B-1 on a fresh build (plan §0): `npm run build --prefix frontend`,
+- [x] **T-01** — Re-measure B-1 on a fresh build (plan §0): `npm run build --prefix frontend`,
   `npm run check:prerender --prefix frontend`, then the gzip command below; record in Evidence
   the asset names, the initial JS in bytes, the headroom to 106 280 B, `ls frontend/dist/assets/*.js`
   with gzip sizes, whether a local `frontend/.env` was present, and the Vite version (`node -p
@@ -400,3 +400,4 @@ recomendadas", 2026-12-07).
 | AC-006-20 | T-08, T-10b |
 
 ## Evidence
+- T-01 ✅ 2026-12-07, HEAD 2d4ce68 (product code = 18759e9), fresh build: initial JS 99 845 B (`assets/index-C0j4-0vG.js`, no modulepreload) = B-1 unchanged; headroom to 106 280 B: 6 435 B (6.05 %). `dist/assets/*.js` raw / gzip B: index-C0j4-0vG 304 513 / 99 845, PortfolioSection-CeYAHk8H 30 835 / 9 882, AboutSection-DeHbj9La 6 414 / 1 624, ContactSection-BwzyWboM 5 110 / 2 137. Local `frontend/.env` present. Vite 5.4.21 (B-5). check:prerender 89/89 passed. Verify dry-run: build + check + gzip exit 0, final evidence grep exit 1 (line missing) → intended. No code change, no mutation (no AC test).
