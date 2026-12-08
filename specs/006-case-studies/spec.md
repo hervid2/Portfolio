@@ -1,5 +1,5 @@
 # Spec 006 — Case studies: FlyWorkFlow and Slicing Edge
-Status: Draft · Version: 0.2 · Branch: feat/006-case-studies · FR: FR-013 · BR: BR-006, BR-007,
+Status: Draft · Version: 0.3 · Branch: feat/006-case-studies · FR: FR-013 · BR: BR-006, BR-007,
 BR-008 · NFR: NFR-001, NFR-002, NFR-003, NFR-004, NFR-005, NFR-006, NFR-007, NFR-008, NFR-011,
 NFR-012, NFR-013 · ADR: ADR-0003 (Option C) · Backlog: PO-3 · Screens: UI-02 (card action), UI-05
 (new) · Depends on: 004 (Implemented 2026-12-06), 005 (Implemented 2026-12-07)
@@ -287,19 +287,25 @@ Test kinds: U = unit / component, B = build-output check, E = e2e (Playwright, C
 | ASM-006-10 | ASM | The page reuses existing UI components (`ProjectKindLabel`, `ProjectStackList`, `ProjectLink`) and motion presets; no new palette or token | agent | Proposed |
 | OQ-006-01 | OQ | Content approval: does Hernán approve the EN draft in `content-draft.md` as written, with changes, or does he rewrite parts? ES is translated only after the EN text is approved (avoids translating twice) | Hernán | Resolved 2026-12-07, Hernán: EN draft approved; gaps filled from his answers (v0.2 draft); ES after the remaining OQs close |
 | OQ-006-02 | OQ | Source gaps (F-4), the `[GAP]` markers of `content-draft.md` | Hernán | Resolved 2026-12-07, Hernán: FlyWorkFlow began as a technical test, rebuilt as a personal project; Lambda and Groq on an AI assistant's suggestion (Groq: free tier, easy API); solo work, dates from his CV (FlyWorkFlow 06–10/2026, Slicing Edge 02–06/2026); monorepo because it is a personal project with no real users; images moved to Railway for budget (already paying for it); Stripe is test mode; no extra mistake for Slicing Edge (item dropped). Follow-ups OQ-006-09 … OQ-006-12 |
-| OQ-006-03 | OQ | Copy CS-01 … CS-09, H-CS-01, H-CS-02 and the meta descriptions (from `summary`, ≤ 160 chars): approve as in §7? | Hernán | Open (Round 2) |
+| OQ-006-03 | OQ | Copy CS-01 … CS-09, H-CS-01, H-CS-02 and the meta descriptions (from `summary`, ≤ 160 chars): approve as in §7? | Hernán | Resolved 2026-12-07, Hernán: §7 copy approved as written ("apruebo todo") |
 | OQ-006-04 | OQ | Link the existing public Archify architecture page of FlyWorkFlow from its case study (a) yes, as a source / "Architecture" link until spec 007 ships the native map; (b) no, wait for spec 007 | Hernán | Resolved 2026-12-07, Hernán: (a) |
 | OQ-006-05 | OQ | Demo credentials and demo video on the case study page: (a) not shown, the page links back to the card; (b) reuse the modals | Hernán | Resolved 2026-12-07, Hernán: (a), text only |
-| OQ-006-06 | OQ | Link liveness for the new source URLs: (a) manual check at release (AC-006-14); (b) add them to an automated check. Recommended: (a) | Hernán | Open (Round 2) |
+| OQ-006-06 | OQ | Link liveness for the new source URLs: (a) manual check at release (AC-006-14); (b) add them to an automated check. Recommended: (a) | Hernán | Resolved 2026-12-07, Hernán: (a) manual check at release |
 | OQ-006-07 | OQ | F-3: the FlyWorkFlow card's demo accounts differ from the FlyWorkFlow README | Hernán | Resolved 2026-12-07, Hernán: the portfolio card is the source of truth (tested in spec 001); no action here |
 | OQ-006-08 | OQ | Screenshots in the case study: (a) none, text only in this spec; (b) one or two images per page | Hernán | Resolved 2026-12-07, Hernán: (a), text only |
-| OQ-006-09 | OQ | FlyWorkFlow decision 1 wording: (a) keep "I took Lambda on the suggestion of the AI assistant I worked with" (honest, matches "AI-assisted development" on the CV); (b) drop the origin clause and keep only what Lambda changed in the design (sourced). Recommended: (b) — the value for a reader is how the platform shaped the design, which the roadmap documents | Hernán | Open (Round 2) |
-| OQ-006-10 | OQ | Slicing Edge decision 2: is the reason "the redirect back from Stripe can be lost or faked, so the signed webhook is the payment's source of truth"? (a) yes; (b) other reason; (c) drop the "why" and keep the decision as a fact | Hernán | Open (Round 2) |
-| OQ-006-11 | OQ | Slicing Edge decision 5: do the images survive a Railway redeploy (a mounted volume), or are they re-seeded? The case study must not present as a decision something that loses data on redeploy; (a) a volume is mounted; (b) not, then the sentence states the trade-off honestly | Hernán | Open (Round 2) |
-| OQ-006-12 | OQ | The Slicing Edge AI assistant does not answer on the live demo today (Hernán, 2026-12-07; his own debt, fixed in that project's repo). The case study presents it as a highlight: (a) publish as is; (b) fix the assistant in its repo before 006 reaches production (G-Merge item); (c) add a visible note. Recommended: (b) — a recruiter who tries the highlight and gets no answer reads it as broken | Hernán | Open (Round 2) |
+| OQ-006-09 | OQ | FlyWorkFlow decision 1 wording: (a) keep "I took Lambda on the suggestion of the AI assistant I worked with" (honest, matches "AI-assisted development" on the CV); (b) drop the origin clause and keep only what Lambda changed in the design (sourced). Recommended: (b) — the value for a reader is how the platform shaped the design, which the roadmap documents | Hernán | Resolved 2026-12-07, Hernán: (b) tell how Lambda changed the design; origin clause dropped |
+| OQ-006-10 | OQ | Slicing Edge decision 2: is the reason "the redirect back from Stripe can be lost or faked, so the signed webhook is the payment's source of truth"? (a) yes; (b) other reason; (c) drop the "why" and keep the decision as a fact | Hernán | Resolved 2026-12-07, Hernán: (b) the goal was to simulate a Stripe transaction as realistically as possible |
+| OQ-006-11 | OQ | Slicing Edge decision 5: do the images survive a Railway redeploy (a mounted volume), or are they re-seeded? The case study must not present as a decision something that loses data on redeploy; (a) a volume is mounted; (b) not, then the sentence states the trade-off honestly | Hernán | Resolved 2026-12-07, Hernán: (a) a volume is mounted; images survive redeploys |
+| OQ-006-12 | OQ | The Slicing Edge AI assistant does not answer on the live demo today (Hernán, 2026-12-07; his own debt, fixed in that project's repo). The case study presents it as a highlight: (a) publish as is; (b) fix the assistant in its repo before 006 reaches production (G-Merge item); (c) add a visible note. Recommended: (b) — a recruiter who tries the highlight and gets no answer reads it as broken | Hernán | Resolved 2026-12-07, Hernán: (a) publish as is; he fixes the assistant in its own repo, outside this spec (risk R-1 below) |
+
+**Risks**
+- **R-1** The Slicing Edge AI assistant does not answer on its live demo (Hernán, 2026-12-07). The
+  case study presents it as a highlight; Hernán fixes it in that project's repo on his own
+  (OQ-006-12 (a)). Not a G-Merge item.
 
 ## 12. Change log
 | Version | Date | Change | Approved by |
 |---|---|---|---|
 | 0.1 | 2026-12-07 | Initial draft (Status: Draft) from roadmap row 006, FR-013, PO-3, ui-brief UI-05, domain model `CaseStudy`, specs 004 / 005, and the two project repos (README, `docs/roadmap.md`, `docs/engineering/ROADMAP.md`, `CHANGELOG.md`, read 2026-12-07). Scope options pre-approved by Hernán (2026-12-07) | — |
+| 0.3 | 2026-12-07 | Round 2 answers applied: OQ-006-03, 06, 09, 10, 11, 12 resolved; content draft v0.3 (EN final, ES translation added for review); risk R-1 recorded. No open OQ | Hernán (answers) |
 | 0.2 | 2026-12-07 | Round 1 answers applied: OQ-006-01, 02, 04, 05, 07, 08 resolved; F-3 resolved (card is the source of truth); content draft v0.2 (gaps filled from Hernán's answers and CV dates); new OQ-006-09 … OQ-006-12 | Hernán (answers) |

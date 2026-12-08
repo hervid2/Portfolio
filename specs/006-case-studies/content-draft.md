@@ -1,17 +1,17 @@
 # Spec 006 — Case study content draft (EN)
-Status: v0.2 — EN structure approved by Hernán (2026-12-07, OQ-006-01); gaps answered except
-OQ-006-09 … OQ-006-12 · Date: 2026-12-07
+Status: v0.3 — EN approved by Hernán (2026-12-07, OQ-006-01); all gaps answered (Rounds 1–2);
+ES below, pending Hernán's review · Date: 2026-12-07
 
 Drafted from the project repos (ASM-006-01), read on 2026-12-07, plus Hernán's own answers:
 - FlyWorkFlow: `README.md` [FW-R], `docs/roadmap.md` [FW-RM] of `hervid2/flyworkflowapp`.
 - Slicing Edge: `README.md` [SE-R], `docs/engineering/ROADMAP.md` [SE-RM], `CHANGELOG.md` [SE-CL]
   of `hervid2/Slicing-edge-e-commerce`.
-- [H] Hernán's answers in the spec interview (2026-12-07, Round 1).
+- [H] Hernán's answers in the spec interview (2026-12-07, Rounds 1 and 2).
 - [CV] Hernán's CV (EN, ATS version, supplied 2026-12-07): project dates and solo work.
 
 Each claim carries its source tag. **`[GAP]`** marks something the sources do not say: Hernán
 fills it in or the sentence is dropped (OQ-006-02). Nothing here was invented to fill a gap.
-The ES text is written after the EN text is approved (OQ-006-01).
+The ES text (§3) was written after the EN text was approved (OQ-006-01).
 
 ---
 
@@ -41,8 +41,7 @@ wrote the reasoning for every one in the roadmap, including the approaches that 
 ### Decisions and why
 1. **A serverless API on AWS Lambda, and what that changed.** The NestJS API runs as a container
    image on Lambda behind API Gateway, deployed with SAM on every push to `main` [FW-R
-   Architecture]. I took Lambda on the suggestion of the AI assistant I worked with [H] (wording:
-   OQ-006-09), and the platform then shaped the design: instances share no memory, so failed
+   Architecture], and the platform shaped the design: instances share no memory, so failed
    logins are counted in Postgres, where every instance sees the same number, and an in-memory rate
    limiter only holds per instance, so reserved concurrency turns its ceiling back into a number
    [FW-R Architecture; FW-RM F9.4].
@@ -56,8 +55,8 @@ wrote the reasoning for every one in the roadmap, including the approaches that 
    rolls out [FW-R Architecture].
 4. **Sessions that survive a stolen token.** A fifteen-minute JWT plus a rotating refresh token,
    stored hashed in an `httpOnly` cookie; presenting an already-rotated token revokes every session
-   of that user, and failed logins are counted per account in Postgres, where every Lambda instance
-   sees the same number [FW-R Architecture; FW-RM F9.4].
+   of that user, and ten failed logins lock the account for fifteen minutes [FW-R Architecture,
+   Live demo; FW-RM F9.4].
 5. **Three alarms, one per blind spot.** One structured log line per request with a correlation id,
    and an alarm for each failure surface the others cannot see: Lambda errors, API Gateway 5xx and
    handled 500s from the application's own logs [FW-R Architecture; FW-RM F9.3].
@@ -77,7 +76,7 @@ wrote the reasoning for every one in the roadmap, including the approaches that 
    and broke the one on the dark top bar; the dark surfaces got their own token, and priority chips
    moved from coloured text on a tint to text that passes on its background [FW-RM F9.7].
 4. **Seven fixes between the first failed deploy and the first verified upload.** One example: the
-   deploy failed for weeks because an unset optional secret became an empty `AlarmEmail=` argument
+   deploy stayed red for several iterations because an unset optional secret became an empty `AlarmEmail=` argument
    that the SAM CLI rejects before reaching AWS; three attempts went into permissions first. Another:
    the first real incident creation in production answered 409 because the next incident number was
    taken from the newest row, not the highest number, and seeded data broke that assumption; the
@@ -124,8 +123,9 @@ built [SE-RM].
    simplest shape: one pipeline, and the Prisma client and Zod schemas shared from `packages/`
    instead of copied between storefront and API [H; SE-R Monorepo Structure].
 2. **Orders are created by the Stripe webhook, not by the redirect.** Checkout redirects to Stripe,
-   and the order is created when the webhook confirms the payment [SE-R Features]. Reason pending
-   (OQ-006-10).
+   and the order is created when the webhook confirms the payment [SE-R Features]. The goal was to
+   simulate a transaction as realistically as possible, so the order follows Stripe's real flow
+   instead of trusting the browser's return from the redirect [H].
 3. **AI tools run on the server only.** The assistant uses Llama 3.3 70B on Groq with a tool-use
    pattern on the server, so the model never sees keys or the database directly [SE-R Tech Stack:
    "server-side only"], and it has its own rate limit [SE-RM Day 13]. I picked Groq because its
@@ -134,14 +134,14 @@ built [SE-RM].
    does not hold across instances [SE-CL Day 19: "for distributed environments"].
 5. **Images on Railway instead of Cloudinary.** Product images were first uploaded to Cloudinary
    [SE-RM Day 3]. I was already paying for Railway, so on a personal budget it was simpler to
-   store them with the API there, served as static files [H; SE-CL Unreleased]. Persistence across
-   redeploys pending (OQ-006-11).
+   store them with the API there, on a mounted volume so they survive redeploys, served as static
+   files [H; SE-CL Unreleased].
 
 ### Mistakes and how I solved them
 1. **A misleading login error.** When the database was unreachable from Vercel, Auth.js reported a
    configuration error and the login page showed "Invalid email or password". It now shows
-   "Sign-in is temporarily unavailable", and the deploy guide documents the two Railway database
-   URLs (internal for the API, public for Vercel) that caused it [SE-CL Unreleased].
+   "Sign-in is temporarily unavailable", and the deploy guide now documents the two Railway
+   database URLs: internal for the API, public for Vercel and local commands [SE-CL Unreleased].
 2. **Order tracking that missed signed-in users.** Tracking only matched the guest email; the query
    now checks the guest email or the user's email [SE-CL Day 22].
 
@@ -151,6 +151,152 @@ guest and signed-in checkout with Stripe, Google sign-in, wishlist, reviews, an 
 metrics, transactional email and the AI assistant [SE-R Features]. A GitHub Actions pipeline runs
 tests, builds, deploys the API and the web, and ends with a smoke test [SE-R CI/CD], and a
 Playwright suite covers guest and signed-in checkout, admin flows and the chatbot [SE-CL Day 22].
-(The assistant is not answering on the live demo today, 2026-12-07 [H]: OQ-006-12.)
 
 **Sources:** repository · README · roadmap (`docs/engineering/ROADMAP.md`) · changelog.
+
+---
+
+## 3. ES translation (pending Hernán's review)
+Same structure and sources as §1 and §2; source tags are omitted here. Technical terms kept in
+English where a Spanish-speaking developer would use them (webhook, rate limit, monorepo, deploy).
+
+### 3.1 FlyWorkFlow
+
+**Título:** FlyWorkFlow: gestión de incidencias para obras de construcción
+
+**Resumen:** Cómo llevé un frontend con datos de prueba a un producto multi-tenant con Next.js,
+NestJS en AWS Lambda y PostgreSQL, una iteración documentada a la vez.
+
+#### Problema
+Los equipos de obra necesitan reportar los problemas donde ocurren, moverlos por aprobación y
+resolución, y ver cómo va el proyecto sin perseguir hojas de cálculo. FlyWorkFlow empezó como una
+prueba técnica: un frontend con datos de prueba estáticos, con responsables y proyectos fijos en
+el código y filtros que no filtraban. Lo reconstruí como un proyecto personal completo:
+autenticación, aislamiento por organización, subida de archivos y despliegue en producción,
+construido para que cada decisión se pudiera releer después.
+
+#### Mi rol
+Diseñé, construí y desplegué todo el sistema: el frontend en Next.js, la API en NestJS, el modelo
+de datos en PostgreSQL, la infraestructura con AWS SAM y los pipelines de CI/CD, solo, de junio a
+octubre de 2026. Trabajé en iteraciones cortas, una rama cada una, y escribí el razonamiento de
+cada una en el roadmap, incluidos los enfoques que no funcionaron.
+
+#### Decisiones y por qué
+1. **Una API serverless en AWS Lambda, y lo que eso cambió.** La API de NestJS corre como imagen
+   de contenedor en Lambda detrás de API Gateway, desplegada con SAM en cada push a `main`, y la
+   plataforma moldeó el diseño: las instancias no comparten memoria, así que los intentos fallidos
+   de login se cuentan en Postgres, donde todas las instancias ven el mismo número, y un rate
+   limiter en memoria solo vale por instancia, así que la concurrencia reservada vuelve a ponerle
+   un techo concreto.
+2. **Las subidas nunca pasan por la API.** La API prefirma un PUT con el tamaño del archivo dentro
+   de la firma, el navegador escribe directo en S3, y luego la API le pregunta a S3 qué llegó
+   realmente y guarda ese tipo y tamaño, no los que declaró el cliente. Las lecturas salen como GET
+   firmados de corta duración. Por qué: se evitan los límites de tamaño y tiempo de Lambda, y el
+   servidor nunca confía en los metadatos que declara el cliente.
+3. **Las migraciones corren antes que la nueva imagen.** El despliegue aplica primero las
+   migraciones de Prisma, porque son aditivas y la imagen en ejecución sigue funcionando contra el
+   nuevo esquema mientras sale la nueva.
+4. **Sesiones que resisten un token robado.** Un JWT de quince minutos más un refresh token
+   rotativo, guardado con hash en una cookie `httpOnly`; presentar un token ya rotado revoca todas
+   las sesiones de ese usuario, y diez intentos fallidos bloquean la cuenta quince minutos.
+5. **Tres alarmas, una por cada punto ciego.** Una línea de log estructurada por petición con un
+   id de correlación, y una alarma por cada superficie de fallo que las otras no ven: errores de
+   Lambda, respuestas 5xx de API Gateway y errores 500 manejados en los logs de la propia
+   aplicación.
+
+#### Errores y cómo los resolví
+1. **Una URL de subida aceptada por la palabra del cliente.** Después de subir un archivo, el
+   navegador le decía al servidor en qué URL había escrito, y nada ataba ese valor a la clave
+   recién firmada. Esa URL se mostraba en la galería y se convertía de vuelta en una clave de S3 al
+   borrar, lo que permitía tanto XSS almacenado como borrados entre organizaciones. La corrección
+   fija el origen y el prefijo de la clave, guarda una URL derivada de la clave y vuelve a derivar
+   la clave al borrar en lugar de confiar en la fila guardada.
+2. **Una auditoría de accesibilidad que no auditaba nada.** La suite de axe pasaba 12 de 12, con
+   sesión de superadmin, cuya organización no tiene datos por diseño: cada página mostraba su
+   estado vacío. La medición de Core Web Vitals lo delató al señalar elementos de estado vacío como
+   el LCP. Apuntada a una organización con datos reales, la misma suite falló de inmediato, y los
+   fallos se corrigieron. Lección: una auditoría en verde vale exactamente lo que vale el DOM sobre
+   el que corrió.
+3. **Contraste corregido por color, no por par.** Oscurecer el color de texto secundario corrigió
+   154 usos y rompió el de la barra superior oscura; las superficies oscuras recibieron su propio
+   token, y las etiquetas de prioridad pasaron de texto de color sobre un tinte a texto que cumple
+   sobre su fondo.
+4. **Siete correcciones entre el primer despliegue fallido y la primera subida verificada.** Un
+   ejemplo: el despliegue estuvo en rojo durante varias iteraciones porque un secreto opcional sin
+   definir se convertía en un argumento vacío `AlarmEmail=` que la CLI de SAM rechaza antes de
+   llegar a AWS; tres intentos se fueron primero en revisar permisos. Otro: la primera creación
+   real de una incidencia en producción respondió 409 porque el siguiente número se tomaba de la
+   fila más reciente, no del número más alto, y los datos sembrados rompían esa suposición; el
+   doble de pruebas coincidía con el bug por construcción.
+
+#### Resultado
+FlyWorkFlow está en producción: una app en Next.js en Vercel y una API en NestJS en AWS Lambda con
+PostgreSQL, con cuentas demo y datos ficticios. Incluye un mapa de incidencias geolocalizadas, un
+dashboard analítico con exportación a CSV y a herramientas de BI, un flujo de aprobación, un
+historial de auditoría, archivos en S3 y roles multi-tenant, en español e inglés y hasta el ancho
+de un teléfono. El CI corre lint, chequeo de tipos, pruebas unitarias y una suite de Playwright
+contra un backend real y un PostgreSQL efímero, con una auditoría WCAG 2.1 AA y presupuestos de
+Core Web Vitals.
+
+**Fuentes:** repositorio · README · roadmap (`docs/roadmap.md`) · página interactiva de
+arquitectura.
+
+### 3.2 Slicing Edge
+
+**Título:** Slicing Edge: e-commerce con un asistente de compras con IA
+
+**Resumen:** Una tienda full stack en monorepo para cuchillos de cocina premium: Stripe Checkout,
+Auth.js con Google y un asistente de IA que llama herramientas en el servidor.
+
+#### Problema
+Una tienda de cuchillos de cocina premium necesita lo que necesita una tienda real: un catálogo
+con búsqueda, un carrito que funcione para invitados y usuarios con sesión, pagos, seguimiento de
+pedidos, correos transaccionales y un panel de administración. Además, la tienda suma un asistente
+de IA que puede buscar productos, recomendar por categoría y rastrear un pedido. Es un proyecto
+personal sin usuarios reales, sin relación con ninguna marca real, y Stripe funciona en modo de
+prueba: el flujo de pago es real, el dinero no.
+
+#### Mi rol
+Construí el monorepo de punta a punta, solo, de febrero a junio de 2026: la tienda en Next.js 15,
+la API en Fastify 5, los paquetes compartidos de Prisma y Zod, las plantillas de correo y el
+pipeline de despliegue a Vercel y Railway. El trabajo siguió un roadmap de implementación de 25
+días que partió de un análisis de brechas de lo que ya estaba construido.
+
+#### Decisiones y por qué
+1. **Un solo monorepo con Turborepo.** Sin usuarios reales ni equipos separados, un solo
+   repositorio era la forma más simple: un solo pipeline, y el cliente de Prisma y los esquemas de
+   Zod compartidos desde `packages/` en lugar de copiados entre la tienda y la API.
+2. **Los pedidos los crea el webhook de Stripe, no el redirect.** El checkout redirige a Stripe, y
+   el pedido se crea cuando el webhook confirma el pago. La meta era simular una transacción lo más
+   realista posible, así que el pedido sigue el flujo real de Stripe en lugar de confiar en el
+   regreso del navegador desde el redirect.
+3. **Las herramientas de IA corren solo en el servidor.** El asistente usa Llama 3.3 70B en Groq
+   con un patrón de tool calling en el servidor, así que el modelo nunca ve claves ni la base de
+   datos directamente, y tiene su propio rate limit. Elegí Groq porque su plan gratuito y su API lo
+   hacían fácil de integrar, por sugerencia de mi asistente de IA.
+4. **Rate limiting distribuido.** El rate limiting pasó a Upstash Redis porque un contador en
+   memoria no se sostiene entre instancias.
+5. **Imágenes en Railway en lugar de Cloudinary.** Las imágenes de producto se subían primero a
+   Cloudinary. Como ya pagaba Railway, con un presupuesto personal era más simple guardarlas junto
+   a la API allí, en un volumen montado para que sobrevivan a los redeploys, servidas como archivos
+   estáticos.
+
+#### Errores y cómo los resolví
+1. **Un error de login engañoso.** Cuando la base de datos no era alcanzable desde Vercel, Auth.js
+   reportaba un error de configuración y la página de login mostraba "Correo o contraseña
+   inválidos". Ahora muestra "El inicio de sesión no está disponible temporalmente", y la guía de
+   despliegue documenta las dos URLs de base de datos de Railway: la interna para la API y la
+   pública para Vercel y los comandos locales.
+2. **Un seguimiento de pedidos que no encontraba a los usuarios con sesión.** El seguimiento solo
+   comparaba el correo de invitado; la consulta ahora revisa el correo de invitado o el del
+   usuario.
+
+#### Resultado
+Slicing Edge está en producción en Vercel con su API en Railway. Cubre el flujo completo de la
+tienda: checkout como invitado y con sesión usando Stripe, inicio de sesión con Google, lista de
+deseos, reseñas, un panel de administración con métricas, correos transaccionales y el asistente
+de IA. Un pipeline de GitHub Actions corre las pruebas, construye, despliega la API y la web, y
+termina con un smoke test, y una suite de Playwright cubre el checkout como invitado y con sesión,
+los flujos de administración y el chatbot.
+
+**Fuentes:** repositorio · README · roadmap (`docs/engineering/ROADMAP.md`) · changelog.
