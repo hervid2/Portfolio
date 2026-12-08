@@ -1,6 +1,10 @@
 # Spec 006 — Case study content draft (EN)
-Status: v0.3 — EN approved by Hernán (2026-12-07, OQ-006-01); all gaps answered (Rounds 1–2);
-ES (§3) approved by Hernán (2026-12-07) · Date: 2026-12-07
+Status: v0.4 — EN approved by Hernán (2026-12-07, OQ-006-01); all gaps answered (Rounds 1–2);
+ES (§3) approved by Hernán (2026-12-07); clarification fixes CL-01, CL-02, CL-10, CL-11, CL-12,
+CL-25, CL-26 applied and approved by Hernán (2026-12-07, "recomendadas") · Date: 2026-12-07
+
+Data representation (spec §6, CL-14): plain text only. Backticks below mark identifiers for the
+reader of this draft; the data records drop them and render the words as plain text.
 
 Drafted from the project repos (ASM-006-01), read on 2026-12-07, plus Hernán's own answers:
 - FlyWorkFlow: `README.md` [FW-R], `docs/roadmap.md` [FW-RM] of `hervid2/flyworkflowapp`.
@@ -40,23 +44,24 @@ wrote the reasoning for every one in the roadmap, including the approaches that 
 
 ### Decisions and why
 1. **A serverless API on AWS Lambda, and what that changed.** The NestJS API runs as a container
-   image on Lambda behind API Gateway, deployed with SAM on every push to `main` [FW-R
-   Architecture], and the platform shaped the design: instances share no memory, so failed
-   logins are counted in Postgres, where every instance sees the same number, and an in-memory rate
-   limiter only holds per instance, so reserved concurrency turns its ceiling back into a number
-   [FW-R Architecture; FW-RM F9.4].
+   image on Lambda behind API Gateway, deployed with SAM on pushes to `main` that touch the
+   backend [FW-R Architecture, CI/CD], and the platform shaped the design: instances share no
+   memory, so failed logins are counted in Postgres, where every instance sees the same number,
+   and an in-memory rate limiter only holds per instance, so its real ceiling is the limit times
+   the number of instances; the account's Lambda concurrency quota of 10 is what bounds it today
+   [FW-R Architecture; FW-RM F9.4, out-of-band `fix/reserved-concurrency-optional`].
 2. **Uploads never pass through the API.** The API presigns a PUT with the file size inside the
    signature, the browser writes straight to S3, and the API then asks S3 what actually arrived
    and records that type and size, not the ones the client declared. Reads go out as short-lived
-   signed GETs [FW-R Architecture]. Why: Lambda payload and time limits are avoided, and the
-   server never trusts client-declared metadata [FW-R; FW-RM F9.4].
+   signed GETs [FW-R Architecture]. Why: the API never handles file bytes and never trusts
+   client-declared metadata [FW-R Architecture: "Uploads never pass through Lambda"; FW-RM F9.4].
 3. **Migrations run before the new image.** The deploy applies Prisma migrations first, because
    they are additive and the running image keeps working against the new schema while the new one
    rolls out [FW-R Architecture].
 4. **Sessions that survive a stolen token.** A fifteen-minute JWT plus a rotating refresh token,
-   stored hashed in an `httpOnly` cookie; presenting an already-rotated token revokes every session
-   of that user, and ten failed logins lock the account for fifteen minutes [FW-R Architecture,
-   Live demo; FW-RM F9.4].
+   stored hashed on the server and sent in an `httpOnly` cookie; presenting an already-rotated
+   token revokes every session of that user, and ten failed logins lock the account for fifteen
+   minutes [FW-R Architecture, Live demo; FW-RM F9.4].
 5. **Three alarms, one per blind spot.** One structured log line per request with a correlation id,
    and an alarm for each failure surface the others cannot see: Lambda errors, API Gateway 5xx and
    handled 500s from the application's own logs [FW-R Architecture; FW-RM F9.3].
@@ -71,7 +76,9 @@ wrote the reasoning for every one in the roadmap, including the approaches that 
    superadmin, whose organization has no data by design: every page was rendering its empty state.
    The Core Web Vitals run gave it away by naming empty-state elements as the LCP. Re-pointed at an
    organization with real data, the same suite failed at once, and the failures were fixed [FW-RM
-   F9.7]. Lesson: a green audit is worth exactly as much as the DOM it ran against.
+   F9.7]; the seed later gained documents and audit history, so the last two empty pages could be
+   audited too [FW-RM out-of-band `feat/seed-documents-and-audit-history`]. Lesson: a green
+   audit is worth exactly as much as the DOM it ran against.
 3. **Contrast fixed per colour, not per pair.** Darkening the secondary text colour fixed 154 uses
    and broke the one on the dark top bar; the dark surfaces got their own token, and priority chips
    moved from coloured text on a tint to text that passes on its background [FW-RM F9.7].
@@ -100,7 +107,7 @@ PostgreSQL, including a WCAG 2.1 AA audit and Core Web Vitals budgets [FW-R Test
 
 **Title:** Slicing Edge: e-commerce with an AI shopping assistant
 
-**Summary (meta description base, ≤ 160 chars):** A full-stack monorepo store for premium kitchen
+**Summary (meta description base, ≤ 160 chars):** A full stack monorepo store for premium kitchen
 knives: Stripe Checkout, Auth.js with Google, and an AI assistant that calls server-side tools.
 
 ### Problem
@@ -127,9 +134,10 @@ built [SE-RM].
    simulate a transaction as realistically as possible, so the order follows Stripe's real flow
    instead of trusting the browser's return from the redirect [H].
 3. **AI tools run on the server only.** The assistant uses Llama 3.3 70B on Groq with a tool-use
-   pattern on the server, so the model never sees keys or the database directly [SE-R Tech Stack:
-   "server-side only"], and it has its own rate limit [SE-RM Day 13]. I picked Groq because its
-   free tier and API made it easy to integrate, on my AI assistant's suggestion [H].
+   pattern on the server, so the Groq key never reaches the browser and the model reaches data
+   only through three tools: search, recommend and track an order [SE-R Tech Stack: "server-side
+   only", Features; SE-CL Day 13], and it has its own rate limit [SE-RM Day 13]. I picked Groq
+   because its free tier and API made it easy to integrate, on my AI assistant's suggestion [H].
 4. **Distributed rate limiting.** Rate limiting moved to Upstash Redis because an in-memory counter
    does not hold across instances [SE-CL Day 19: "for distributed environments"].
 5. **Images on Railway instead of Cloudinary.** Product images were first uploaded to Cloudinary
@@ -156,9 +164,11 @@ Playwright suite covers guest and signed-in checkout, admin flows and the chatbo
 
 ---
 
-## 3. ES translation (approved by Hernán, 2026-12-07)
+## 3. ES translation (approved by Hernán, 2026-12-07; CL fixes approved 2026-12-07)
 Same structure and sources as §1 and §2; source tags are omitted here. Technical terms kept in
-English where a Spanish-speaking developer would use them (webhook, rate limit, monorepo, deploy).
+English where a Spanish-speaking developer would use them (webhook, rate limit, monorepo); "deploy"
+is translated as "despliegue" / "redespliegue" (CL-12). The app's own UI messages are quoted in
+English, as the app shows them, with a translation in parentheses (CL-12).
 
 ### 3.1 FlyWorkFlow
 
@@ -177,35 +187,37 @@ construido para que cada decisión se pudiera releer después.
 
 #### Mi rol
 Diseñé, construí y desplegué todo el sistema: el frontend en Next.js, la API en NestJS, el modelo
-de datos en PostgreSQL, la infraestructura con AWS SAM y los pipelines de CI/CD, solo, de junio a
-octubre de 2026. Trabajé en iteraciones cortas, una rama cada una, y escribí el razonamiento de
-cada una en el roadmap, incluidos los enfoques que no funcionaron.
+de datos en PostgreSQL, la infraestructura con AWS SAM y los pipelines de CI/CD, por mi cuenta, de
+junio a octubre de 2026. Trabajé en iteraciones cortas, una rama cada una, y escribí el
+razonamiento de cada una en el roadmap, incluidos los enfoques que no funcionaron.
 
 #### Decisiones y por qué
 1. **Una API serverless en AWS Lambda, y lo que eso cambió.** La API de NestJS corre como imagen
-   de contenedor en Lambda detrás de API Gateway, desplegada con SAM en cada push a `main`, y la
-   plataforma moldeó el diseño: las instancias no comparten memoria, así que los intentos fallidos
-   de login se cuentan en Postgres, donde todas las instancias ven el mismo número, y un rate
-   limiter en memoria solo vale por instancia, así que la concurrencia reservada vuelve a ponerle
-   un techo concreto.
+   de contenedor en Lambda detrás de API Gateway, desplegada con SAM en cada push a `main` que
+   toca el backend, y la plataforma moldeó el diseño: las instancias no comparten memoria, así que
+   los intentos fallidos de login se cuentan en Postgres, donde todas las instancias ven el mismo
+   número, y un rate limiter en memoria solo vale por instancia, así que su techo real es el límite
+   multiplicado por el número de instancias; hoy lo acota la cuota de concurrencia de Lambda de la
+   cuenta, que es de 10.
 2. **Las subidas nunca pasan por la API.** La API prefirma un PUT con el tamaño del archivo dentro
    de la firma, el navegador escribe directo en S3, y luego la API le pregunta a S3 qué llegó
    realmente y guarda ese tipo y tamaño, no los que declaró el cliente. Las lecturas salen como GET
-   firmados de corta duración. Por qué: se evitan los límites de tamaño y tiempo de Lambda, y el
-   servidor nunca confía en los metadatos que declara el cliente.
+   firmados de corta duración. Por qué: la API nunca maneja los bytes del archivo y nunca confía
+   en los metadatos que declara el cliente.
 3. **Las migraciones corren antes que la nueva imagen.** El despliegue aplica primero las
    migraciones de Prisma, porque son aditivas y la imagen en ejecución sigue funcionando contra el
    nuevo esquema mientras sale la nueva.
 4. **Sesiones que resisten un token robado.** Un JWT de quince minutos más un refresh token
-   rotativo, guardado con hash en una cookie `httpOnly`; presentar un token ya rotado revoca todas
-   las sesiones de ese usuario, y diez intentos fallidos bloquean la cuenta quince minutos.
+   rotativo, guardado con hash en el servidor y enviado en una cookie `httpOnly`; presentar un
+   token ya rotado revoca todas las sesiones de ese usuario, y diez intentos fallidos bloquean la
+   cuenta quince minutos.
 5. **Tres alarmas, una por cada punto ciego.** Una línea de log estructurada por petición con un
    id de correlación, y una alarma por cada superficie de fallo que las otras no ven: errores de
    Lambda, respuestas 5xx de API Gateway y errores 500 manejados en los logs de la propia
    aplicación.
 
 #### Errores y cómo los resolví
-1. **Una URL de subida aceptada por la palabra del cliente.** Después de subir un archivo, el
+1. **Una URL de subida aceptada bajo palabra del cliente.** Después de subir un archivo, el
    navegador le decía al servidor en qué URL había escrito, y nada ataba ese valor a la clave
    recién firmada. Esa URL se mostraba en la galería y se convertía de vuelta en una clave de S3 al
    borrar, lo que permitía tanto XSS almacenado como borrados entre organizaciones. La corrección
@@ -215,8 +227,9 @@ cada una en el roadmap, incluidos los enfoques que no funcionaron.
    sesión de superadmin, cuya organización no tiene datos por diseño: cada página mostraba su
    estado vacío. La medición de Core Web Vitals lo delató al señalar elementos de estado vacío como
    el LCP. Apuntada a una organización con datos reales, la misma suite falló de inmediato, y los
-   fallos se corrigieron. Lección: una auditoría en verde vale exactamente lo que vale el DOM sobre
-   el que corrió.
+   fallos se corrigieron; más tarde los datos sembrados sumaron documentos e historial de
+   auditoría, así que las dos últimas páginas vacías también se pudieron auditar. Lección: una
+   auditoría en verde vale exactamente lo que vale el DOM sobre el que corrió.
 3. **Contraste corregido por color, no por par.** Oscurecer el color de texto secundario corrigió
    154 usos y rompió el de la barra superior oscura; las superficies oscuras recibieron su propio
    token, y las etiquetas de prioridad pasaron de texto de color sobre un tinte a texto que cumple
@@ -227,7 +240,7 @@ cada una en el roadmap, incluidos los enfoques que no funcionaron.
    llegar a AWS; tres intentos se fueron primero en revisar permisos. Otro: la primera creación
    real de una incidencia en producción respondió 409 porque el siguiente número se tomaba de la
    fila más reciente, no del número más alto, y los datos sembrados rompían esa suposición; el
-   doble de pruebas coincidía con el bug por construcción.
+   doble de prueba coincidía con el bug por construcción.
 
 #### Resultado
 FlyWorkFlow está en producción: una app en Next.js en Vercel y una API en NestJS en AWS Lambda con
@@ -245,8 +258,8 @@ arquitectura.
 
 **Título:** Slicing Edge: e-commerce con un asistente de compras con IA
 
-**Resumen:** Una tienda full stack en monorepo para cuchillos de cocina premium: Stripe Checkout,
-Auth.js con Google y un asistente de IA que llama herramientas en el servidor.
+**Resumen:** Tienda full stack en monorepo para cuchillos de cocina premium: Stripe Checkout,
+Auth.js con Google y un asistente de IA que usa herramientas del servidor.
 
 #### Problema
 Una tienda de cuchillos de cocina premium necesita lo que necesita una tienda real: un catálogo
@@ -257,9 +270,9 @@ personal sin usuarios reales, sin relación con ninguna marca real, y Stripe fun
 prueba: el flujo de pago es real, el dinero no.
 
 #### Mi rol
-Construí el monorepo de punta a punta, solo, de febrero a junio de 2026: la tienda en Next.js 15,
-la API en Fastify 5, los paquetes compartidos de Prisma y Zod, las plantillas de correo y el
-pipeline de despliegue a Vercel y Railway. El trabajo siguió un roadmap de implementación de 25
+Construí el monorepo de punta a punta, por mi cuenta, de febrero a junio de 2026: la tienda en
+Next.js 15, la API en Fastify 5, los paquetes compartidos de Prisma y Zod, las plantillas de
+correo y el pipeline de despliegue a Vercel y Railway. El trabajo siguió un roadmap de implementación de 25
 días que partió de un análisis de brechas de lo que ya estaba construido.
 
 #### Decisiones y por qué
@@ -271,20 +284,22 @@ días que partió de un análisis de brechas de lo que ya estaba construido.
    realista posible, así que el pedido sigue el flujo real de Stripe en lugar de confiar en el
    regreso del navegador desde el redirect.
 3. **Las herramientas de IA corren solo en el servidor.** El asistente usa Llama 3.3 70B en Groq
-   con un patrón de tool calling en el servidor, así que el modelo nunca ve claves ni la base de
-   datos directamente, y tiene su propio rate limit. Elegí Groq porque su plan gratuito y su API lo
+   con un patrón de tool calling en el servidor, así que la clave de Groq nunca llega al navegador
+   y el modelo accede a los datos solo mediante tres herramientas: buscar, recomendar y rastrear un
+   pedido, y tiene su propio rate limit. Elegí Groq porque su plan gratuito y su API lo
    hacían fácil de integrar, por sugerencia de mi asistente de IA.
 4. **Rate limiting distribuido.** El rate limiting pasó a Upstash Redis porque un contador en
    memoria no se sostiene entre instancias.
 5. **Imágenes en Railway en lugar de Cloudinary.** Las imágenes de producto se subían primero a
    Cloudinary. Como ya pagaba Railway, con un presupuesto personal era más simple guardarlas junto
-   a la API allí, en un volumen montado para que sobrevivan a los redeploys, servidas como archivos
-   estáticos.
+   a la API allí, en un volumen montado para que sobrevivan a los redespliegues, servidas como
+   archivos estáticos.
 
 #### Errores y cómo los resolví
 1. **Un error de login engañoso.** Cuando la base de datos no era alcanzable desde Vercel, Auth.js
-   reportaba un error de configuración y la página de login mostraba "Correo o contraseña
-   inválidos". Ahora muestra "El inicio de sesión no está disponible temporalmente", y la guía de
+   reportaba un error de configuración y la página de login mostraba "Invalid email or password"
+   (correo o contraseña inválidos). Ahora muestra "Sign-in is temporarily unavailable" (el inicio
+   de sesión no está disponible temporalmente), y la guía de
    despliegue documenta las dos URLs de base de datos de Railway: la interna para la API y la
    pública para Vercel y los comandos locales.
 2. **Un seguimiento de pedidos que no encontraba a los usuarios con sesión.** El seguimiento solo
