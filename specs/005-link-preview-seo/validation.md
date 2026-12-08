@@ -324,7 +324,7 @@ Written at the close-out (2026-12-07 UTC) from the inputs above and the coordina
    artifacts, file lists that include logs, a check of the commit's files against the task's
    list, an `isDraft` check after the PR opens, a planned draft-PR point for early CI,
    implementation-time mutations of guards and escapers, and briefs that cite symbols or
-   re-checked line numbers. See H-1 … H-9 below.
+   re-checked line numbers. See H-1 … H-9 below (applied 2026-12-07).
 4. **Correction cycles:** implementation and DEBT-034 **1 of 3** (T-04 held on its first
    attempt); validation **1 of 3** (T-16a). The limit was not reached.
 
@@ -339,8 +339,10 @@ Written at the close-out (2026-12-07 UTC) from the inputs above and the coordina
 - The production check of AC-005-08 was planned for after the merge (spec 004 H-4), so no time
   went into the protected Vercel preview.
 
-**Harness improvements: PROPOSED (pending Hernán's approval; not applied)**
-| # | File | What happened → change (status: PROPOSED 2026-12-07) |
+**Harness improvements: APPLIED 2026-12-07 (approved by Hernán)** in commit
+`chore(harness): apply spec 005 retrospective improvements [005]` on `chore/005-closeout`; Claude
+Code adapters regenerated with `node .harness/sync-claude-code.mjs`.
+| # | File | What happened → change (status: APPLIED 2026-12-07, approved by Hernán) |
 |---|---|---|
 | H-1 | `.harness/commands/sdd-tasks.md` (step 2) | T-07's Verify grep was defective (C-05) → run every Verify command once on the current tree at `/sdd-tasks`: a command that must fail before the task fails for the intended reason, and a "no match" grep is checked against a planted positive; record "Verify dry-run: done" in `tasks.md` |
 | H-2 | `.harness/skills/testing-conventions/SKILL.md` and `.harness/agents/implementer.md` | Approval renders in `frontend/test-results/` were wiped by e2e (C-01) → approval and M artifacts go to the session scratchpad or another path Playwright does not clean, never under `test-results/` or `playwright-report/`; their SHA-256 is written into `tasks.md` at the gate |

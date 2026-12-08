@@ -16,6 +16,8 @@ Spec and focus: $ARGUMENTS   (focus: compliance | e2e | quality-security)
    an interruption loses at most one step. e2e: the suite must also pass on Linux (CI `e2e` job
    on the pushed branch, `gh pr checks --watch`, or a Linux container) before a consolidated
    APPROVED; Windows-only local e2e is not enough (spec 004).
+   Locate code by symbol or `grep -n` pattern; re-check any line number a brief cites with
+   `grep -n` on the HEAD under review (spec 005, QS-04).
 3. Write your section with findings classified BLOCKER | MAJOR | MINOR | SUGGESTION and the
    Definition of Done checklist. When focuses run in parallel, each writes only
    `<scratchpad>/validation-<focus>.md`; the coordinator consolidates them once into
