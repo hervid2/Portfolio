@@ -1,5 +1,5 @@
 # Spec 006 — Case studies: FlyWorkFlow and Slicing Edge
-Status: Draft · Version: 0.1 · Branch: feat/006-case-studies · FR: FR-013 · BR: BR-006, BR-007,
+Status: Draft · Version: 0.2 · Branch: feat/006-case-studies · FR: FR-013 · BR: BR-006, BR-007,
 BR-008 · NFR: NFR-001, NFR-002, NFR-003, NFR-004, NFR-005, NFR-006, NFR-007, NFR-008, NFR-011,
 NFR-012, NFR-013 · ADR: ADR-0003 (Option C) · Backlog: PO-3 · Screens: UI-02 (card action), UI-05
 (new) · Depends on: 004 (Implemented 2026-12-06), 005 (Implemented 2026-12-07)
@@ -42,7 +42,7 @@ Graph image.
 - Pre-rendered ES routes (`/es/...`) and `hreflang` (ASM-010).
 - Per-case-study Open Graph images (ASM-006-05).
 - The interactive architecture maps (spec 007, ADR-0004). A case study may *link* to the existing
-  public Archify page of FlyWorkFlow (OQ-006-04), not embed it.
+  public Archify page of FlyWorkFlow (OQ-006-04 (a)), not embed it.
 - Case studies for the two Sushi Burrito projects.
 - Any change to the project repos themselves: they are read, never written.
 - Changes to `api/` (no droplet deploy at G-Merge, ASM-006-07).
@@ -170,7 +170,7 @@ estudio de FlyWorkFlow"), because two cards show the same visible text (WCAG 2.4
 - GitHub repos `hervid2/flyworkflowapp` and `hervid2/Slicing-edge-e-commerce`: read once, while
   drafting; linked from the page. No runtime call.
 - FlyWorkFlow public Archify page (`https://hervid2.github.io/flyworkflowapp/architecture/flyworkflow.html`):
-  linked only if OQ-006-04 says so.
+  linked from the FlyWorkFlow case study as a source (OQ-006-04 (a)).
 
 ### 8.2 Internal contracts
 - ADR-0003 pipeline: `ROUTES` → `entry-server.tsx` → `prerender.ts`; `routeComponents.tsx` maps the
@@ -186,11 +186,11 @@ estudio de FlyWorkFlow"), because two cards show the same visible text (WCAG 2.4
 - **F-2** The navbar links are in-page anchors on home; on a case study page they must point to
   `/#<section>` (A4). The plan checks `Navbar` / `NavbarControls` and the 404 page, which has the
   same need.
-- **F-3** Card fact drift (out of scope, reported): the FlyWorkFlow card's demo credentials
+- **F-3** Card vs README credentials: the FlyWorkFlow card's demo credentials
   (`camila.rojas@flyworkflow.io`, …) differ from the accounts in the FlyWorkFlow README
-  (`isabela.nieto@constructoradelvalle.com`, `diego.salazar@…`). The demo audit
-  (`docs/discovery/demo-audit.md`) is the gate, not the README (domain model, OQ-001-06), so this
-  is recorded for Hernán (OQ-006-07), not changed.
+  (`isabela.nieto@constructoradelvalle.com`, `diego.salazar@…`). The portfolio card is the source
+  of truth: its accounts were tested in spec 001 (demo audit, domain model OQ-001-06); the
+  project README lags. No action in this repo (OQ-006-07 resolved).
 - **F-4** Source gaps: the FlyWorkFlow roadmap records decisions and mistakes in depth; the Slicing
   Edge docs (README, `docs/engineering/ROADMAP.md`, `CHANGELOG.md`) record *what* changed but
   rarely *why* (e.g. the switch from Cloudinary to local file storage). Those gaps are OQ-006-02.
@@ -275,7 +275,7 @@ Test kinds: U = unit / component, B = build-output check, E = e2e (Playwright, C
 ## 11. Assumptions and open questions
 | ID | Type | Statement | Owner | Status |
 |---|---|---|---|---|
-| ASM-006-01 | ASM | Content is drafted from the repos' README, `docs/`, roadmap and changelog; LinkedIn is not read (ASM-007) | human | Confirmed (Hernán, 2026-12-07) |
+| ASM-006-01 | ASM | Content is drafted from the repos' README, `docs/`, roadmap and changelog, plus Hernán's interview answers and his CV (dates); LinkedIn is not read (ASM-007) | human | Confirmed (Hernán, 2026-12-07) |
 | ASM-006-02 | ASM | No client router is added: the card action is an `<a href>` and the page is a separate pre-rendered entry (full page load); no new dependency | agent | Proposed |
 | ASM-006-03 | ASM | Pre-rendered HTML and head tags are EN only; ES appears after hydration from the stored preference (ASM-010) | human | Confirmed (Hernán, 2026-12-07) |
 | ASM-006-04 | ASM | Routes are `/case-studies/flyworkflow` and `/case-studies/slicing-edge` (ui-brief UI-05) | human | Confirmed (Hernán, 2026-12-07) |
@@ -285,16 +285,21 @@ Test kinds: U = unit / component, B = build-output check, E = e2e (Playwright, C
 | ASM-006-08 | ASM | e2e stays Chromium only at 360×640 and 1280×720 (ASM-004-07) | human | Confirmed (OQ-004-19 (b)) |
 | ASM-006-09 | ASM | M ACs (AC-006-14, AC-006-17) are an accepted exception to "every AC has ≥ 1 automated test", as ASM-005-08 | agent | Proposed |
 | ASM-006-10 | ASM | The page reuses existing UI components (`ProjectKindLabel`, `ProjectStackList`, `ProjectLink`) and motion presets; no new palette or token | agent | Proposed |
-| OQ-006-01 | OQ | Content approval: does Hernán approve the EN draft in `content-draft.md` as written, with changes, or does he rewrite parts? ES is translated only after the EN text is approved (avoids translating twice) | Hernán | Open |
-| OQ-006-02 | OQ | Source gaps (F-4): the reasons and mistakes the repos do not record, listed as `[GAP]` markers in `content-draft.md` (mainly Slicing Edge: why Fastify + Next.js in a monorepo, why Cloudinary was replaced by local storage, what the "Role" was beyond solo developer, any real mistake in the AI chatbot work). Hernán answers each, or the item is dropped | Hernán | Open |
-| OQ-006-03 | OQ | Copy CS-01 … CS-09, H-CS-01, H-CS-02 and the meta descriptions (from `summary`, ≤ 160 chars): approve as in §7? | Hernán | Open |
-| OQ-006-04 | OQ | Link the existing public Archify architecture page of FlyWorkFlow from its case study (a) yes, as a source / "Architecture" link until spec 007 ships the native map; (b) no, wait for spec 007. Recommended: (a) | Hernán | Open |
-| OQ-006-05 | OQ | Demo credentials and demo video on the case study page: (a) not shown, the page links back to the card; (b) reuse the modals. Recommended: (a) (smaller scope, BR-008 stays on one surface) | Hernán | Open |
-| OQ-006-06 | OQ | Link liveness for the new source URLs: (a) manual check at release (AC-006-14); (b) add them to an automated check. Recommended: (a) | Hernán | Open |
-| OQ-006-07 | OQ | F-3: the FlyWorkFlow card's demo accounts differ from the FlyWorkFlow README. Re-run the demo audit in a separate `/bug` or chore, outside this spec? Recommended: yes, separately | Hernán | Open |
-| OQ-006-08 | OQ | Screenshots in the case study (the repos have `docs/screenshots/`): (a) none, text only in this spec; (b) one or two images per page (adds assets, CLS / LCP work). Recommended: (a) | Hernán | Open |
+| OQ-006-01 | OQ | Content approval: does Hernán approve the EN draft in `content-draft.md` as written, with changes, or does he rewrite parts? ES is translated only after the EN text is approved (avoids translating twice) | Hernán | Resolved 2026-12-07, Hernán: EN draft approved; gaps filled from his answers (v0.2 draft); ES after the remaining OQs close |
+| OQ-006-02 | OQ | Source gaps (F-4), the `[GAP]` markers of `content-draft.md` | Hernán | Resolved 2026-12-07, Hernán: FlyWorkFlow began as a technical test, rebuilt as a personal project; Lambda and Groq on an AI assistant's suggestion (Groq: free tier, easy API); solo work, dates from his CV (FlyWorkFlow 06–10/2026, Slicing Edge 02–06/2026); monorepo because it is a personal project with no real users; images moved to Railway for budget (already paying for it); Stripe is test mode; no extra mistake for Slicing Edge (item dropped). Follow-ups OQ-006-09 … OQ-006-12 |
+| OQ-006-03 | OQ | Copy CS-01 … CS-09, H-CS-01, H-CS-02 and the meta descriptions (from `summary`, ≤ 160 chars): approve as in §7? | Hernán | Open (Round 2) |
+| OQ-006-04 | OQ | Link the existing public Archify architecture page of FlyWorkFlow from its case study (a) yes, as a source / "Architecture" link until spec 007 ships the native map; (b) no, wait for spec 007 | Hernán | Resolved 2026-12-07, Hernán: (a) |
+| OQ-006-05 | OQ | Demo credentials and demo video on the case study page: (a) not shown, the page links back to the card; (b) reuse the modals | Hernán | Resolved 2026-12-07, Hernán: (a), text only |
+| OQ-006-06 | OQ | Link liveness for the new source URLs: (a) manual check at release (AC-006-14); (b) add them to an automated check. Recommended: (a) | Hernán | Open (Round 2) |
+| OQ-006-07 | OQ | F-3: the FlyWorkFlow card's demo accounts differ from the FlyWorkFlow README | Hernán | Resolved 2026-12-07, Hernán: the portfolio card is the source of truth (tested in spec 001); no action here |
+| OQ-006-08 | OQ | Screenshots in the case study: (a) none, text only in this spec; (b) one or two images per page | Hernán | Resolved 2026-12-07, Hernán: (a), text only |
+| OQ-006-09 | OQ | FlyWorkFlow decision 1 wording: (a) keep "I took Lambda on the suggestion of the AI assistant I worked with" (honest, matches "AI-assisted development" on the CV); (b) drop the origin clause and keep only what Lambda changed in the design (sourced). Recommended: (b) — the value for a reader is how the platform shaped the design, which the roadmap documents | Hernán | Open (Round 2) |
+| OQ-006-10 | OQ | Slicing Edge decision 2: is the reason "the redirect back from Stripe can be lost or faked, so the signed webhook is the payment's source of truth"? (a) yes; (b) other reason; (c) drop the "why" and keep the decision as a fact | Hernán | Open (Round 2) |
+| OQ-006-11 | OQ | Slicing Edge decision 5: do the images survive a Railway redeploy (a mounted volume), or are they re-seeded? The case study must not present as a decision something that loses data on redeploy; (a) a volume is mounted; (b) not, then the sentence states the trade-off honestly | Hernán | Open (Round 2) |
+| OQ-006-12 | OQ | The Slicing Edge AI assistant does not answer on the live demo today (Hernán, 2026-12-07; his own debt, fixed in that project's repo). The case study presents it as a highlight: (a) publish as is; (b) fix the assistant in its repo before 006 reaches production (G-Merge item); (c) add a visible note. Recommended: (b) — a recruiter who tries the highlight and gets no answer reads it as broken | Hernán | Open (Round 2) |
 
 ## 12. Change log
 | Version | Date | Change | Approved by |
 |---|---|---|---|
 | 0.1 | 2026-12-07 | Initial draft (Status: Draft) from roadmap row 006, FR-013, PO-3, ui-brief UI-05, domain model `CaseStudy`, specs 004 / 005, and the two project repos (README, `docs/roadmap.md`, `docs/engineering/ROADMAP.md`, `CHANGELOG.md`, read 2026-12-07). Scope options pre-approved by Hernán (2026-12-07) | — |
+| 0.2 | 2026-12-07 | Round 1 answers applied: OQ-006-01, 02, 04, 05, 07, 08 resolved; F-3 resolved (card is the source of truth); content draft v0.2 (gaps filled from Hernán's answers and CV dates); new OQ-006-09 … OQ-006-12 | Hernán (answers) |

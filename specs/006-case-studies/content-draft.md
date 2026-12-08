@@ -1,10 +1,13 @@
 # Spec 006 — Case study content draft (EN)
-Status: Draft for Hernán's review (OQ-006-01, OQ-006-02) · Date: 2026-12-07
+Status: v0.2 — EN structure approved by Hernán (2026-12-07, OQ-006-01); gaps answered except
+OQ-006-09 … OQ-006-12 · Date: 2026-12-07
 
-Drafted only from the project repos (ASM-006-01), read on 2026-12-07:
+Drafted from the project repos (ASM-006-01), read on 2026-12-07, plus Hernán's own answers:
 - FlyWorkFlow: `README.md` [FW-R], `docs/roadmap.md` [FW-RM] of `hervid2/flyworkflowapp`.
 - Slicing Edge: `README.md` [SE-R], `docs/engineering/ROADMAP.md` [SE-RM], `CHANGELOG.md` [SE-CL]
   of `hervid2/Slicing-edge-e-commerce`.
+- [H] Hernán's answers in the spec interview (2026-12-07, Round 1).
+- [CV] Hernán's CV (EN, ATS version, supplied 2026-12-07): project dates and solo work.
 
 Each claim carries its source tag. **`[GAP]`** marks something the sources do not say: Hernán
 fills it in or the sentence is dropped (OQ-006-02). Nothing here was invented to fill a gap.
@@ -22,27 +25,27 @@ a time.
 
 ### Problem
 Construction teams need to report issues where they happen, move them through approval and
-resolution, and see how the project is doing without chasing spreadsheets [FW-R]. The starting
-point was a frontend running on static mock data, with hardcoded owners and projects and filters
-that did not filter [FW-RM Phase 2: F2.4, F2.6]. The goal was a real product: authentication,
-tenant isolation, file uploads and a production deployment, built so that every decision could be
-read back later [FW-R; FW-RM header].
-
-`[GAP]` Where the original frontend came from (a course, a template, an earlier project of
-yours?) and why you chose this domain.
+resolution, and see how the project is doing without chasing spreadsheets [FW-R]. FlyWorkFlow
+started as a technical test: a frontend running on static mock data, with hardcoded owners and
+projects and filters that did not filter [H; FW-RM Phase 2: F2.4, F2.6]. I rebuilt it as a full
+personal project: authentication, tenant isolation, file uploads and a production deployment,
+built so that every decision could be read back later [H; FW-R; FW-RM header].
 
 ### My role
 I designed, built and deployed the whole system: the Next.js frontend, the NestJS API, the
-PostgreSQL data model, the AWS SAM infrastructure and the CI/CD pipelines [FW-R tech stack, CI/CD].
-I worked in short iterations, one branch each, and wrote the reasoning for every one in the
-roadmap, including the approaches that did not work [FW-R "Engineering notes"; FW-RM header].
-
-`[GAP]` Confirm it was solo work (no other contributors) and the time span.
+PostgreSQL data model, the AWS SAM infrastructure and the CI/CD pipelines [FW-R tech stack, CI/CD],
+alone, from June to October 2026 [H; CV]. I worked in short iterations, one branch each, and
+wrote the reasoning for every one in the roadmap, including the approaches that did not work
+[FW-R "Engineering notes"; FW-RM header].
 
 ### Decisions and why
-1. **Serverless API on AWS Lambda, deployed with SAM.** `[GAP]` The sources describe the setup
-   (container image on Lambda behind API Gateway, SAM template, deploy on push to `main`) [FW-R
-   Architecture] but not why Lambda instead of a container host or a VPS. Your reason?
+1. **A serverless API on AWS Lambda, and what that changed.** The NestJS API runs as a container
+   image on Lambda behind API Gateway, deployed with SAM on every push to `main` [FW-R
+   Architecture]. I took Lambda on the suggestion of the AI assistant I worked with [H] (wording:
+   OQ-006-09), and the platform then shaped the design: instances share no memory, so failed
+   logins are counted in Postgres, where every instance sees the same number, and an in-memory rate
+   limiter only holds per instance, so reserved concurrency turns its ceiling back into a number
+   [FW-R Architecture; FW-RM F9.4].
 2. **Uploads never pass through the API.** The API presigns a PUT with the file size inside the
    signature, the browser writes straight to S3, and the API then asks S3 what actually arrived
    and records that type and size, not the ones the client declared. Reads go out as short-lived
@@ -89,10 +92,8 @@ multi-tenant roles, in Spanish and English and down to phone width [FW-R "What i
 lint, type check, unit tests and a Playwright suite against a real backend and an ephemeral
 PostgreSQL, including a WCAG 2.1 AA audit and Core Web Vitals budgets [FW-R Tests, CI/CD].
 
-`[GAP]` Any outcome beyond the repo (feedback, interviews where it helped, usage)?
-
-**Sources:** repository · README · roadmap (`docs/roadmap.md`) · architecture page (if
-OQ-006-04 (a)).
+**Sources:** repository · README · roadmap (`docs/roadmap.md`) · interactive architecture page
+(OQ-006-04 (a)).
 
 ---
 
@@ -107,36 +108,34 @@ knives: Stripe Checkout, Auth.js with Google, and an AI assistant that calls ser
 A premium kitchen-knife store needs what a real shop needs: a catalog with search, a cart that
 works for guests and signed-in users, payments, order tracking, transactional email and an admin
 panel [SE-R Features]. On top of that, the store adds an AI assistant that can search products,
-recommend by category and track an order [SE-R Features]. It is a portfolio project, not
-affiliated with any real brand [SE-R License].
-
-`[GAP]` Why this domain, and what you wanted to prove with it.
+recommend by category and track an order [SE-R Features]. It is a personal project with no
+real users, not affiliated with any real brand, and Stripe runs in test mode: the payment flow is
+real, the money is not [H; SE-R License].
 
 ### My role
-I built the monorepo end to end: the Next.js 15 storefront, the Fastify 5 API, the shared
-Prisma and Zod packages, the email templates and the deployment pipeline to Vercel and Railway
-[SE-R Tech Stack, Monorepo Structure, CI/CD]. The work followed a 25-day roadmap that started from
-a gap analysis of what was already built [SE-RM].
-
-`[GAP]` Confirm solo work, and whether the 25 days were the real duration.
+I built the monorepo end to end, alone, from February to June 2026 [H; CV]: the Next.js 15
+storefront, the Fastify 5 API, the shared Prisma and Zod packages, the email templates and the
+deployment pipeline to Vercel and Railway [SE-R Tech Stack, Monorepo Structure, CI/CD]. The work
+followed a 25-day implementation roadmap that started from a gap analysis of what was already
+built [SE-RM].
 
 ### Decisions and why
-1. **A Turborepo monorepo with shared packages.** The storefront and the API share the Prisma
-   client and the Zod schemas from `packages/` [SE-R Monorepo Structure]. `[GAP]` Your reason
-   (one source of truth for validation and types?), in your words.
+1. **One Turborepo monorepo.** With no real users and no separate teams, one repository was the
+   simplest shape: one pipeline, and the Prisma client and Zod schemas shared from `packages/`
+   instead of copied between storefront and API [H; SE-R Monorepo Structure].
 2. **Orders are created by the Stripe webhook, not by the redirect.** Checkout redirects to Stripe,
-   and the order is created when the webhook confirms the payment [SE-R Features]. `[GAP]` Confirm
-   the reason: the redirect can be lost or forged, the webhook is the payment's source of truth.
+   and the order is created when the webhook confirms the payment [SE-R Features]. Reason pending
+   (OQ-006-10).
 3. **AI tools run on the server only.** The assistant uses Llama 3.3 70B on Groq with a tool-use
    pattern on the server, so the model never sees keys or the database directly [SE-R Tech Stack:
-   "server-side only"]. It has its own rate limit [SE-RM Day 13]. `[GAP]` Why Groq / Llama instead
-   of another provider.
+   "server-side only"], and it has its own rate limit [SE-RM Day 13]. I picked Groq because its
+   free tier and API made it easy to integrate, on my AI assistant's suggestion [H].
 4. **Distributed rate limiting.** Rate limiting moved to Upstash Redis because an in-memory counter
    does not hold across instances [SE-CL Day 19: "for distributed environments"].
-5. **Local file storage instead of Cloudinary.** Product images were first uploaded to Cloudinary
-   and later moved to local storage served by the API [SE-RM Day 3; SE-CL Unreleased]. `[GAP]` Why
-   the change? (Note for Hernán: on Railway, local disk is lost on redeploy unless a volume is
-   mounted; confirm how this is handled before the case study presents it as a decision.)
+5. **Images on Railway instead of Cloudinary.** Product images were first uploaded to Cloudinary
+   [SE-RM Day 3]. I was already paying for Railway, so on a personal budget it was simpler to
+   store them with the API there, served as static files [H; SE-CL Unreleased]. Persistence across
+   redeploys pending (OQ-006-11).
 
 ### Mistakes and how I solved them
 1. **A misleading login error.** When the database was unreachable from Vercel, Auth.js reported a
@@ -145,8 +144,6 @@ a gap analysis of what was already built [SE-RM].
    URLs (internal for the API, public for Vercel) that caused it [SE-CL Unreleased].
 2. **Order tracking that missed signed-in users.** Tracking only matched the guest email; the query
    now checks the guest email or the user's email [SE-CL Day 22].
-3. `[GAP]` A mistake from the AI assistant or the Stripe work, if there is one worth telling. The
-   sources do not record one.
 
 ### Result
 Slicing Edge is live on Vercel with its API on Railway [SE-R]. It covers the full shop flow,
@@ -154,7 +151,6 @@ guest and signed-in checkout with Stripe, Google sign-in, wishlist, reviews, an 
 metrics, transactional email and the AI assistant [SE-R Features]. A GitHub Actions pipeline runs
 tests, builds, deploys the API and the web, and ends with a smoke test [SE-R CI/CD], and a
 Playwright suite covers guest and signed-in checkout, admin flows and the chatbot [SE-CL Day 22].
-
-`[GAP]` Any outcome beyond the repo.
+(The assistant is not answering on the live demo today, 2026-12-07 [H]: OQ-006-12.)
 
 **Sources:** repository · README · roadmap (`docs/engineering/ROADMAP.md`) · changelog.
