@@ -1,6 +1,6 @@
 # Spec 006 — Case study content draft (EN)
 Status: v0.3 — EN approved by Hernán (2026-12-07, OQ-006-01); all gaps answered (Rounds 1–2);
-ES below, pending Hernán's review · Date: 2026-12-07
+ES (§3) approved by Hernán (2026-12-07) · Date: 2026-12-07
 
 Drafted from the project repos (ASM-006-01), read on 2026-12-07, plus Hernán's own answers:
 - FlyWorkFlow: `README.md` [FW-R], `docs/roadmap.md` [FW-RM] of `hervid2/flyworkflowapp`.
@@ -156,7 +156,7 @@ Playwright suite covers guest and signed-in checkout, admin flows and the chatbo
 
 ---
 
-## 3. ES translation (pending Hernán's review)
+## 3. ES translation (approved by Hernán, 2026-12-07)
 Same structure and sources as §1 and §2; source tags are omitted here. Technical terms kept in
 English where a Spanish-speaking developer would use them (webhook, rate limit, monorepo, deploy).
 

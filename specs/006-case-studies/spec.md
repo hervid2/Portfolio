@@ -307,5 +307,6 @@ Test kinds: U = unit / component, B = build-output check, E = e2e (Playwright, C
 | Version | Date | Change | Approved by |
 |---|---|---|---|
 | 0.1 | 2026-12-07 | Initial draft (Status: Draft) from roadmap row 006, FR-013, PO-3, ui-brief UI-05, domain model `CaseStudy`, specs 004 / 005, and the two project repos (README, `docs/roadmap.md`, `docs/engineering/ROADMAP.md`, `CHANGELOG.md`, read 2026-12-07). Scope options pre-approved by Hernán (2026-12-07) | — |
+| 0.3 | 2026-12-07 | Content draft ES translation (§3) approved by Hernán ("la traducción al español está bien, apruebo"); AC-006-17 owner approvals EN + ES both given | Hernán |
 | 0.3 | 2026-12-07 | Round 2 answers applied: OQ-006-03, 06, 09, 10, 11, 12 resolved; content draft v0.3 (EN final, ES translation added for review); risk R-1 recorded. No open OQ | Hernán (answers) |
 | 0.2 | 2026-12-07 | Round 1 answers applied: OQ-006-01, 02, 04, 05, 07, 08 resolved; F-3 resolved (card is the source of truth); content draft v0.2 (gaps filled from Hernán's answers and CV dates); new OQ-006-09 … OQ-006-12 | Hernán (answers) |
