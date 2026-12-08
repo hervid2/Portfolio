@@ -1,11 +1,11 @@
-# MEMORY — Hernán David Cardona Portfolio  (≤ 50 lines · updated: 2026-12-07, spec 005 close-out)
+# MEMORY — Hernán David Cardona Portfolio  (≤ 50 lines · updated: 2026-12-07, spec 005 retro applied)
 
 ## Current status
 - **Stage:** G6 · Spec 005 **Implemented** 2026-12-07 (G-Merge, PR #17 `2406222`; T-17 prod:
   curl + opengraph.xyz + LinkedIn Post Inspector; AC-005-14 by Hernán's decision (b)). DEBT-034
   closed (test timing, T-04). Close-out branch `chore/005-closeout` (not pushed).
-- **Next:** Hernán approves (or edits) spec 005 retro H-1 … H-9 (proposed, not applied); then the
-  next spec: 006 case studies, or a dedicated fonts + LCP spec (DEBT-033, DEBT-031).
+- **Next:** spec 005 retro H-1 … H-9 APPLIED 2026-12-07 (approved). Next spec: 006 case
+  studies, or a dedicated fonts + LCP spec (DEBT-033, DEBT-031).
 - New debts DEBT-035 … DEBT-040 open. Owner follow-ups OF-2 … OF-4 open.
 - **main is protected**: required checks `frontend`, `api`; PR required (0 reviews); no force
   push or deletion; `enforce_admins: false`. `e2e` not required. CI runs only on PRs / main.
@@ -41,7 +41,7 @@
 ## Retrospectives (full text in specs/NNN-*/validation.md)
 - 001–003: APPLIED (001 still defers react/no-multi-comp); 002 H-1…H-7, 003 H-1…H-8.
 - 004: cycles 3/3 + T-25a beyond the limit. APPLIED H-1…H-8 2026-12-06 (Linux e2e, no amend, …).
-- 005: cycles 1/3 (impl) + 1/3 (validation). PROPOSED H-1…H-9 2026-12-07 (Verify dry-run,
+- 005: cycles 1/3 (impl) + 1/3 (validation). APPLIED H-1…H-9 2026-12-07 (Verify dry-run,
   durable approval artifacts, isDraft check, implementation-time mutation of guards, …).
 
 ## Active blockers and open questions
