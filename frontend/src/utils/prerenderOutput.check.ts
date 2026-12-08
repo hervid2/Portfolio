@@ -11,8 +11,10 @@ import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
 import { HERO_NAME } from "@/components/sections/HeroIntro";
+import { caseStudies } from "@/data/caseStudies";
 import {
   OG_IMAGE_HEIGHT,
+  OG_IMAGE_PATH,
   OG_IMAGE_WIDTH,
   OG_LOCALE,
   OG_TYPE,
@@ -20,7 +22,7 @@ import {
   TWITTER_CARD,
   toAbsoluteUrl
 } from "@/data/linkPreview";
-import { ROUTES, isShareableRoute, type ShareableRoute } from "@/data/routes";
+import { ROUTES, findCaseStudySlug, isShareableRoute, type ShareableRoute } from "@/data/routes";
 import { enDictionary } from "@/i18n/en";
 import { readImageHeader } from "@/utils/imageHeader";
 import { collapseWhitespace, extractRootText, getPrimaryText } from "@/utils/prerenderContent";
@@ -239,7 +241,7 @@ describe("AC-004-30 one title and one meta description per file", () => {
   });
 });
 
-describe("AC-004-16 / AC-005-16 initial JS budget and lazy chunks", () => {
+describe("AC-004-16 / AC-005-16 / AC-006-12 initial JS budget and lazy chunks", () => {
   it("AC-004-16 initial JS referenced by dist/index.html is < 106.28 kB gzip", () => {
     const scripts = getInitialScripts(parseHtml(readDist("index.html")));
     expect(scripts.length).toBeGreaterThan(0);
@@ -256,6 +258,62 @@ describe("AC-004-16 / AC-005-16 initial JS budget and lazy chunks", () => {
       const chunks = readdirSync(`${DIST_DIR}assets`).filter((file) => pattern.test(file));
       expect(chunks).toHaveLength(1);
       expect(readDist("index.html")).not.toContain(chunks[0]);
+    });
+  }
+});
+
+/** First run of ≥ 20 ASCII characters, so esbuild's escaping of non-ASCII cannot hide it. */
+const ASCII_PROBE = /[A-Za-z0-9 ,.]{20,}/;
+
+/**
+ * Lists the JavaScript files in `dist/assets/` as root-relative URLs.
+ *
+ * @returns `/assets/<file>.js` URLs.
+ */
+function listAssetScripts(): string[] {
+  const files = readdirSync(`${DIST_DIR}assets`).filter((file) => file.endsWith(".js"));
+  return files.map((file) => `/assets/${file}`);
+}
+
+describe("AC-006-06 case study output files", () => {
+  for (const route of ROUTES.filter((entry) => findCaseStudySlug(entry.id) !== null)) {
+    it(`AC-006-06 ${route.id}: <html lang="en"> and og:image is the general image`, () => {
+      const page = parseHtml(readDist(route.outputFile));
+      expect(page.documentElement.getAttribute("lang")).toBe("en");
+      expect(contentsOf(page, 'meta[property="og:image"]')).toEqual([toAbsoluteUrl(OG_IMAGE_PATH)]);
+    });
+
+    it(`AC-006-06 ${route.id}: no inline opacity: 0 in #root main or its ancestors`, () => {
+      const main = parseHtml(readDist(route.outputFile)).querySelector("#root main");
+      expect(main, `no #root main in ${route.outputFile}`).not.toBeNull();
+      const descendants = main ? [...main.querySelectorAll("[style]")] : [];
+      const hidden = [
+        ...(main ? findInlineHidden(main) : []),
+        ...descendants.filter((node) => INLINE_OPACITY_ZERO.test(node.getAttribute("style") ?? ""))
+      ];
+      expect(hidden.map((node) => node.outerHTML.slice(0, 120))).toEqual([]);
+    });
+  }
+});
+
+describe("AC-006-12 case study content is a lazy chunk", () => {
+  it("AC-006-12 exactly one CaseStudyContent chunk, not referenced by dist/index.html", () => {
+    const chunks = listAssetScripts().filter((src) =>
+      /^\/assets\/CaseStudyContent-[\w-]+\.js$/.test(src)
+    );
+    expect(chunks).toHaveLength(1);
+    expect(readDist("index.html")).not.toContain(chunks[0]?.slice("/assets/".length));
+  });
+
+  for (const record of caseStudies) {
+    const probe = ASCII_PROBE.exec(record.problem.en[0] ?? "")?.[0] ?? "";
+
+    it(`AC-006-12 ${record.slug}: the problem probe is only in one non-initial chunk`, () => {
+      expect(probe.length).toBeGreaterThanOrEqual(20);
+      const initial = getInitialScripts(readHomePage());
+      const holders = listAssetScripts().filter((src) => readDist(src.slice(1)).includes(probe));
+      expect(holders.filter((src) => initial.includes(src))).toEqual([]);
+      expect(holders.filter((src) => !initial.includes(src))).toHaveLength(1);
     });
   }
 });
