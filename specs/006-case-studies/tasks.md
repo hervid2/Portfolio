@@ -1,7 +1,7 @@
 # Tasks — Spec 006
 > [P] = parallelizable (does not share files with other pending [P] tasks).
 
-Source: `specs/006-case-studies/plan.md` v0.1 (Draft, awaiting G-Plan) · Spec: `spec.md` v1.0
+Source: `specs/006-case-studies/plan.md` v0.1 (approved at G-Plan 2026-12-07, Hernán) · Spec: `spec.md` v1.0
 (Approved, G-Spec 2026-12-07, Hernán) · Baselines: plan §0 (B-1 … B-9) · Written: 2026-12-07.
 
 **Owner approvals copied here (AC-006-17):** Hernán approved the EN text of
@@ -50,9 +50,9 @@ recomendadas", 2026-12-07).
   `e2e` parts. **Each implementer dry-runs its task's `Verify` before starting**, confirms it
   fails for the intended reason (missing file, missing test, red assertion) and records
   "Verify dry-run: <result>" in its Evidence line.
-- G-Plan decisions (plan §10): pending Hernán. The tasks assume the recommended options D-1 (a),
-  D-2 (a), D-3 (a), D-4 (a), D-5 (a), D-6 (a); any other answer → the planner updates the tasks
-  before T-01.
+- **G-Plan approved by Hernán, 2026-12-07** ("sí, apruebo todo con las recomendadas, abre tú el
+  PR"): D-1 (a), D-2 (a), D-3 (a), D-4 (a), D-5 (a), D-6 (a). At P-1 the coordinator opens the
+  draft PR itself (`gh pr create --draft`), then checks `isDraft`.
 
 ## Phase A — Baseline and data
 

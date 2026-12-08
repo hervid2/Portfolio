@@ -1,6 +1,6 @@
 # Plan — Spec 006
 Spec: `specs/006-case-studies/spec.md` v1.0 (Approved, G-Spec 2026-12-07, Hernán) · Planned:
-2026-12-07 · Status: Draft (awaiting G-Plan) · Branch: `feat/006-case-studies` at `18759e9` ·
+2026-12-07 · Status: Approved (G-Plan 2026-12-07, Hernán; D-1 … D-6 (a)) · Branch: `feat/006-case-studies` at `18759e9` ·
 Clarifications: `clarifications.md` (CL-01 … CL-27, all applied in spec v0.4) · Content:
 `content-draft.md` v0.4 (EN + ES approved by Hernán 2026-12-07)
 

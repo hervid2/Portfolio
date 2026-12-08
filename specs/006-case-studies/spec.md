@@ -1,5 +1,5 @@
 # Spec 006 — Case studies: FlyWorkFlow and Slicing Edge
-Status: Approved · Version: 1.0 · Branch: feat/006-case-studies · FR: FR-013, FR-019 · BR: BR-006,
+Status: Planned · Version: 1.0 · Branch: feat/006-case-studies · FR: FR-013, FR-019 · BR: BR-006,
 BR-007 · NFR: NFR-001, NFR-002, NFR-003, NFR-004, NFR-005, NFR-006, NFR-007, NFR-008, NFR-011,
 NFR-012, NFR-013 · ADR: ADR-0003 (Option C) · Backlog: PO-3 · Screens: UI-02 (card action), UI-05
 (new) · Depends on: 004 (Implemented 2026-12-06), 005 (Implemented 2026-12-07)
