@@ -24,6 +24,7 @@
     "src/data/routes.ts",
     "src/i18n/en.ts",
     "src/i18n/es.ts",
+    "src/types/caseStudy.ts",
     "src/types/i18n.ts"
   ]
 }

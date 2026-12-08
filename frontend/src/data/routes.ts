@@ -1,3 +1,4 @@
+import type { CaseStudySlug } from "@/types/caseStudy";
 import { OG_IMAGE_ALT, OG_IMAGE_PATH } from "./linkPreview";
 
 /** Id of a pre-rendered route (spec 004, plan §1.2). */
@@ -56,3 +57,13 @@ export const ROUTES: readonly AppRoute[] = [
   },
   { id: "notFound", path: null, outputFile: "404.html" }
 ];
+
+/**
+ * Builds the URL path of a case study page (spec 006 §4).
+ *
+ * @param slug - Case study slug.
+ * @returns The path `/case-studies/<slug>`, without a trailing slash.
+ */
+export function toCaseStudyPath(slug: CaseStudySlug): string {
+  return `/case-studies/${slug}`;
+}

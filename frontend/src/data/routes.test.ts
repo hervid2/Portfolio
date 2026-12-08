@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { OG_IMAGE_ALT, OG_IMAGE_PATH } from "./linkPreview";
-import { ROUTES, isShareableRoute, type ShareableRoute } from "./routes";
+import { ROUTES, isShareableRoute, toCaseStudyPath, type ShareableRoute } from "./routes";
 
 /**
  * Checks that a list has no repeated values.
@@ -69,5 +69,12 @@ describe("AC-005-01 every shareable route has link-preview data", () => {
 
   it("AC-005-01 the typed fixture without preview stays a fixture", () => {
     expect(fixtureWithoutPreview.path).toBe("/fixture");
+  });
+});
+
+describe("AC-006-03 case study path", () => {
+  it("AC-006-03 toCaseStudyPath builds /case-studies/<slug>", () => {
+    expect(toCaseStudyPath("slicing-edge")).toBe("/case-studies/slicing-edge");
+    expect(toCaseStudyPath("flyworkflow")).toBe("/case-studies/flyworkflow");
   });
 });
