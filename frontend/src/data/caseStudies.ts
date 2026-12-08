@@ -135,12 +135,12 @@ const flyworkflow: CaseStudy = {
     },
     {
       title: {
-        en: "Contrast fixed per colour, not per pair.",
+        en: "Contrast fixed per color, not per pair.",
         es: "Contraste corregido por color, no por par."
       },
       body: {
         en: [
-          "Darkening the secondary text colour fixed 154 uses and broke the one on the dark top bar; the dark surfaces got their own token, and priority chips moved from coloured text on a tint to text that passes on its background."
+          "Darkening the secondary text color fixed 154 uses and broke the one on the dark top bar; the dark surfaces got their own token, and priority chips moved from colored text on a tint to text that passes on its background."
         ],
         es: [
           "Oscurecer el color de texto secundario corrigió 154 usos y rompió el de la barra superior oscura; las superficies oscuras recibieron su propio token, y las etiquetas de prioridad pasaron de texto de color sobre un tinte a texto que cumple sobre su fondo."

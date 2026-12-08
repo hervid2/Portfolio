@@ -79,9 +79,9 @@ wrote the reasoning for every one in the roadmap, including the approaches that 
    F9.7]; the seed later gained documents and audit history, so the last two empty pages could be
    audited too [FW-RM out-of-band `feat/seed-documents-and-audit-history`]. Lesson: a green
    audit is worth exactly as much as the DOM it ran against.
-3. **Contrast fixed per colour, not per pair.** Darkening the secondary text colour fixed 154 uses
+3. **Contrast fixed per color, not per pair.** Darkening the secondary text color fixed 154 uses
    and broke the one on the dark top bar; the dark surfaces got their own token, and priority chips
-   moved from coloured text on a tint to text that passes on its background [FW-RM F9.7].
+   moved from colored text on a tint to text that passes on its background [FW-RM F9.7].
 4. **Seven fixes between the first failed deploy and the first verified upload.** One example: the
    deploy stayed red for several iterations because an unset optional secret became an empty `AlarmEmail=` argument
    that the SAM CLI rejects before reaching AWS; three attempts went into permissions first. Another:
