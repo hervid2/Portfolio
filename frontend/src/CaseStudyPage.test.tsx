@@ -2,7 +2,7 @@ import { StrictMode, type ComponentType, type ReactNode } from "react";
 import { hydrateRoot, type Root } from "react-dom/client";
 import { act, render, screen, waitFor } from "@testing-library/react";
 import { HelmetProvider } from "react-helmet-async";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { LanguageProvider } from "@/context/LanguageContext";
 import { findCaseStudy } from "@/data/caseStudies";
 import { CASE_STUDY_ROUTE_IDS, type AppRouteId } from "@/data/routes";
@@ -15,11 +15,18 @@ import { renderRoute } from "./entry-server";
 /** Both case study slugs (spec 006 §6). */
 const SLUGS: CaseStudySlug[] = ["flyworkflow", "slicing-edge"];
 
-/** Wait for the lazy chunk: the full suite loads the machine (DEBT-035), 1 s is not enough. */
-const CHUNK_WAIT = { timeout: 8000 };
+/**
+ * Wait for the lazy content once its module is loaded. The tests await the module first
+ * ({@link loadContentModule}), so this only covers React's retry, not the chunk transform under
+ * full-suite load (DEBT-035, T-06b).
+ */
+const CHUNK_WAIT = { timeout: 10_000 };
 
-/** Test timeout that leaves room for {@link CHUNK_WAIT} and the server render. */
-const TEST_TIMEOUT_MS = 20_000;
+/** Bound for loading the content module (transform + evaluation) under full-suite load. */
+const MODULE_LOAD_TIMEOUT_MS = 30_000;
+
+/** Test timeout that leaves room for the module load, {@link CHUNK_WAIT} and the server render. */
+const TEST_TIMEOUT_MS = 45_000;
 
 /** Storage key the `LanguageProvider` reads (AC-004-09). */
 const LANGUAGE_KEY = "portfolio-language";
@@ -53,7 +60,19 @@ afterEach(() => {
   }
 });
 
+/**
+ * Loads the module behind the page's `lazy()` content in the current module graph, so the lazy
+ * import resolves from the module cache instead of racing the chunk transform (T-06b).
+ *
+ * @returns Resolves once the content module is evaluated.
+ */
+async function loadContentModule(): Promise<void> {
+  await import("@/components/sections/CaseStudyContent");
+}
+
 describe("AC-006-05 case study page layout", () => {
+  beforeAll(loadContentModule, MODULE_LOAD_TIMEOUT_MS);
+
   it.each(SLUGS)(
     "AC-006-05 %s has exactly one h1 after the lazy content resolves",
     async (slug) => {
@@ -153,6 +172,9 @@ describe("AC-006-07 case study hydration with ES stored (U)", () => {
       const consoleError = vi.spyOn(console, "error");
 
       await hydrateServerHtml(html, routeId, onRecoverableError);
+      // Hydration has already suspended on the fresh lazy content; wait for that same module
+      // in the fresh graph, so the H1 wait below covers only React's retry.
+      await loadContentModule();
 
       await screen.findByRole("heading", { level: 1, name: study.title.es }, CHUNK_WAIT);
       expect(onRecoverableError).not.toHaveBeenCalled();
