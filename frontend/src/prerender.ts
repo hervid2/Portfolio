@@ -1,4 +1,5 @@
-import { readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { ROUTES, type AppRoute } from "@/data/routes";
 import { renderRoute } from "@/entry-server";
@@ -29,7 +30,8 @@ function withTimeout<T>(work: Promise<T>, routeId: string, timeoutMs: number): P
 }
 
 /**
- * Renders one route and writes it into `dist/<outputFile>`.
+ * Renders one route and writes it into `dist/<outputFile>`, creating its parent folder first
+ * (nested files such as `case-studies/<slug>/index.html`, spec 006 CL-19).
  *
  * @param template - The built `dist/index.html`, read before any route is written.
  * @param route - The route table entry.
@@ -38,7 +40,9 @@ function withTimeout<T>(work: Promise<T>, routeId: string, timeoutMs: number): P
 async function prerenderRoute(template: string, route: AppRoute): Promise<void> {
   const rendered = await withTimeout(renderRoute(route.id), route.id, RENDER_TIMEOUT_MS);
   const document = injectRoute(template, { routeId: route.id, ...rendered });
-  await writeFile(`${DIST_DIR}${route.outputFile}`, document, "utf8");
+  const target = `${DIST_DIR}${route.outputFile}`;
+  await mkdir(dirname(target), { recursive: true });
+  await writeFile(target, document, "utf8");
 }
 
 /**

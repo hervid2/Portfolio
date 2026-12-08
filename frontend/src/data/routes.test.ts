@@ -1,6 +1,17 @@
 import { describe, expect, it } from "vitest";
 import { OG_IMAGE_ALT, OG_IMAGE_PATH } from "./linkPreview";
-import { ROUTES, isShareableRoute, toCaseStudyPath, type ShareableRoute } from "./routes";
+import type { CaseStudySlug } from "@/types/caseStudy";
+import {
+  CASE_STUDY_ROUTE_IDS,
+  ROUTES,
+  findCaseStudySlug,
+  isShareableRoute,
+  toCaseStudyPath,
+  type ShareableRoute
+} from "./routes";
+
+/** Both case study slugs (spec 006 §6). */
+const SLUGS: CaseStudySlug[] = ["flyworkflow", "slicing-edge"];
 
 /**
  * Checks that a list has no repeated values.
@@ -13,15 +24,23 @@ function isUnique(values: readonly unknown[]): boolean {
 }
 
 describe("AC-004-01 route table", () => {
-  it("AC-004-01 has exactly home (/ → index.html) and notFound (→ 404.html)", () => {
+  it("AC-004-01 has exactly home, notFound and the two case study routes", () => {
+    const preview = { imagePath: OG_IMAGE_PATH, imageAlt: OG_IMAGE_ALT };
     expect(ROUTES).toEqual([
+      { id: "home", path: "/", outputFile: "index.html", preview },
+      { id: "notFound", path: null, outputFile: "404.html" },
       {
-        id: "home",
-        path: "/",
-        outputFile: "index.html",
-        preview: { imagePath: OG_IMAGE_PATH, imageAlt: OG_IMAGE_ALT }
+        id: "caseStudyFlyworkflow",
+        path: "/case-studies/flyworkflow",
+        outputFile: "case-studies/flyworkflow/index.html",
+        preview
       },
-      { id: "notFound", path: null, outputFile: "404.html" }
+      {
+        id: "caseStudySlicingEdge",
+        path: "/case-studies/slicing-edge",
+        outputFile: "case-studies/slicing-edge/index.html",
+        preview
+      }
     ]);
   });
 
@@ -76,5 +95,29 @@ describe("AC-006-03 case study path", () => {
   it("AC-006-03 toCaseStudyPath builds /case-studies/<slug>", () => {
     expect(toCaseStudyPath("slicing-edge")).toBe("/case-studies/slicing-edge");
     expect(toCaseStudyPath("flyworkflow")).toBe("/case-studies/flyworkflow");
+  });
+});
+
+describe("AC-006-06 case study route entries", () => {
+  const home = ROUTES.find((route) => route.id === "home");
+
+  it.each(SLUGS)("AC-006-06 %s route: path, nested outputFile, home preview", (slug) => {
+    const route = ROUTES.find((entry) => entry.id === CASE_STUDY_ROUTE_IDS[slug]);
+    expect(route).toBeDefined();
+    if (!route || !isShareableRoute(route) || !home || !isShareableRoute(home)) {
+      throw new Error(`${slug} or home is not a shareable route`);
+    }
+    expect(route.path).toBe(toCaseStudyPath(slug));
+    expect(route.outputFile).toBe(`case-studies/${slug}/index.html`);
+    expect(route.preview).toEqual(home.preview);
+  });
+
+  it.each(SLUGS)("AC-006-06 findCaseStudySlug round-trips the %s route id", (slug) => {
+    expect(findCaseStudySlug(CASE_STUDY_ROUTE_IDS[slug])).toBe(slug);
+  });
+
+  it("AC-006-06 findCaseStudySlug returns null for home and notFound", () => {
+    expect(findCaseStudySlug("home")).toBeNull();
+    expect(findCaseStudySlug("notFound")).toBeNull();
   });
 });

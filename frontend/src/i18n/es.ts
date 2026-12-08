@@ -122,6 +122,18 @@ export const esDictionary: AppDictionary = {
     notFound: {
       title: "Página no encontrada | Hernán David Cardona",
       description: NOT_FOUND_MESSAGE
+    },
+    caseStudyFlyworkflow: {
+      title: "Caso de estudio de FlyWorkFlow | Hernán David Cardona",
+      description:
+        "Cómo llevé un frontend con datos de prueba a un producto multi-tenant con Next.js, " +
+        "NestJS en AWS Lambda y PostgreSQL, una iteración documentada a la vez."
+    },
+    caseStudySlicingEdge: {
+      title: "Caso de estudio de Slicing Edge | Hernán David Cardona",
+      description:
+        "Tienda full stack en monorepo para cuchillos de cocina premium: Stripe Checkout, Auth.js " +
+        "con Google y un asistente de IA que usa herramientas del servidor."
     }
   }
 };
