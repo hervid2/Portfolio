@@ -28,4 +28,7 @@ Spec: $ARGUMENTS
    - For every M AC and production check, name the target URL and confirm an agent can reach it
      (spec 004: the Vercel preview is behind Vercel Authentication → verify in production after
      merge). Decide the alternative at G-Plan.
+   - If Linux CI is needed before validation, name the draft-PR point (task and push point) for
+     Hernán to approve at G-Plan: CI runs only on PRs and `main` (spec 005, DEBT-034). Adding
+     `workflow_dispatch` to `ci.yml` is an alternative for a later chore.
 5. Do not write code. Recommend /sdd-tasks NNN.

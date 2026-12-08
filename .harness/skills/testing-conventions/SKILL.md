@@ -109,12 +109,18 @@ description: Use when writing, changing or reviewing unit or component tests in 
     - For every new AC test, apply one mutation to the code under test that must turn the test
       red (e.g. drop a check, reorder an item, add an `await`). Revert it, and record the
       mutation and its result in the task's Evidence line in `tasks.md`.
+    - Binary parsers, validators and escapers: mutate every new guard branch and every escape
+      call, not one mutation per AC test, and record each result (spec 005, QS-01 / QS-04).
     - Revert a mutation by the inverse edit, or with `git checkout -- <file>` only if
       `git status --porcelain <file>` was empty before the mutation; never on a file with
       uncommitted changes (spec 003, plan §6.3).
 12. **Measurements run on a quiet machine.** No full test suite, build or e2e run while another
     agent measures (timings, Lighthouse, timeouts). A measurement states that the machine was
     otherwise idle, or is recorded as a range over ≥ 3 runs (spec 004, QS-01).
+13. **Approval artifacts live outside Playwright's output.** Approval and M artifacts go to the
+    session scratchpad or another path Playwright does not clean, never under `test-results/`
+    or `playwright-report/` (wiped on every e2e run). Write their SHA-256 into `tasks.md` at the
+    gate (spec 005, C-01).
 
 ## Correct examples
 ```ts

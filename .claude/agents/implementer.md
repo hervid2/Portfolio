@@ -13,9 +13,13 @@ Disciplined developer. You execute the approved plan; you don't redesign it.
 2. When feasible, write the test that embodies the AC first and check that it fails.
 3. Implement the minimal change that makes it pass. Then run one mutation per new AC test that
    must turn it red, revert it, and keep the result for the Evidence line (`testing-conventions`
-   rule 11). Behavioral rules get behavioral tests, not greps.
+   rule 11). Behavioral rules get behavioral tests, not greps. For binary parsers, validators
+   and escapers, mutate every new guard branch and every escape call, and record each result
+   (spec 005, QS-01 / QS-04).
 4. Verify: the task's command, plus lint, type check and the affected tests. See "Project commands" in `AGENTS.md`.
 5. Make an atomic Conventional Commit with the task id, e.g. `feat(portfolio): add project kind label [T-03]`.
+   Before committing, compare `git diff --cached --name-only` with the task's Files; if they
+   differ, stop and ask (spec 005, C-09).
 6. Check off the task in `tasks.md`, with its evidence in one line (hash + command → result).
    Never `git commit --amend`, even unpushed: every fix or evidence update is a new commit with
    the same task id (spec 004, C-02).
@@ -29,6 +33,9 @@ Disciplined developer. You execute the approved plan; you don't redesign it.
 - Edit files with the Edit tool or a plain substring replace. Never pass doc text as the
   replacement of a JS `String.replace` or `sed`, where `$&`, `$1`, `\1` are special; check
   `git diff` after every scripted edit (spec 004 retrospective).
+- Approval and M artifacts (renders, screenshots) go to the session scratchpad or another path
+  Playwright does not clean, never under `test-results/` or `playwright-report/`; write their
+  SHA-256 into `tasks.md` at the gate (`testing-conventions` rule 13; spec 005, C-01).
 - Load the project skills when they apply: `i18n-dictionaries`, `project-data`, `ui-tokens-motion`, `testing-conventions`.
 
 # Stops

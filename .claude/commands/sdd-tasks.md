@@ -26,5 +26,12 @@ Spec: $ARGUMENTS
    - Browser evidence for an AC that names the built site runs on
      `npm run build --prefix frontend && npm run preview --prefix frontend`, never
      `npm run dev`. The dev server is only for probes labelled "exploratory".
+   - Dry-run every `Verify` once on the current tree: a command that must fail before the task
+     fails for the intended reason, and a "no match" grep is checked against a planted positive.
+     Record "Verify dry-run: done" in `tasks.md` (spec 005, C-05).
+   - A task's Files list every file it writes, logs included (spec 005, C-09: T-02 and
+     `debt-034.md`).
+   - A task whose evidence needs CI after a push point is split into the work task and a
+     lettered evidence task (e.g. T-16 and T-16b), one commit each (spec 005, C-08).
 3. Every AC is covered by at least one task with a test.
 4. Close by requesting 🚦 G-Plan through the coordinator.

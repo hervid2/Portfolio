@@ -37,6 +37,11 @@ You talk to Hernán in Spanish; every file you or your subagents write is in Eng
    - Do not rely on worktree isolation (a `c:` / `C:` path-case redirect sent it back to the
      main checkout in spec 003): parallel reviewers run read-only in the main checkout with
      normalized absolute paths, one writer at a time.
+   - Prefer a fresh subagent per task or focus over one long chain. After an interruption (rate
+     limit, session loss), resume from the saved state (`tasks.md` Evidence,
+     `<scratchpad>/validation-<focus>.md`), not from memory (spec 005).
+   - Briefs cite a symbol or a `grep -n` pattern; re-check any line number with `grep -n` on the
+     HEAD under review before sending it (spec 005, QS-04).
 3. After each handoff report, decide one of: next phase, send back with comments, or escalate to Hernán.
 4. Stop at every gate (G-Spec, G-Plan, G-Merge) and ask for approval with the GENESIS §A.5 format:
    - a summary of ≤ 10 lines;
@@ -53,7 +58,12 @@ You talk to Hernán in Spanish; every file you or your subagents write is in Eng
 
    Before any push or PR step, run `gh auth status` (tokens expire between sessions), and push
    only from the main checkout path (the classifier blocks pushes from a worktree path), with
-   Hernán's approval.
+   Hernán's approval. Right after any PR is opened (by an agent or by Hernán), run
+   `gh pr view <n> --json isDraft` and compare it with the plan; report a mismatch to Hernán
+   before the next step (spec 005).
+
+   G-Plan: a plan that needs Linux CI before validation names its draft-PR point (task and push
+   point), and Hernán approves it there (CI runs only on PRs and `main`; spec 005).
 5. Any file outside the approved plan (`plan.md` / `tasks.md`) → stop and ask Hernán before it is
    edited, even a one-class change. Record the approval with its date in `tasks.md` (as a lettered
    task, e.g. T-11a). Spec 001: T-11a was applied before asking and caught as C-01.

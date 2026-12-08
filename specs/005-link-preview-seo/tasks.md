@@ -294,7 +294,7 @@ Source: `specs/005-link-preview-seo/plan.md` v1.0 (Approved, G-Plan 2026-12-06, 
   files only, no product code) · Verify: the five commands + `check:prerender` · Depends on: T-16
 
 ## Phase C — after merge (last G-Merge item; evidence in `validation.md` via a close-out PR)
-- [ ] **T-17** — Production checks (spec §2, CL-13): after the Vercel deployment of `main`,
+- [x] **T-17** — Production checks (spec §2, CL-13): after the Vercel deployment of `main`,
   AC-005-08: opengraph.xyz in a real browser (agent with Playwright, B-6 method) and LinkedIn Post
   Inspector (Hernán, his session), each after a re-scrape (ASM-005-12): approved image, title and
   description, no missing FR-020 tag; AC-005-14: Hernán (Windows, real YouTube) at 360 and 1280
@@ -544,6 +544,27 @@ Source: `specs/005-link-preview-seo/plan.md` v1.0 (Approved, G-Plan 2026-12-06, 
   1 test (`NotFoundPage.test.tsx` AC-004-10), so the timeout comes from load, not from this
   change (QS-02 territory, deferred); the timed-out and changed files pass alone (4 files, 23
   passed)
+- T-17 ✅ (close-out commit) · PR #17 merged as `24062223`
+  (G-Merge, Hernán 2026-12-07 UTC) · AC-005-08 ✅ 2026-12-07 on production, agent part:
+  `curl -H "Accept: text/html" /` → title H-01, description H-02, 10 `og:*` (`property`),
+  `twitter:card` `summary_large_image` (`name`), canonical
+  `https://portfolio-hernan-cardona.vercel.app/`; `/og-image.png` → `200 image/png`,
+  Content-Length 40460; `/does-not-exist` → 404; opengraph.xyz (Playwright MCP, real browser)
+  11 passed / 2 warnings, none about a missing FR-020 tag ("Image is missing conversion text":
+  marketing hint, image approved as is; "og:description 157 characters, ~125 shown": within the
+  160 limit); X falls back to `og:*` (ASM-005-14 confirmed); screenshot
+  `.playwright-mcp/opengraph-xyz-prod.png` (gitignored, not committed) · LinkedIn Post
+  Inspector (Hernán, retry after LinkedIn was down earlier the same day) after a fresh scrape:
+  approved image, title H-01, domain shown; Fetched and Canonical URL both
+  `https://portfolio-hernan-cardona.vercel.app/`; 1 redirect hop, 206 Success; image via
+  `media.licdn.com`; description H-02 EN; Type "Article" (LinkedIn's label; we emit `og:type`
+  `website`); "No author / publication date found" expected, not FR-020 · AC-005-14 ✅ by owner decision
+  **(b)** (Hernán 2026-12-07; deviates from the spec's "Hernán's manual pass"): (1) the e2e
+  reviewer's real-YouTube keyboard pass at validation (Windows, real network player, 360 and
+  1280 px, closing with Esc, Close and backdrop: 6 / 6; Enter focuses Close, Tab enters the
+  iframe, Shift+Tab returns to Close, focus back on the trigger); (2) Hernán's manual Enter open
+  / Enter on Close at 360 and 1280 px · details in
+  `validation.md` § Post-merge production checks (T-17)
 
 ## Change log
 | Date | Change | Approved by |
@@ -554,3 +575,4 @@ Source: `specs/005-link-preview-seo/plan.md` v1.0 (Approved, G-Plan 2026-12-06, 
 | 2026-12-07 | T-08a: home entry of `EXPECTED_HEAD` in `prerenderOutput.check.ts` moved into the T-08 commit | Hernán (2026-12-07, "si, apruebo T-08a") |
 | 2026-12-07 | T-11 gate: three Open Graph image renders approved | Hernán (2026-12-07, "si, apruebo la imagen") |
 | 2026-12-07 | T-16a: validation cycle 1, QS-01 / QS-03 / QS-04 test fixes; QS-02 deferred | Hernán (2026-12-07, option (a)) |
+| 2026-12-07 | T-17: AC-005-14 accepted on two-part evidence (e2e reviewer's real-YouTube pass 6 / 6 + Hernán's Enter open / close check), deviating from the spec's "Hernán's manual pass" | Hernán (2026-12-07, option (b)) |
