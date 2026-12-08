@@ -82,3 +82,4 @@ These items are owned by Hernán and live outside this repository; agents here o
 | OF-2 | SushiBurritoFinal | The app header does not show the signed-in user's role (Admin/Kitchen/Waiter); show it so visitors know which profile they are testing | T-13 | Open |
 | OF-3 | SushiBurritoFinal | README: state that `sushi-burrito-final.vercel.app` + its API is a demo clone with seeded data, separate from the restaurant's production instance | CL-01, OQ-001-04 | Open |
 | OF-4 | SushiBurritoFinal | The public bundle contains the SweetAlert2 protestware snippet (anthem mp3 from `flag-gimn.ru`); pin a clean SweetAlert2 version | T-12 | Open |
+| OF-5 | Slicing Edge | The AI shopping assistant does not answer on the live demo; fix it by 2027-01-20, the end of the dated exception to Constitution Title I.1 in spec 006 (§5, AC-006-19); otherwise spec 006 is amended to change the copy | Spec 006 CL-09 (b), G-Spec 2026-12-07 | Open |

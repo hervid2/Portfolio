@@ -1,12 +1,13 @@
-# MEMORY — Hernán David Cardona Portfolio  (≤ 50 lines · updated: 2026-12-07, spec 005 retro applied)
+# MEMORY — Hernán David Cardona Portfolio  (≤ 50 lines · updated: 2026-12-07, spec 006 G-Spec)
 
 ## Current status
-- **Stage:** G6 · Spec 005 **Implemented** 2026-12-07 (G-Merge, PR #17 `2406222`; T-17 prod:
-  curl + opengraph.xyz + LinkedIn Post Inspector; AC-005-14 by Hernán's decision (b)). DEBT-034
-  closed (test timing, T-04). Close-out branch `chore/005-closeout` (not pushed).
-- **Next:** spec 005 retro H-1 … H-9 APPLIED 2026-12-07 (approved). Next spec: 006 case
-  studies, or a dedicated fonts + LCP spec (DEBT-033, DEBT-031).
-- New debts DEBT-035 … DEBT-040 open. Owner follow-ups OF-2 … OF-4 open.
+- **Stage:** G6 · Spec 005 Implemented 2026-12-07 (PR #17; close-out PR #18 merged).
+- **Active:** spec 006 case studies, branch `feat/006-case-studies` (not pushed). Spec v1.0
+  **Approved at G-Spec 2026-12-07**; content EN + ES approved (`content-draft.md`). Next: Plan +
+  Tasks (planner) → G-Plan. Main plan risk: lazy chunk + hydration; home JS budget 6.4 kB left.
+- Spec 006: dated exception to Constitution I.1 (Slicing Edge chatbot down) until 2027-01-20,
+  tracked as OF-5 / AC-006-19. Card credentials are the source of truth, not project READMEs.
+- Open: DEBT-035 … DEBT-042 (041 skip link, 042 Turnstile on every page). OF-2 … OF-5 open.
 - **main is protected**: required checks `frontend`, `api`; PR required (0 reviews); no force
   push or deletion; `enforce_admins: false`. `e2e` not required. CI runs only on PRs / main.
 

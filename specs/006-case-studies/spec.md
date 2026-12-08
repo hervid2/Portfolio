@@ -1,5 +1,5 @@
 # Spec 006 — Case studies: FlyWorkFlow and Slicing Edge
-Status: Draft · Version: 0.4 · Branch: feat/006-case-studies · FR: FR-013, FR-019 · BR: BR-006,
+Status: Approved · Version: 1.0 · Branch: feat/006-case-studies · FR: FR-013, FR-019 · BR: BR-006,
 BR-007 · NFR: NFR-001, NFR-002, NFR-003, NFR-004, NFR-005, NFR-006, NFR-007, NFR-008, NFR-011,
 NFR-012, NFR-013 · ADR: ADR-0003 (Option C) · Backlog: PO-3 · Screens: UI-02 (card action), UI-05
 (new) · Depends on: 004 (Implemented 2026-12-06), 005 (Implemented 2026-12-07)
@@ -412,6 +412,7 @@ Test kinds: U = unit / component, B = build-output check, E = e2e (Playwright, C
 | Version | Date | Change | Approved by |
 |---|---|---|---|
 | 0.1 | 2026-12-07 | Initial draft (Status: Draft) from roadmap row 006, FR-013, PO-3, ui-brief UI-05, domain model `CaseStudy`, specs 004 / 005, and the two project repos (README, `docs/roadmap.md`, `docs/engineering/ROADMAP.md`, `CHANGELOG.md`, read 2026-12-07). Scope options pre-approved by Hernán (2026-12-07) | — |
+| 1.0 | 2026-12-07 | Approved at G-Spec ("sí, apruebo todo con las recomendadas"): v0.4 content, copy ids CS-10, H-CS-03, H-CS-04 as written; owner follow-up OF-5 added to `docs/roadmap.md` for the 2027-01-20 exception. Status → Approved | Hernán (G-Spec) |
 | 0.4 | 2026-12-07 | Clarifications CL-01 … CL-27 applied with Hernán's answers ("recomendadas", plus CL-09 (b) and CL-10 (b)): time-boxed Title I.1 exception for the Slicing Edge assistant until 2027-01-20 (§5, R-1, OQ-006-12, AC-006-19); ES head titles and " \| " separator, CS-10 and H-CS-03/04 (§7); card link name without `aria-label`; minimal navbar, no skip link (DEBT-041), no entry animations; plain-text data shape (§6); lazy chunk required (F-6, AC-006-12); `outputFile` `case-studies/<slug>/index.html`, prerender `mkdir` and content-check branch (§8.2, F-7); new AC-006-18 (Vercel preview), AC-006-19, AC-006-20; AC-006-01, 03, 04, 05, 06, 07, 08, 09, 13, 15, 17 refined; FR-019 replaces BR-008; ASM-006-02, 07, 09, 10 confirmed. Content draft v0.4 (CL-01, 02, 10, 11, 12, 25, 26); DEBT-041, DEBT-042 in `docs/roadmap.md` | Hernán (answers) |
 | 0.3 | 2026-12-07 | Content draft ES translation (§3) approved by Hernán ("la traducción al español está bien, apruebo"); AC-006-17 owner approvals EN + ES both given | Hernán |
 | 0.3 | 2026-12-07 | Round 2 answers applied: OQ-006-03, 06, 09, 10, 11, 12 resolved; content draft v0.3 (EN final, ES translation added for review); risk R-1 recorded. No open OQ | Hernán (answers) |
