@@ -101,6 +101,17 @@ export const esDictionary: AppDictionary = {
     message: NOT_FOUND_MESSAGE,
     homeLink: "Volver al inicio"
   },
+  caseStudy: {
+    readCaseStudy: "Leer caso de estudio",
+    eyebrow: "Caso de estudio",
+    problem: "Problema",
+    role: "Mi rol",
+    decisions: "Decisiones y por qué",
+    mistakes: "Errores y cómo los resolví",
+    result: "Resultado",
+    sources: "Fuentes",
+    backToProjects: "Volver a proyectos"
+  },
   head: {
     home: {
       title: "Hernán David Cardona | Desarrollador Full Stack",

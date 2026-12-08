@@ -99,6 +99,17 @@ export const enDictionary: AppDictionary = {
     message: NOT_FOUND_MESSAGE,
     homeLink: "Back to home"
   },
+  caseStudy: {
+    readCaseStudy: "Read case study",
+    eyebrow: "Case study",
+    problem: "Problem",
+    role: "My role",
+    decisions: "Decisions and why",
+    mistakes: "Mistakes and how I solved them",
+    result: "Result",
+    sources: "Sources",
+    backToProjects: "Back to projects"
+  },
   head: {
     home: {
       title: "Hernán David Cardona | Full Stack Developer",
