@@ -429,6 +429,12 @@ checked in the browser (AC-003-10, CL-01).
 - **AC-003-03** (U) — Given every string in both dictionaries, when each is checked, then no
   string contains "U.S.", and every match of `/full[\s-]?stack/gi` equals "Full Stack" exactly
   (README form; spec 002 CL-15; CL-11).
+  *Amendment 2026-12-08 (spec 006 T-06a, approved by Hernán 2026-12-07; recorded at spec 006
+  validation cycle 1):* the "Full Stack" check exempts exactly the two case study head
+  descriptions `head.caseStudyFlyworkflow.description` and `head.caseStudySlicingEdge.description`
+  (spec 006 H-CS-03 / H-CS-04), which mirror the approved summaries with lowercase "full stack"
+  (spec 006 CL-26). The rule governs the role title (BR-006); the "U.S." check has no exemption.
+  See spec 006 §5.
 
 **FR-018 / FR-009 — skills**
 - **AC-003-04** (U) — Given `skills` in `data/skills.ts`, when it is read, then:
@@ -551,3 +557,4 @@ with the reviewer's recommended option (`clarifications.md`). No open question r
 | 1.3 | 2026-11-29 | Applied `clarifications.md` CL-01 … CL-18. Owner answers: CL-03 compact chips below `sm` (`text-xs px-3 py-1.5`, `gap-2`; ≤ 700 px at 360×640; ASM-003-14 rewritten); CL-04 K-03 split (location apart from the five years); CL-05 K-05 ES "Vivo en …"; CL-06 K-02 "the main branch" / "la rama principal"; CL-16 no "200 customers" figure. Planner items with the recommended option: AC-003-07 checks the two `ThemeIcon` images, theme shown only in the browser (CL-01); AC-003-04 pins each icon to §6 and bans stray `javascript.svg` (CL-02); chip step 0.015 s (CL-07, ASM-003-15); DEBT-010 count recorded and DEBT-027 gains the skill chips at 3.14:1 (CL-08, CL-09, D-9); trademark wording fixed and an icon-style debt (CL-10, CL-17); AC-003-03 uses `/full[\s-]?stack/gi` (CL-11); concrete AC-003-10 checks and Turnstile 110200 as known error (CL-12); UI brief and traceability docs tasks (CL-13); ASM-003-07 covers the LLM term (CL-14); NFR-004 verified by review (CL-15); AC-003-05 hardcodes the README list and AC-003-09 mocks Turnstile (CL-18). New requirement → AC map in §10. No open question remains | Answers: Hernán 2026-11-29 · G-Spec pending |
 | 1.3 | 2026-11-29 | Approved at G-Spec: K-01 … K-06 signed off exactly as in §7. Status → Approved | Hernán (G-Spec 2026-11-29) |
 | 1.3 | 2026-12-05 | Status → Implemented. Validation cycle 1 APPROVED (3 focuses, 1 of 3 cycles; post-validation T-10 / T-11 approved by Hernán 2026-11-29). G-Merge approved by Hernán; PR #13 merged as `25b6536` (CI `frontend` + `api` SUCCESS, Vercel SUCCESS). Production (Vercel, 2026-12-05): bundle `index-C4_lqycH.js` carries the new About / Contact copy EN/ES, no "U.S." and no "Full-Stack"; `AboutSection-CIQOyHFO.js` references the 36 light icons; the new icons return 200. No `api/` change, no droplet deploy | Hernán (G-Merge) |
+| 1.3 | 2026-12-08 | Amendment note on AC-003-03: scoped exemption of the spec 006 case study head descriptions H-CS-03 / H-CS-04 from the "Full Stack" check (spec 006 T-06a, CL-26; spec 006 validation cycle 1 C-01). No other change; Status unchanged | Hernán (2026-12-08, spec 006 validation cycle 1) |

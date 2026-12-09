@@ -1,7 +1,9 @@
 # Spec 006 — Case study content draft (EN)
-Status: v0.4 — EN approved by Hernán (2026-12-07, OQ-006-01); all gaps answered (Rounds 1–2);
+Status: v0.5 — EN approved by Hernán (2026-12-07, OQ-006-01); all gaps answered (Rounds 1–2);
 ES (§3) approved by Hernán (2026-12-07); clarification fixes CL-01, CL-02, CL-10, CL-11, CL-12,
-CL-25, CL-26 applied and approved by Hernán (2026-12-07, "recomendadas") · Date: 2026-12-07
+CL-25, CL-26 applied and approved by Hernán (2026-12-07, "recomendadas"); v0.5: T-02a US
+spelling in FlyWorkFlow mistake 3 ("colour" → "color"), approved by Hernán (2026-12-07; spec
+v1.1) · Date: 2026-12-07
 
 Data representation (spec §6, CL-14): plain text only. Backticks below mark identifiers for the
 reader of this draft; the data records drop them and render the words as plain text.

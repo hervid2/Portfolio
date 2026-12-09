@@ -1,5 +1,5 @@
 # Spec 006 — Case studies: FlyWorkFlow and Slicing Edge
-Status: Planned · Version: 1.0 · Branch: feat/006-case-studies · FR: FR-013, FR-019 · BR: BR-006,
+Status: Planned · Version: 1.1 · Branch: feat/006-case-studies · FR: FR-013, FR-019 · BR: BR-006,
 BR-007 · NFR: NFR-001, NFR-002, NFR-003, NFR-004, NFR-005, NFR-006, NFR-007, NFR-008, NFR-011,
 NFR-012, NFR-013 · ADR: ADR-0003 (Option C) · Backlog: PO-3 · Screens: UI-02 (card action), UI-05
 (new) · Depends on: 004 (Implemented 2026-12-06), 005 (Implemented 2026-12-07)
@@ -111,6 +111,14 @@ No authentication; all content is public (domain model §Data classification).
 - **BR-006 (positioning source of truth):** every role, stack and project-kind claim in a case
   study matches the GitHub profile README and the project's README. Example: both projects are
   `personal` (FR-016), so the copy never calls them client work.
+- **Scoped exception to spec 003 AC-003-03 (Hernán, 2026-12-07, T-06a; recorded in v1.1):**
+  the "Full Stack" spelling rule (FR-018, spec 002 CL-15) governs the role title, as the GitHub
+  profile README writes it (BR-006). The case study head descriptions H-CS-03
+  (`head.caseStudyFlyworkflow.description`) and H-CS-04 (`head.caseStudySlicingEdge.description`)
+  mirror the approved summaries, which use "full stack" in lowercase as a descriptive phrase
+  (CL-26), so `frontend/src/i18n/dictionaries.test.ts` AC-003-03 exempts exactly these two keys.
+  Every other dictionary string still follows AC-003-03 as written; spec 003 carries a dated
+  amendment note.
 - **BR-007 (third-party data):** the case studies name no real third party. Both projects use
   fictional data ("Every company, person and incident in the data is fictional", FlyWorkFlow
   README; "Not affiliated with any real brand", Slicing Edge README); the fictional company
@@ -385,7 +393,7 @@ Test kinds: U = unit / component, B = build-output check, E = e2e (Playwright, C
 | ASM-006-06 | ASM | `robots.txt`, `sitemap.xml` and JSON-LD are out of scope (later spec) | human | Confirmed (Hernán, 2026-12-07) |
 | ASM-006-07 | ASM | No `api/` change, so no droplet deploy at G-Merge; Vercel auto-deploys the frontend | agent | Confirmed (Hernán, 2026-12-07, CL-24) |
 | ASM-006-08 | ASM | e2e stays Chromium only at 360×640 and 1280×720 (ASM-004-07) | human | Confirmed (OQ-004-19 (b)) |
-| ASM-006-09 | ASM | M ACs (AC-006-14, AC-006-17, AC-006-18, AC-006-19) are an accepted exception to "every AC has ≥ 1 automated test", as ASM-005-08 | agent | Confirmed (Hernán, 2026-12-07, CL-24; AC-006-18 and AC-006-19 added by CL-08 and CL-09 with his answers) |
+| ASM-006-09 | ASM | M ACs (AC-006-14, AC-006-17, AC-006-18, AC-006-19) and the B AC AC-006-15 (checked by the T-11 / T-13 Verify greps, no committed test; v1.1, validation C-04) are an accepted exception to "every AC has ≥ 1 automated test", as ASM-005-08 | agent | Confirmed (Hernán, 2026-12-07, CL-24; AC-006-18 and AC-006-19 added by CL-08 and CL-09 with his answers) |
 | ASM-006-10 | ASM | The page reuses existing UI components (`ProjectKindLabel`, `ProjectStackList`, `ProjectLink`, `Navbar variant="minimal"`, `Footer`); no entry animations (CL-21); no new palette or token | agent | Confirmed (Hernán, 2026-12-07, CL-24) |
 | OQ-006-01 | OQ | Content approval: does Hernán approve the EN draft in `content-draft.md` as written, with changes, or does he rewrite parts? ES is translated only after the EN text is approved (avoids translating twice) | Hernán | Resolved 2026-12-07, Hernán: EN draft approved; gaps filled from his answers (v0.2 draft); ES after the remaining OQs close |
 | OQ-006-02 | OQ | Source gaps (F-4), the `[GAP]` markers of `content-draft.md` | Hernán | Resolved 2026-12-07, Hernán: FlyWorkFlow began as a technical test, rebuilt as a personal project; Lambda and Groq on an AI assistant's suggestion (Groq: free tier, easy API); solo work, dates from his CV (FlyWorkFlow 06–10/2026, Slicing Edge 02–06/2026); monorepo because it is a personal project with no real users; images moved to Railway for budget (already paying for it); Stripe is test mode; no extra mistake for Slicing Edge (item dropped). Follow-ups OQ-006-09 … OQ-006-12 |
@@ -413,6 +421,8 @@ Test kinds: U = unit / component, B = build-output check, E = e2e (Playwright, C
 |---|---|---|---|
 | 0.1 | 2026-12-07 | Initial draft (Status: Draft) from roadmap row 006, FR-013, PO-3, ui-brief UI-05, domain model `CaseStudy`, specs 004 / 005, and the two project repos (README, `docs/roadmap.md`, `docs/engineering/ROADMAP.md`, `CHANGELOG.md`, read 2026-12-07). Scope options pre-approved by Hernán (2026-12-07) | — |
 | 1.0 | 2026-12-07 | Approved at G-Spec ("sí, apruebo todo con las recomendadas"): v0.4 content, copy ids CS-10, H-CS-03, H-CS-04 as written; owner follow-up OF-5 added to `docs/roadmap.md` for the 2027-01-20 exception. Status → Approved | Hernán (G-Spec) |
+| 1.1 | 2026-12-07 | T-02a: US spelling in FlyWorkFlow mistake 3 ("colour" → "color", "coloured" → "colored") in `content-draft.md` (now v0.5) and `data/caseStudies.ts` (Art. 9 copy change; validation C-02) | Hernán (2026-12-07, "sí, cámbialo a color") |
+| 1.1 | 2026-12-08 | Validation cycle 1 doc fixes (T-14d): §5 records the scoped exception to spec 003 AC-003-03 for H-CS-03 / H-CS-04 (T-06a, CL-26; C-01); ASM-006-09 lists AC-006-15 as an accepted exception (C-04); T-02a change recorded above (C-02). Status stays Planned until G-Merge | Hernán (2026-12-08, validation cycle 1, "sí, apruebo todo con las recomendadas") |
 | 0.4 | 2026-12-07 | Clarifications CL-01 … CL-27 applied with Hernán's answers ("recomendadas", plus CL-09 (b) and CL-10 (b)): time-boxed Title I.1 exception for the Slicing Edge assistant until 2027-01-20 (§5, R-1, OQ-006-12, AC-006-19); ES head titles and " \| " separator, CS-10 and H-CS-03/04 (§7); card link name without `aria-label`; minimal navbar, no skip link (DEBT-041), no entry animations; plain-text data shape (§6); lazy chunk required (F-6, AC-006-12); `outputFile` `case-studies/<slug>/index.html`, prerender `mkdir` and content-check branch (§8.2, F-7); new AC-006-18 (Vercel preview), AC-006-19, AC-006-20; AC-006-01, 03, 04, 05, 06, 07, 08, 09, 13, 15, 17 refined; FR-019 replaces BR-008; ASM-006-02, 07, 09, 10 confirmed. Content draft v0.4 (CL-01, 02, 10, 11, 12, 25, 26); DEBT-041, DEBT-042 in `docs/roadmap.md` | Hernán (answers) |
 | 0.3 | 2026-12-07 | Content draft ES translation (§3) approved by Hernán ("la traducción al español está bien, apruebo"); AC-006-17 owner approvals EN + ES both given | Hernán |
 | 0.3 | 2026-12-07 | Round 2 answers applied: OQ-006-03, 06, 09, 10, 11, 12 resolved; content draft v0.3 (EN final, ES translation added for review); risk R-1 recorded. No open OQ | Hernán (answers) |
