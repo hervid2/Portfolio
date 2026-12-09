@@ -1,10 +1,10 @@
-# MEMORY — Hernán David Cardona Portfolio  (≤ 50 lines · updated: 2026-12-07, spec 006 G-Spec)
+# MEMORY — Hernán David Cardona Portfolio  (≤ 50 lines · updated: 2026-12-08, spec 006 T-13)
 
 ## Current status
 - **Stage:** G6 · Spec 005 Implemented 2026-12-07 (PR #17; close-out PR #18 merged).
-- **Active:** spec 006 case studies, branch `feat/006-case-studies` (not pushed). Spec v1.0
-  **Approved at G-Spec 2026-12-07**; content EN + ES approved (`content-draft.md`). Next: Plan +
-  Tasks (planner) → G-Plan. Main plan risk: lazy chunk + hydration; home JS budget 6.4 kB left.
+- **Active:** Spec 006 case studies: tasks T-01 … T-13 Implemented (2026-12-08), branch
+  `feat/006-case-studies`, draft PR #19; spec Implemented at merge. Next: T-14 → P-2 → Validate.
+  Initial JS 100 766 B gzip (5.19 % headroom), home LCP median 1726 ms, CLS 0.
 - Spec 006: dated exception to Constitution I.1 (Slicing Edge chatbot down) until 2027-01-20,
   tracked as OF-5 / AC-006-19. Card credentials are the source of truth, not project READMEs.
 - Open: DEBT-035 … DEBT-042 (041 skip link, 042 Turnstile on every page). OF-2 … OF-5 open.
