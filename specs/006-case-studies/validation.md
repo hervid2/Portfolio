@@ -263,3 +263,42 @@ Facts seen during this validation; the coordinator writes the retrospective afte
    needed an explicit delta check. The spec 005 practice (push, then one final CI run) stays the
    closing step.
 8. **Cycle limit:** not reached (implementation 1 of 3 per task; validation 1 of 3).
+
+## G-Merge and closure (coordinator, 2026-12-09)
+- **V-01:** resolved by Hernán's decision (a) at G-Merge ("opción a, adelante", 2026-12-08): the owner's
+  preview check is accepted, and the canonical and 404 status are proven in production by T-16, as
+  spec 005 did for AC-005-14.
+- **G-Merge:** approved by Hernán ("sí, apruebo, haz el merge con la opción a", 2026-12-08). Final CI on
+  `a14806b`: run 48213284576 — `frontend` 1m5s, `api` 19s, `e2e` 5m24s, Vercel preview pass. The
+  coordinator marked PR #19 ready and merged it with a merge commit: `51f5309` (2026-12-09T02:36Z).
+- **Production:** T-16 passed (see `tasks.md` Evidence). No `api/` change, so no droplet deploy.
+- **Status:** Implemented.
+
+## Harness retrospective (GENESIS §C.9, coordinator, 2026-12-09)
+1. **Missing or ambiguous instruction:** `/sdd-plan` does not ask to check new copy against
+   existing dictionary-wide / data-wide test rules (T-06 blocked on AC-003-03 vs D-1). A lettered
+   task that changes approved copy or narrows another spec's AC did not have to amend that spec
+   (C-01, C-02). The parallel-validation order assumed a subagent can wait for another's release
+   signal; it could not (first QS reviewer handed back twice before `BUILD-RELEASED`).
+2. **Repeated error:** DEBT-035 local flakes (≈ 8 sightings; gates passing "on run 2–4"); a new
+   flaky test was introduced and stabilized in T-06b. Spec-amendment gaps (C-01, C-02) are the
+   same mistake twice.
+3. **What can be made deterministic:** a plan-time grep for tests that scan every dictionary
+   leaf / data record; `react/no-multi-comp` (or a grep in the implementer checklist) for one
+   component per file (C-03); M-task evidence that lists each property the AC names (V-01).
+4. **Cycle limit:** not hit. Implementation had 2 blockers resolved with Hernán (T-06a, T-06b);
+   validation needed 1 of 3 cycles. One session interruption (rate limit) resumed from saved
+   state without loss.
+
+**Proposed amendments (need Hernán's approval):**
+- **H-1** `sdd-plan`: before G-Plan, grep existing tests for rules that scan every dictionary
+  leaf or data record, and check the new copy against them.
+- **H-2** `coordinator.md` Procedure 5: a lettered task that changes approved copy or narrows
+  another spec's AC lists that spec in its Files and amends it (change-log row) in the same task.
+- **H-3** `coordinator.md` Validate order: run the quality-security dynamic part as a separate,
+  sequential invocation after the e2e reviewer finishes, not as a wait inside a parallel one.
+- **H-4** `implementer.md` checklist: one component per file (`grep -c "^export function"` on new
+  component files), until `react/no-multi-comp` is enabled.
+- **H-5** `sdd-tasks`: an M task's Evidence lists every property its AC names (status, title,
+  canonical…), and the coordinator asks the owner for each.
+- **H-6** Roadmap: schedule a DEBT-035 chore (local test timeouts) before spec 007.

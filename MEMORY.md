@@ -1,13 +1,12 @@
-# MEMORY — Hernán David Cardona Portfolio  (≤ 50 lines · updated: 2026-12-08, spec 006 T-13)
+# MEMORY — Hernán David Cardona Portfolio  (≤ 50 lines · updated: 2026-12-09, spec 006 Implemented)
 
 ## Current status
-- **Stage:** G6 · Spec 005 Implemented 2026-12-07 (PR #17; close-out PR #18 merged).
-- **Active:** Spec 006 case studies: tasks T-01 … T-13 Implemented (2026-12-08), branch
-  `feat/006-case-studies`, draft PR #19. Validation APPROVED (cycle 1/3, 2026-12-08). Next: G-Merge.
-  Initial JS 100 766 B gzip (5.19 % headroom), home LCP median 1726 ms, CLS 0.
+- **Stage:** G6 · Spec 006 **Implemented** 2026-12-09 (PR #19 `51f5309`; validation APPROVED
+  cycle 1/3; T-16 prod curl OK; V-01 by Hernán's decision (a)). Close-out `chore/006-closeout`.
+- **Next:** Hernán approves retro H-1 … H-6 (validation.md); then 007 maps or a DEBT-035 chore.
 - Spec 006: dated exception to Constitution I.1 (Slicing Edge chatbot down) until 2027-01-20,
   tracked as OF-5 / AC-006-19. Card credentials are the source of truth, not project READMEs.
-- Open: DEBT-035 … DEBT-042 (041 skip link, 042 Turnstile on every page). OF-2 … OF-5 open.
+- Open: DEBT-035 … DEBT-044 (041 skip link, 042 Turnstile, 043 preview guards, 044 new-tab cue). OF-2…5.
 - **main is protected**: required checks `frontend`, `api`; PR required (0 reviews); no force
   push or deletion; `enforce_admins: false`. `e2e` not required. CI runs only on PRs / main.
 
@@ -44,6 +43,7 @@
 - 004: cycles 3/3 + T-25a beyond the limit. APPLIED H-1…H-8 2026-12-06 (Linux e2e, no amend, …).
 - 005: cycles 1/3 (impl) + 1/3 (validation). APPLIED H-1…H-9 2026-12-07 (Verify dry-run,
   durable approval artifacts, isDraft check, implementation-time mutation of guards, …).
+- 006: cycles 1/3 (validation); 2 impl blockers (T-06a, T-06b). Retro H-1…H-6 PROPOSED 2026-12-09.
 
 ## Active blockers and open questions
 - None blocking.
