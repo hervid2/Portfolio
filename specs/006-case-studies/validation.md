@@ -290,7 +290,7 @@ Facts seen during this validation; the coordinator writes the retrospective afte
    validation needed 1 of 3 cycles. One session interruption (rate limit) resumed from saved
    state without loss.
 
-**Proposed amendments (need Hernán's approval):**
+**Amendments: APPROVED by Hernán ("sí, apruebo todo con las recomendadas", 2026-12-09) and applied:**
 - **H-1** `sdd-plan`: before G-Plan, grep existing tests for rules that scan every dictionary
   leaf or data record, and check the new copy against them.
 - **H-2** `coordinator.md` Procedure 5: a lettered task that changes approved copy or narrows

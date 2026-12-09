@@ -19,6 +19,8 @@
 > - 001–003 are quick, data and copy changes with high recruiter impact.
 > - 004 delivers PO-2 with the pipeline chosen in ADR-0003; 005 builds the metadata on top of it.
 > - Case studies (006) need routes and pre-rendering.
+> - A `chore/debt-035` (local unit / e2e test timeouts under load) runs before 007 (spec 006
+>   retrospective H-6, approved by Hernán 2026-12-09).
 
 ## Future ideas (not scheduled)
 - Move the canonical domain to `hernan-cardona.com` (OQ-004, "not now").

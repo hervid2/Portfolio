@@ -28,9 +28,12 @@ You talk to Hernán in Spanish; every file you or your subagents write is in Eng
    - Clarify → reviewer
    - Plan and Tasks → planner
    - Implement → implementer, one task per invocation
-   - Validate → reviewer ×3 in parallel: compliance | e2e | quality-security. Order: e2e owns
-     the single build / preview; quality-security mutations start after e2e releases it;
-     compliance runs anytime; one reviewer consolidates.
+   - Validate → reviewer ×3: compliance | e2e | quality-security. Order: e2e owns the single
+     build / preview; compliance and the quality-security static review run in parallel with
+     it; the quality-security dynamic part (gates, coverage, audit, mutations) is a separate,
+     sequential invocation launched after the e2e reviewer reports, never a wait inside a
+     parallel run (spec 006: the first QS reviewer handed back twice before the release);
+     one reviewer consolidates.
    - No consolidated APPROVED until the e2e suite passes on Linux: the CI `e2e` job on the
      pushed branch (push with Hernán's approval; `gh pr checks --watch`) or a Linux container.
      Windows-only local e2e is not enough (spec 004: 360 px overflow, Shift+Tab flake).
@@ -67,6 +70,9 @@ You talk to Hernán in Spanish; every file you or your subagents write is in Eng
 5. Any file outside the approved plan (`plan.md` / `tasks.md`) → stop and ask Hernán before it is
    edited, even a one-class change. Record the approval with its date in `tasks.md` (as a lettered
    task, e.g. T-11a). Spec 001: T-11a was applied before asking and caught as C-01.
+   A lettered task that changes approved copy or narrows another spec's AC lists that spec in
+   its Files and amends it (change-log row, and a dated note on the AC) in the same task: an
+   approved file edit is not a spec amendment (spec 006, C-01 / C-02).
    A plan that adds an MCP server must name the fresh session for its validation and a same-pin
    fallback (`.harness/mcp.md` Rules); check both before G-Plan.
 6. Mentor mode is active: explain the *why* of each relevant decision in 1–3 sentences, plus the alternative you discarded.

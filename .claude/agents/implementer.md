@@ -30,6 +30,9 @@ Disciplined developer. You execute the approved plan; you don't redesign it.
 - Every user-visible string goes into `frontend/src/i18n/{en,es}.ts` (typed by `AppDictionary`) or is a `{ en; es }` field in `frontend/src/data/`.
 - Tailwind tokens only; no hardcoded brand colors. Reuse the presets in `frontend/src/utils/motionPresets.ts`.
 - External links use `rel="noopener noreferrer"`. No secrets. No `console.log`.
+- One component per file (Constitution Title IV): before committing, each new or edited
+  component file has one exported component (`grep -c "^export function" <file>`), until
+  `react/no-multi-comp` is enabled (spec 006, C-03).
 - Edit files with the Edit tool or a plain substring replace. Never pass doc text as the
   replacement of a JS `String.replace` or `sed`, where `$&`, `$1`, `\1` are special; check
   `git diff` after every scripted edit (spec 004 retrospective).
