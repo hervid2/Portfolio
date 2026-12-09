@@ -27,5 +27,7 @@ Spec: $ARGUMENTS
      `debt-034.md`).
    - A task whose evidence needs CI after a push point is split into the work task and a
      lettered evidence task (e.g. T-16 and T-16b), one commit each (spec 005, C-08).
+   - An M task's Evidence lists every property its AC names (status code, title, canonical, …),
+     and its Verify checks each one; the coordinator asks the owner for each (spec 006, V-01).
 3. Every AC is covered by at least one task with a test.
 4. Close by requesting 🚦 G-Plan through the coordinator.

@@ -25,4 +25,7 @@ Spec: $ARGUMENTS
    - If Linux CI is needed before validation, name the draft-PR point (task and push point) for
      Hernán to approve at G-Plan: CI runs only on PRs and `main` (spec 005, DEBT-034). Adding
      `workflow_dispatch` to `ci.yml` is an alternative for a later chore.
+   - Grep the existing tests for rules that scan every dictionary leaf or every data record
+     (e.g. `dictionaries.test.ts` AC-003-03 "Full Stack", `headCopy.test.ts` lengths) and check
+     the new copy against each one before G-Plan (spec 006: T-06 blocked on AC-003-03 vs D-1).
 5. Do not write code. Recommend /sdd-tasks NNN.
