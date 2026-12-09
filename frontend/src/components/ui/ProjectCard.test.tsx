@@ -185,3 +185,29 @@ describe("AC-004-31 ProjectCard accent button icons keep the accent (T-13a)", ()
     expectAccentIcon(esDictionary.portfolio.watchDemo);
   });
 });
+
+/** FlyWorkFlow as published: it links to its case study (spec 006). */
+const flyworkflow = getProject("flyworkflow-incidents");
+
+/** Sushi Burrito Web as published: no case study. */
+const sushiBurritoWeb = getProject("sushi-burrito-spa");
+
+describe("AC-006-03 ProjectCard case study link", () => {
+  it("AC-006-03 the FlyWorkFlow card shows the case study link last in the action row", () => {
+    render(cardElement(flyworkflow, "en"));
+    const label = enDictionary.caseStudy.readCaseStudy;
+    const link = screen.getByRole("link", { name: (name) => name.startsWith(label) });
+    expect(link).toHaveAttribute("href", "/case-studies/flyworkflow");
+    expect(link).toHaveAccessibleName(`${label}, ${flyworkflow.title}`);
+    expect(link.parentElement?.lastElementChild).toBe(link);
+  });
+
+  it("AC-006-03 a Sushi Burrito card has no link named CS-01 (EN and ES)", () => {
+    const { rerender } = render(cardElement(sushiBurritoWeb, "en"));
+    const enLabel = enDictionary.caseStudy.readCaseStudy;
+    expect(screen.queryByRole("link", { name: (name) => name.startsWith(enLabel) })).toBeNull();
+    rerender(cardElement(sushiBurritoWeb, "es"));
+    const esLabel = esDictionary.caseStudy.readCaseStudy;
+    expect(screen.queryByRole("link", { name: (name) => name.startsWith(esLabel) })).toBeNull();
+  });
+});

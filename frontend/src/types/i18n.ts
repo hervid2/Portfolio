@@ -93,6 +93,18 @@ export interface AppDictionary {
     message: string;
     homeLink: string;
   };
+  /** Case study link and page labels: CS-01, CS-09, CS-02 … CS-08 (spec 006 §7). */
+  caseStudy: {
+    readCaseStudy: string;
+    eyebrow: string;
+    problem: string;
+    role: string;
+    decisions: string;
+    mistakes: string;
+    result: string;
+    sources: string;
+    backToProjects: string;
+  };
   /** `<title>` and meta description of each pre-rendered route (spec 005, CL-10). */
   head: Record<AppRouteId, { title: string; description: string }>;
 }

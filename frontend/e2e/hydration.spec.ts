@@ -3,6 +3,7 @@ import { enDictionary } from "../src/i18n/en";
 import { esDictionary } from "../src/i18n/es";
 import type { AppDictionary, Language } from "../src/types/i18n";
 import { attachConsoleGuard } from "./support/consoleGuard";
+import { holdModules, waitForHydration } from "./support/hydration";
 import {
   LANGUAGE_STORAGE_KEY,
   THEME_STORAGE_KEY,
@@ -116,26 +117,6 @@ const SECTION_CHUNKS = "**/assets/*Section-*.js";
 const MOUNT_EFFECTS_WINDOW_MS = 500;
 
 /**
- * Holds back the module requests matching a pattern until the returned function is called
- * ("module request held back", plan §1.8).
- *
- * @param page - Page of the test, before navigation.
- * @param pattern - URL glob of the held requests.
- * @returns Function that lets the held requests continue.
- */
-async function holdModules(page: Page, pattern: string): Promise<() => void> {
-  let release: () => void = () => undefined;
-  const released = new Promise<void>((resolve) => {
-    release = resolve;
-  });
-  await page.route(pattern, async (route) => {
-    await released;
-    await route.continue();
-  });
-  return release;
-}
-
-/**
  * Tags the pre-rendered `h1` and `#portfolio` nodes with a JS property.
  *
  * @param page - Page with the pre-rendered DOM parsed and the entry module held.
@@ -167,22 +148,6 @@ async function countSurvivingNodes(page: Page): Promise<number> {
       }).length,
     [TAGGED_SELECTORS, PRERENDER_TAG] as const
   );
-}
-
-/**
- * Waits until React owns the nodes under the given selectors (a fiber key is attached).
- *
- * @param page - Page whose entry module was released.
- * @param selectors - Selectors of the nodes to wait for.
- * @returns Promise that resolves once every node is hydrated.
- */
-async function waitForHydration(page: Page, selectors: readonly string[]): Promise<void> {
-  await page.waitForFunction((targets) => {
-    return targets.every((selector) => {
-      const node = document.querySelector(selector);
-      return node !== null && Object.keys(node).some((key) => key.startsWith("__reactFiber$"));
-    });
-  }, selectors);
 }
 
 /**
@@ -306,15 +271,23 @@ for (const viewport of VIEWPORTS) {
  */
 const WIDE_FONT_CSS = '*{font-family:Verdana,"DejaVu Sans",sans-serif !important}';
 
-/** Both navbar variants: the home navbar and the minimal one of the not-found page. */
-const WIDE_FONT_ROUTES = ["/", "/does-not-exist"] as const;
+/**
+ * Both navbar variants (the home navbar and the minimal one of the not-found page, AC-004-11
+ * (g)) and both case study pages, whose whole content must fit too (AC-006-08).
+ */
+const WIDE_FONT_ROUTES = [
+  { ac: "AC-004-11 (g)", path: "/" },
+  { ac: "AC-004-11 (g)", path: "/does-not-exist" },
+  { ac: "AC-006-08", path: "/case-studies/flyworkflow" },
+  { ac: "AC-006-08", path: "/case-studies/slicing-edge" }
+] as const;
 
-test.describe("AC-004-11 (g) no horizontal scroll at 360x640 with a wide font", () => {
+test.describe("AC-004-11 (g) / AC-006-08 no horizontal scroll at 360x640 with a wide font", () => {
   test.use({ viewport: VIEWPORTS[0] });
 
   for (const route of WIDE_FONT_ROUTES) {
-    test(`AC-004-11 (g) ${route}: the navbar fits with a wide fallback font`, async ({ page }) => {
-      await page.goto(route);
+    test(`${route.ac} ${route.path}: the page fits with a wide fallback font`, async ({ page }) => {
+      await page.goto(route.path);
       await waitForHydration(page, ["h1"]);
       await page.addStyleTag({ content: WIDE_FONT_CSS });
       await expect(page.locator("header button").first()).toHaveCSS("font-family", /Verdana/);

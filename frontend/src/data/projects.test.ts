@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
+import { caseStudies, findCaseStudy } from "@/data/caseStudies";
 import { projects } from "@/data/projects";
 import type { Project, ProjectKind } from "@/types/project";
 
@@ -374,6 +375,32 @@ describe("AC-001-16 cold-start notice flags", () => {
     const ids = projects.map((project) => project.id);
     for (const id of auditSummary.coldStartProjectIds) {
       expect(ids).toContain(id);
+    }
+  });
+});
+
+/** Projects that link to a case study (spec 006 §4); the other projects have none. */
+const CASE_STUDY_PROJECT_IDS = ["flyworkflow-incidents", "the-slicing-edge"];
+
+describe("AC-006-02 case study slugs on projects", () => {
+  it.each(CASE_STUDY_PROJECT_IDS)(
+    "AC-006-02 %s has a slug that resolves to a case study of that project",
+    (id) => {
+      const slug = projectById(id).caseStudySlug;
+      if (!slug) throw new Error(`Missing caseStudySlug on ${id}`);
+      expect(findCaseStudy(slug).projectId).toBe(id);
+    }
+  );
+
+  it("AC-006-02 the two Sushi Burrito projects have no slug", () => {
+    expect(projectById("java-desktop-app").caseStudySlug).toBeUndefined();
+    expect(projectById("sushi-burrito-spa").caseStudySlug).toBeUndefined();
+  });
+
+  it("AC-006-02 every case study is referenced by exactly one project", () => {
+    for (const study of caseStudies) {
+      const referrers = projects.filter((project) => project.caseStudySlug === study.slug);
+      expect(referrers.map((project) => project.id)).toEqual([study.projectId]);
     }
   });
 });

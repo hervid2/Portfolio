@@ -20,7 +20,7 @@
   - `codeUrl` (string | null)
   - `demoCredentials?` (DemoCredential[])
   - `demoVideoId?` (`{ en; es }`)
-  - `caseStudySlug?` (new, FR-013)
+  - `caseStudySlug?` (`CaseStudySlug`, FR-013, spec 006; set on FlyWorkFlow and The Slicing Edge)
   - `architectureMapId?` (new, FR-022)
   - `testimonial?` (new, FR-021)
   - Sensitivity: public.
@@ -44,17 +44,27 @@
 - **Data owner / source of truth:** Owner. The demo audit (`docs/discovery/demo-audit.md`) is the
   publishing gate; each project's README is informative and may lag (spec 001, OQ-001-06).
 
-### CaseStudy (new)
-- **Description:** Long-form narrative of a project.
+### CaseStudy
+- **Description:** Long-form narrative of a project (spec 006 §6; type
+  `frontend/src/types/caseStudy.ts`, records `frontend/src/data/caseStudies.ts`).
 - **Key attributes:**
-  - `slug` (string, required)
-  - `projectId` (string, required)
-  - `title` (`{ en; es }`)
-  - `sections`: problem, role, decisions[], mistakes[], result (each `{ en; es }`)
-  - `sources` (string[] of repo/doc URLs)
+  - `slug` (`CaseStudySlug` = `"flyworkflow" | "slicing-edge"`, required; equals the path segment)
+  - `projectId` (string, required; an existing `Project.id`)
+  - `title` (`{ en; es }`; the page H1)
+  - `summary` (`{ en; es }`; one sentence under the H1 and the meta description, ≤ 160
+    characters (NFC) in each language)
+  - `problem`, `role`, `result` (`{ en: string[]; es: string[] }`; one string per paragraph, ≥ 1)
+  - `decisions` (`{ title: { en; es }; body: { en: string[]; es: string[] } }[]`, 3–5 items)
+  - `mistakes` (same item shape as `decisions`, 2–4 items)
+  - `sources` (`{ label: { en; es }; url: string }[]`; public repository / doc URLs, `https://`
+    only)
+  - Representation: plain text only; a paragraph break is a new array item; no Markdown, no
+    HTML.
 - **Invariants:**
-  - All five sections are present in both languages.
+  - Every field is present in both languages.
   - The slug is unique and URL-safe.
+  - Every `caseStudySlug` of a project resolves to a case study, and every case study is
+    referenced by its project.
 - **Data owner / source of truth:** Owner; drafted from each repo's README, `docs/` and roadmap (ASM-007).
 
 ### ArchitectureMap (new)

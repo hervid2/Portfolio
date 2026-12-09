@@ -20,10 +20,14 @@
   "include": [
     "e2e",
     "playwright.config.ts",
+    "src/data/caseStudies.ts",
     "src/data/linkPreview.ts",
+    "src/data/projects.ts",
     "src/data/routes.ts",
     "src/i18n/en.ts",
     "src/i18n/es.ts",
-    "src/types/i18n.ts"
+    "src/types/caseStudy.ts",
+    "src/types/i18n.ts",
+    "src/types/project.ts"
   ]
 }

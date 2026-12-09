@@ -12,8 +12,11 @@ import {
   SITE_ORIGIN,
   TWITTER_CARD
 } from "@/data/linkPreview";
+import { findCaseStudy } from "@/data/caseStudies";
 import { projects } from "@/data/projects";
+import { CASE_STUDY_ROUTE_IDS } from "@/data/routes";
 import { enDictionary } from "@/i18n/en";
+import type { CaseStudySlug } from "@/types/caseStudy";
 import { renderElementToHtml, renderRoute } from "./entry-server";
 
 /** Route id used by the fixtures, so the error message can be matched. */
@@ -175,5 +178,33 @@ describe("AC-005-04 notFound head output carries no link-preview tag", () => {
     expect(meta.find((tag) => tag.name === "description")?.content).toBe(
       enDictionary.head.notFound.description
     );
+  });
+});
+
+/** Both case study slugs (spec 006 §6). */
+const CASE_STUDY_SLUGS: CaseStudySlug[] = ["flyworkflow", "slicing-edge"];
+
+describe("AC-006-06 renderRoute renders the case study routes on the server", () => {
+  it.each(CASE_STUDY_SLUGS)("AC-006-06 %s: one h1 with the EN title, no fallback", async (slug) => {
+    const { html } = await renderRoute(CASE_STUDY_ROUTE_IDS[slug]);
+    const headings = [...html.matchAll(/<h1\b[^>]*>([^<]*)<\/h1>/g)].map((match) =>
+      decodeEntities(match[1])
+    );
+
+    expect(headings).toEqual([findCaseStudy(slug).title.en]);
+    expect(html).not.toContain(enDictionary.common.loading);
+  });
+
+  it.each(CASE_STUDY_SLUGS)("AC-006-06 %s head: own title, one canonical", async (slug) => {
+    const routeId = CASE_STUDY_ROUTE_IDS[slug];
+    const { head } = await renderRoute(routeId);
+    const canonical = parseTags(head, "link").filter((tag) => tag.rel === "canonical");
+
+    expect(head).toContain(`>${enDictionary.head[routeId].title}</title>`);
+    expect(canonical).toHaveLength(1);
+    expect(canonical[0].href).toBe(
+      `https://portfolio-hernan-cardona.vercel.app/case-studies/${slug}`
+    );
+    expect(head).not.toContain("noindex");
   });
 });

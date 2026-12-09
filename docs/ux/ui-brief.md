@@ -24,7 +24,7 @@
 | UI-02 | Home — Portfolio grid + cards | Visitor | Projects with kind label, actions, filter | FR-004–FR-007, FR-014–FR-016, FR-019, FR-022 | Must |
 | UI-03 | Home — About + Skills | Visitor | Bio, location, market, skills | FR-009, FR-018 | Should |
 | UI-04 | Home — Contact | Visitor | Form + CV + copy email + social links | FR-008, FR-010, FR-011, FR-018 | Must |
-| UI-05 | Case study page (`/case-studies/<slug>`) | Visitor | Long-form narrative | FR-013, FR-021 | Must |
+| UI-05 | Case study page (`/case-studies/<slug>`) | Visitor | Long-form narrative (spec 006 §7): minimal navbar and footer; header with H1, summary, kind label, stack and project links; five sections (CS-02 … CS-06: Problem, My role, Decisions and why, Mistakes and how I solved them, Result), then Sources (CS-07); a back link to the projects (CS-08); no entry animation | FR-013, FR-021 | Must |
 | UI-06 | Architecture map modal | Visitor | Interactive map with views | FR-022 | Should |
 | UI-07 | Credentials modal (existing) | Visitor | Demo accounts | FR-006 | Should |
 | UI-08 | Video modal (existing) | Visitor | Demo video | FR-007 | Could |

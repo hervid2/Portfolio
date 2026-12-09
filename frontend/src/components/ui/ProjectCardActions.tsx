@@ -1,4 +1,5 @@
 import { motion } from "motion/react";
+import { CaseStudyLink } from "@/components/ui/CaseStudyLink";
 import { KeyIcon } from "@/components/ui/KeyIcon";
 import { PlayIcon } from "@/components/ui/PlayIcon";
 import { INTERACTIVE_BASE_CLASSES, ProjectLink } from "@/components/ui/ProjectLink";
@@ -51,8 +52,29 @@ function renderAccentButton(icon: JSX.Element, label: string, onClick: () => voi
 }
 
 /**
+ * Renders the case study link when the project has a case study (spec 006, CL-04).
+ *
+ * @param project - Project whose case study slug and title are used.
+ * @param dictionary - Active dictionary for the link label (CS-01).
+ * @returns The link, or null when the project has no case study.
+ */
+function renderCaseStudyLink(project: Project, dictionary: AppDictionary): JSX.Element | null {
+  if (!project.caseStudySlug) {
+    return null;
+  }
+  return (
+    <CaseStudyLink
+      slug={project.caseStudySlug}
+      projectTitle={project.title}
+      label={dictionary.caseStudy.readCaseStudy}
+    />
+  );
+}
+
+/**
  * Renders the card actions: the demo link or video button, the code link and,
- * when the project has demo accounts, the credentials button.
+ * when the project has demo accounts, the credentials button; last, when the project has a case
+ * study, the link to it (spec 006).
  *
  * @param project - Project whose links and modals are offered.
  * @param dictionary - Active dictionary for the action labels.
@@ -97,6 +119,7 @@ export function ProjectCardActions({
             onOpenCredentials(project.id)
           )
         : null}
+      {renderCaseStudyLink(project, dictionary)}
     </div>
   );
 }

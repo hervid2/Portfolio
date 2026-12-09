@@ -1,7 +1,8 @@
+import type { CaseStudySlug } from "@/types/caseStudy";
 import { OG_IMAGE_ALT, OG_IMAGE_PATH } from "./linkPreview";
 
 /** Id of a pre-rendered route (spec 004, plan §1.2). */
-export type AppRouteId = "home" | "notFound";
+export type AppRouteId = "home" | "notFound" | "caseStudyFlyworkflow" | "caseStudySlicingEdge";
 
 /** Fields every route-table entry has. */
 interface RouteBase {
@@ -44,8 +45,9 @@ export function isShareableRoute(route: AppRoute): route is ShareableRoute {
 }
 
 /**
- * The route table (ADR-0003, AC-004-01): every route the build pre-renders. Spec 006 adds
- * entries here; the pipeline does not change.
+ * The route table (ADR-0003, AC-004-01): every route the build pre-renders. Spec 006 added the
+ * case study entries; their nested `outputFile` needs the pre-render `mkdir` and their primary
+ * text a content-check branch (spec 006 §8.2, CL-19).
  */
 export const ROUTES: readonly AppRoute[] = [
   {
@@ -54,5 +56,44 @@ export const ROUTES: readonly AppRoute[] = [
     outputFile: "index.html",
     preview: { imagePath: OG_IMAGE_PATH, imageAlt: OG_IMAGE_ALT }
   },
-  { id: "notFound", path: null, outputFile: "404.html" }
+  { id: "notFound", path: null, outputFile: "404.html" },
+  {
+    id: "caseStudyFlyworkflow",
+    path: "/case-studies/flyworkflow",
+    outputFile: "case-studies/flyworkflow/index.html",
+    preview: { imagePath: OG_IMAGE_PATH, imageAlt: OG_IMAGE_ALT }
+  },
+  {
+    id: "caseStudySlicingEdge",
+    path: "/case-studies/slicing-edge",
+    outputFile: "case-studies/slicing-edge/index.html",
+    preview: { imagePath: OG_IMAGE_PATH, imageAlt: OG_IMAGE_ALT }
+  }
 ];
+
+/** Case study slug → route id of its page (spec 006 §6, plan §1.2). */
+export const CASE_STUDY_ROUTE_IDS: Readonly<Record<CaseStudySlug, AppRouteId>> = {
+  flyworkflow: "caseStudyFlyworkflow",
+  "slicing-edge": "caseStudySlicingEdge"
+};
+
+/**
+ * Finds the case study a route id belongs to (the inverse of {@link CASE_STUDY_ROUTE_IDS}).
+ *
+ * @param routeId - A route id of the route table.
+ * @returns The case study slug, or `null` for a route that is not a case study.
+ */
+export function findCaseStudySlug(routeId: AppRouteId): CaseStudySlug | null {
+  const slugs = Object.keys(CASE_STUDY_ROUTE_IDS) as CaseStudySlug[];
+  return slugs.find((slug) => CASE_STUDY_ROUTE_IDS[slug] === routeId) ?? null;
+}
+
+/**
+ * Builds the URL path of a case study page (spec 006 §4).
+ *
+ * @param slug - Case study slug.
+ * @returns The path `/case-studies/<slug>`, without a trailing slash.
+ */
+export function toCaseStudyPath(slug: CaseStudySlug): string {
+  return `/case-studies/${slug}`;
+}

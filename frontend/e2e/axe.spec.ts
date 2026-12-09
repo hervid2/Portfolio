@@ -3,17 +3,38 @@ import type { Language } from "../src/types/i18n";
 import { injectAxe, scanPage, type AxeFinding } from "./support/axe";
 import { LANGUAGE_STORAGE_KEY, THEME_STORAGE_KEY, seedStorage } from "./support/storage";
 
-/** One route of AC-004-12 and the sections scanned one by one in view (baseline method). */
+/**
+ * One route of AC-004-12 / AC-006-08, its AC id and the sections scanned one by one in view
+ * (baseline method).
+ */
 interface AxeRoute {
+  ac: string;
   name: string;
   path: string;
   sectionIds: readonly string[];
 }
 
 const ROUTES: readonly AxeRoute[] = [
-  { name: "home", path: "/", sectionIds: ["home", "portfolio", "about", "contact"] },
-  // The not-found page has no entry animation: one whole-document run covers it.
-  { name: "not-found", path: "/does-not-exist", sectionIds: [] }
+  {
+    ac: "AC-004-12",
+    name: "home",
+    path: "/",
+    sectionIds: ["home", "portfolio", "about", "contact"]
+  },
+  // The not-found and case study pages have no entry animation: one whole-document run each.
+  { ac: "AC-004-12", name: "not-found", path: "/does-not-exist", sectionIds: [] },
+  {
+    ac: "AC-006-08",
+    name: "case-study-flyworkflow",
+    path: "/case-studies/flyworkflow",
+    sectionIds: []
+  },
+  {
+    ac: "AC-006-08",
+    name: "case-study-slicing-edge",
+    path: "/case-studies/slicing-edge",
+    sectionIds: []
+  }
 ];
 
 const VIEWPORTS = [
@@ -48,12 +69,13 @@ async function waitForHydratedPage(page: Page, language: Language): Promise<void
 
 for (const route of ROUTES) {
   for (const viewport of VIEWPORTS) {
-    test.describe(`AC-004-12 axe on ${route.name} at ${viewport.width}x${viewport.height}`, () => {
+    const size = `${viewport.width}x${viewport.height}`;
+    test.describe(`${route.ac} axe on ${route.name} at ${size}`, () => {
       test.use({ viewport });
 
       for (const theme of THEMES) {
         for (const language of LANGUAGES) {
-          test(`AC-004-12 ${route.name} ${theme} ${language}: 0 serious, 0 critical`, async ({
+          test(`${route.ac} ${route.name} ${theme} ${language}: 0 serious, 0 critical`, async ({
             context,
             page
           }) => {

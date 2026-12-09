@@ -1,3 +1,5 @@
+import type { CaseStudySlug } from "@/types/caseStudy";
+
 export interface DemoCredential {
   role: {
     en: string;
@@ -35,4 +37,6 @@ export interface Project {
     en: string;
     es: string;
   };
+  /** Slug of the project's case study; absent means the card shows no case study link. */
+  caseStudySlug?: CaseStudySlug;
 }

@@ -243,6 +243,27 @@ describe("AC-003-02 about and contact state the location and the market", () => 
   });
 });
 
+// Spec 006 T-06a: these head descriptions mirror CaseStudy.summary, where "full stack" describes
+// the store, not the role title BR-006 governs.
+const FULL_STACK_EXEMPT_HEAD_DESCRIPTIONS: readonly string[] = [
+  "caseStudyFlyworkflow",
+  "caseStudySlicingEdge"
+];
+
+/**
+ * Collects the leaf strings the "Full Stack" rule checks: every leaf except the description of
+ * the head keys in {@link FULL_STACK_EXEMPT_HEAD_DESCRIPTIONS} (their titles are still checked).
+ *
+ * @param dict - A dictionary.
+ * @returns The leaf strings under the rule.
+ */
+function collectFullStackLeaves(dict: typeof enDictionary): string[] {
+  const head = Object.entries(dict.head).map(([key, entry]) =>
+    FULL_STACK_EXEMPT_HEAD_DESCRIPTIONS.includes(key) ? { title: entry.title } : entry
+  );
+  return collectLeafStrings({ ...dict, head });
+}
+
 describe("AC-003-03 dictionaries use the README spelling", () => {
   it.each([
     ["en", enDictionary],
@@ -250,7 +271,9 @@ describe("AC-003-03 dictionaries use the README spelling", () => {
   ])("AC-003-03 no %s string has 'U.S.' and every full stack is 'Full Stack'", (_lang, dict) => {
     const leaves = collectLeafStrings(dict);
     expect(leaves.filter((leaf) => leaf.includes("U.S."))).toEqual([]);
-    const matches = leaves.flatMap((leaf) => leaf.match(/full[\s-]?stack/gi) ?? []);
+    const matches = collectFullStackLeaves(dict).flatMap(
+      (leaf) => leaf.match(/full[\s-]?stack/gi) ?? []
+    );
     expect(matches.length).toBeGreaterThan(0);
     expect(matches.filter((match) => match !== "Full Stack")).toEqual([]);
   });

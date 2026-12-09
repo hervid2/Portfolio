@@ -59,8 +59,9 @@ tsc -b && vite build && vite build --ssr src/prerender.ts --outDir dist-ssr && n
    `frontend/dist-ssr/` (gitignored). Same mode and `.env` resolution, so the same `VITE_*`
    values; `react-helmet-async` is bundled (`ssr.noExternal`), and both builds share
    `__BUILD_YEAR__` (Vite `define`).
-3. `node dist-ssr/prerender.js`: renders each route and writes `dist/index.html` and
-   `dist/404.html`. Any render error, or a route taking over 30 s, rejects with
+3. `node dist-ssr/prerender.js`: renders each route and writes `dist/index.html`,
+   `dist/404.html` and, since spec 006, `dist/case-studies/<slug>/index.html`. Any render
+   error, or a route taking over 30 s, rejects with
    `Pre-render failed for route <id>: …`, so the build exits non-zero. Silent on success.
 
 The script name stays `build`, so the Vercel build command is unchanged.
@@ -70,9 +71,24 @@ The script name stays `build`, so the Vercel build command is unchanged.
 `404.html`. Since spec 005 `AppRoute` is a union on `path`: a `ShareableRoute` (`path` set) also
 carries `preview` (Open Graph image path and alt text); an `UnlistedRoute` (`path: null`) has no
 preview; `isShareableRoute` narrows. The id → component map is `ROUTE_COMPONENTS` in
-`frontend/src/routeComponents.tsx` (`home: App`, `notFound: NotFoundPage`), kept apart so the
-content check can import the table without React. A new route is one entry in each file; the
-pipeline does not change.
+`frontend/src/routeComponents.tsx` (`home: App`, `notFound: NotFoundPage`, and one
+`CaseStudyPage` wrapper per case study), kept apart so the content check can import the table
+without React. Spec 006 added `caseStudyFlyworkflow` → `/case-studies/flyworkflow` and
+`caseStudySlicingEdge` → `/case-studies/slicing-edge`, each with the nested `outputFile`
+`case-studies/<slug>/index.html` (no `vercel.json` and no `cleanUrls`: Vercel serves an
+extensionless path from `<path>/index.html`); `CASE_STUDY_ROUTE_IDS` maps slug → route id. A
+new route is one entry in each file, plus, for a route whose primary text is not home's, a
+branch in the content check (`getPrimaryText` in `frontend/src/utils/prerenderContent.ts`
+lists every EN string of a case study for its routes).
+
+**Case study routes (spec 006).** `frontend/src/CaseStudyPage.tsx` renders `RouteHead`, the
+minimal navbar, the footer and, inside a `Suspense` boundary, `CaseStudyContent` loaded with
+`lazy()`. Why: the text of both records lives in its own chunk, so it never rides in the initial
+JS of `/` (AC-006-12, budget in Checks); an import guard lets only `CaseStudyContent.tsx`,
+`prerenderContent.ts` and test / check files import `@/data/caseStudies`. The server waits in
+`onAllReady`, so the pre-rendered HTML carries the full EN text and never the fallback; on the
+client the boundary stays dehydrated until the chunk arrives. The page has no entry animation,
+so the text is readable with JavaScript off (spec 006 CL-21).
 
 **Server entry.** `frontend/src/entry-server.tsx`:
 - `renderRoute(routeId)` wraps the page in `HelmetProvider` (with a context) and
@@ -84,9 +100,12 @@ pipeline does not change.
   inside a Suspense boundary never reaches `onShellError`.
 
 **Runner.** `frontend/src/prerender.ts` reads `dist/index.html` once, renders every `ROUTES`
-entry and writes `dist/<outputFile>`. `injectRoute` (`frontend/src/utils/prerenderTemplate.ts`,
-pure) replaces `<div id="root"></div>` with `<div id="root" data-route="<id>">…</div>` and
-inserts the head before `</head>`; it throws if either marker is missing (template drift).
+entry and writes `dist/<outputFile>`, first creating its parent folder with
+`mkdir(dirname(target), { recursive: true })`, so nested files such as
+`case-studies/<slug>/index.html` do not fail with ENOENT (spec 006 CL-19). `injectRoute`
+(`frontend/src/utils/prerenderTemplate.ts`, pure) replaces `<div id="root"></div>` with
+`<div id="root" data-route="<id>">…</div>` and inserts the head before `</head>`; it throws
+if either marker is missing (template drift).
 
 **Hydration.** `frontend/src/main.tsx` picks the page from `#root[data-route]` (unknown or
 missing → `home`), not from the URL, so `/index.html`, trailing slashes and `/404.html` hydrate
@@ -126,7 +145,11 @@ description and `robots noindex`, the minimal navbar, a link home, the footer. V
 **Preview parity.** `notFoundPreviewPlugin()` in `frontend/vite.config.ts` registers only a
 `configurePreviewServer` middleware: an HTML `GET` / `HEAD` for a path other than `/` with no
 file in `dist/` (nor `<path>/index.html`) gets status 404 and `dist/404.html`, as on Vercel,
-instead of Vite's SPA fallback. Existing files fall through (200). `npm run dev` is unaffected.
+instead of Vite's SPA fallback. Existing files fall through (200). Since spec 006 it also
+rewrites an extensionless page request to `<path>/index.html` when that file exists (the query
+is kept), as Vercel serves it, and it matches `dist/` paths with exact case, as Vercel and Linux
+CI do, even on Windows or macOS: `/case-studies/FlyWorkFlow` is a 404. `npm run dev` is
+unaffected.
 The middleware answers 404 only when the request's `Accept` header includes `text/html`, as
 browsers send it; a plain `curl` gets the SPA shell with 200 (Vercel answers 404 either way), so
 check the preview with `curl -i -H "Accept: text/html" http://localhost:4173/does-not-exist`.
@@ -209,6 +232,7 @@ are excluded. Measured from a clean checkout with no `.env`, as in CI.
 |---|---|---|---|---|
 | main before spec 000 | ed051a4 | 96.46 kB | 4.24 kB | reference only |
 | spec 000 baseline | 5cb5e13 | 96.62 kB | 4.24 kB | NFR-002 baseline (CI build, no VITE_* values) |
+| spec 006 | 9551885 | 100.77 kB | 4.68 kB | vs spec 005 99.85 kB; headroom 5.19 % (local build) |
 
 ## Decisions (ADR index)
 | ADR | Title | Status |

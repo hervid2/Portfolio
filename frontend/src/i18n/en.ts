@@ -99,6 +99,17 @@ export const enDictionary: AppDictionary = {
     message: NOT_FOUND_MESSAGE,
     homeLink: "Back to home"
   },
+  caseStudy: {
+    readCaseStudy: "Read case study",
+    eyebrow: "Case study",
+    problem: "Problem",
+    role: "My role",
+    decisions: "Decisions and why",
+    mistakes: "Mistakes and how I solved them",
+    result: "Result",
+    sources: "Sources",
+    backToProjects: "Back to projects"
+  },
   head: {
     home: {
       title: "Hernán David Cardona | Full Stack Developer",
@@ -109,6 +120,18 @@ export const enDictionary: AppDictionary = {
     notFound: {
       title: "Page not found | Hernán David Cardona",
       description: NOT_FOUND_MESSAGE
+    },
+    caseStudyFlyworkflow: {
+      title: "FlyWorkFlow case study | Hernán David Cardona",
+      description:
+        "How I took a mock-data frontend to a multi-tenant product on Next.js, NestJS on AWS " +
+        "Lambda and PostgreSQL, one documented iteration at a time."
+    },
+    caseStudySlicingEdge: {
+      title: "Slicing Edge case study | Hernán David Cardona",
+      description:
+        "A full stack monorepo store for premium kitchen knives: Stripe Checkout, Auth.js with " +
+        "Google, and an AI assistant that calls server-side tools."
     }
   }
 };

@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { ROUTES } from "@/data/routes";
-import type { AppDictionary } from "@/types/i18n";
+import { findCaseStudy } from "@/data/caseStudies";
+import { CASE_STUDY_ROUTE_IDS, ROUTES } from "@/data/routes";
+import type { CaseStudySlug } from "@/types/caseStudy";
+import type { AppDictionary, Language } from "@/types/i18n";
 import { enDictionary } from "./en";
 import { esDictionary } from "./es";
 
@@ -74,4 +76,37 @@ describe("AC-005-07 head copy follows BR-006 and the length limits", () => {
   it.each(DICTIONARIES)("AC-005-07 %s notFound description is the NF-03 message", (_l, dict) => {
     expect(dict.head.notFound.description).toBe(dict.notFound.message);
   });
+});
+
+/** Case study slug, language and dictionary, for table-driven head-copy tests. */
+const CASE_STUDY_CASES: ReadonlyArray<[CaseStudySlug, Language, AppDictionary]> = [
+  ["flyworkflow", "en", enDictionary],
+  ["flyworkflow", "es", esDictionary],
+  ["slicing-edge", "en", enDictionary],
+  ["slicing-edge", "es", esDictionary]
+];
+
+describe("AC-006-06 case study head copy (H-CS-01 … H-CS-04)", () => {
+  it("AC-006-06 H-CS-01 / H-CS-02 titles match spec §7 exactly in EN and ES", () => {
+    expect(enDictionary.head.caseStudyFlyworkflow.title).toBe(
+      "FlyWorkFlow case study | Hernán David Cardona"
+    );
+    expect(esDictionary.head.caseStudyFlyworkflow.title).toBe(
+      "Caso de estudio de FlyWorkFlow | Hernán David Cardona"
+    );
+    expect(enDictionary.head.caseStudySlicingEdge.title).toBe(
+      "Slicing Edge case study | Hernán David Cardona"
+    );
+    expect(esDictionary.head.caseStudySlicingEdge.title).toBe(
+      "Caso de estudio de Slicing Edge | Hernán David Cardona"
+    );
+  });
+
+  it.each(CASE_STUDY_CASES)(
+    "AC-006-06 %s %s head description is the case study summary (D-1)",
+    (slug, language, dict) => {
+      const routeId = CASE_STUDY_ROUTE_IDS[slug];
+      expect(dict.head[routeId].description).toBe(findCaseStudy(slug).summary[language]);
+    }
+  );
 });

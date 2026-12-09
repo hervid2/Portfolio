@@ -1,8 +1,10 @@
 import { HERO_NAME } from "@/components/sections/HeroIntro";
+import { findCaseStudy } from "@/data/caseStudies";
 import { projects } from "@/data/projects";
-import type { AppRouteId } from "@/data/routes";
+import { findCaseStudySlug, type AppRouteId } from "@/data/routes";
 import { skills } from "@/data/skills";
 import { enDictionary } from "@/i18n/en";
+import type { CaseStudyItem, CaseStudySlug } from "@/types/caseStudy";
 
 /**
  * Collapses every whitespace run into one space and trims the ends, so line wrapping in the
@@ -54,6 +56,46 @@ function getHomePrimaryText(): string[] {
 }
 
 /**
+ * Lists the EN title and paragraphs of each numbered decision or mistake.
+ *
+ * @param items - The decisions or the mistakes of a case study.
+ * @returns Each item title followed by its paragraphs.
+ */
+function getItemText(items: readonly CaseStudyItem[]): string[] {
+  return items.flatMap((item) => [item.title.en, ...item.body.en]);
+}
+
+/**
+ * Lists the primary text of a case study page (spec 006 §8.2, AC-006-06): every EN string the
+ * page shows, from the record and the CS-02 … CS-09 labels.
+ *
+ * @param slug - The case study of the route.
+ * @returns The case study strings, in page order.
+ */
+function getCaseStudyPrimaryText(slug: CaseStudySlug): string[] {
+  const study = findCaseStudy(slug);
+  const copy = enDictionary.caseStudy;
+  return [
+    copy.eyebrow,
+    study.title.en,
+    study.summary.en,
+    copy.problem,
+    ...study.problem.en,
+    copy.role,
+    ...study.role.en,
+    copy.decisions,
+    ...getItemText(study.decisions),
+    copy.mistakes,
+    ...getItemText(study.mistakes),
+    copy.result,
+    ...study.result.en,
+    copy.sources,
+    ...study.sources.map((source) => source.label.en),
+    copy.backToProjects
+  ];
+}
+
+/**
  * Lists the primary text a route's pre-rendered `#root` must hold (spec §6, EN only, ASM-010).
  *
  * @param routeId - The route id from the route table.
@@ -64,7 +106,8 @@ export function getPrimaryText(routeId: AppRouteId): string[] {
     const { heading, message, homeLink } = enDictionary.notFound;
     return [heading, message, homeLink];
   }
-  return getHomePrimaryText();
+  const slug = findCaseStudySlug(routeId);
+  return slug === null ? getHomePrimaryText() : getCaseStudyPrimaryText(slug);
 }
 
 /**
