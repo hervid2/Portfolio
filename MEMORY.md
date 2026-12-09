@@ -3,7 +3,7 @@
 ## Current status
 - **Stage:** G6 · Spec 005 Implemented 2026-12-07 (PR #17; close-out PR #18 merged).
 - **Active:** Spec 006 case studies: tasks T-01 … T-13 Implemented (2026-12-08), branch
-  `feat/006-case-studies`, draft PR #19; spec Implemented at merge. Next: T-14 → P-2 → Validate.
+  `feat/006-case-studies`, draft PR #19. Validation APPROVED (cycle 1/3, 2026-12-08). Next: G-Merge.
   Initial JS 100 766 B gzip (5.19 % headroom), home LCP median 1726 ms, CLS 0.
 - Spec 006: dated exception to Constitution I.1 (Slicing Edge chatbot down) until 2027-01-20,
   tracked as OF-5 / AC-006-19. Card credentials are the source of truth, not project READMEs.
