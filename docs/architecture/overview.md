@@ -232,6 +232,7 @@ are excluded. Measured from a clean checkout with no `.env`, as in CI.
 |---|---|---|---|---|
 | main before spec 000 | ed051a4 | 96.46 kB | 4.24 kB | reference only |
 | spec 000 baseline | 5cb5e13 | 96.62 kB | 4.24 kB | NFR-002 baseline (CI build, no VITE_* values) |
+| spec 006 | 9551885 | 100.77 kB | 4.68 kB | vs spec 005 99.85 kB; headroom 5.19 % (local build) |
 
 ## Decisions (ADR index)
 | ADR | Title | Status |
