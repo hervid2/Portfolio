@@ -1,4 +1,4 @@
-import { CaseStudyParagraphs } from "@/components/ui/CaseStudySection";
+import { CaseStudyParagraphs } from "@/components/ui/CaseStudyParagraphs";
 import type { CaseStudyItem } from "@/types/caseStudy";
 import type { Language } from "@/types/i18n";
 

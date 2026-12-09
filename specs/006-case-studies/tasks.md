@@ -359,6 +359,8 @@ recomendadas", 2026-12-07).
   https://flyworkflowapp.vercel.app/ https://slicing-edge-e-commerce-web.vercel.app/; do curl -s -o
   /dev/null -w "%{http_code}" "$u" | grep -qE "^[23]" || exit 1; done && grep -q "AC-006-18
   preview:" specs/006-case-studies/tasks.md` · Depends on: T-14b
+- [x] **T-14c** — Validation cycle 1, C-03: move CaseStudyParagraphs to its own file (Constitution Title IV, one component per file). New file outside the plan's list. Approved by Hernán 2026-12-08 ("sí, apruebo todo con las recomendadas").
+  Evidence: 2026-12-08, pure move (markup and classes unchanged; importers CaseStudyContent, CaseStudyItemList updated): `grep -c "^export" frontend/src/components/ui/CaseStudySection.tsx` → 1; frontend format:check / lint / typecheck clean; test 46 files / 514 passed; build OK; check:prerender 180/180; `npm run e2e --prefix frontend -- caseStudies caseStudyHydration axe` → 60 passed (Windows, no flake); initial JS `assets/index-ZcCU70kv.js`, no modulepreload → 100 766 B gzip (Node zlib, = T-12).
 
 ## Phase E — After merge and follow-up
 

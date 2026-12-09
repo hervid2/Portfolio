@@ -1,6 +1,7 @@
 import { CaseStudyHeader } from "@/components/ui/CaseStudyHeader";
 import { CaseStudyItemList } from "@/components/ui/CaseStudyItemList";
-import { CaseStudyParagraphs, CaseStudySection } from "@/components/ui/CaseStudySection";
+import { CaseStudyParagraphs } from "@/components/ui/CaseStudyParagraphs";
+import { CaseStudySection } from "@/components/ui/CaseStudySection";
 import { CaseStudySources } from "@/components/ui/CaseStudySources";
 import { findCaseStudy } from "@/data/caseStudies";
 import { projects } from "@/data/projects";
