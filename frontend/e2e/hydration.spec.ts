@@ -271,15 +271,23 @@ for (const viewport of VIEWPORTS) {
  */
 const WIDE_FONT_CSS = '*{font-family:Verdana,"DejaVu Sans",sans-serif !important}';
 
-/** Both navbar variants: the home navbar and the minimal one of the not-found page. */
-const WIDE_FONT_ROUTES = ["/", "/does-not-exist"] as const;
+/**
+ * Both navbar variants (the home navbar and the minimal one of the not-found page, AC-004-11
+ * (g)) and both case study pages, whose whole content must fit too (AC-006-08).
+ */
+const WIDE_FONT_ROUTES = [
+  { ac: "AC-004-11 (g)", path: "/" },
+  { ac: "AC-004-11 (g)", path: "/does-not-exist" },
+  { ac: "AC-006-08", path: "/case-studies/flyworkflow" },
+  { ac: "AC-006-08", path: "/case-studies/slicing-edge" }
+] as const;
 
-test.describe("AC-004-11 (g) no horizontal scroll at 360x640 with a wide font", () => {
+test.describe("AC-004-11 (g) / AC-006-08 no horizontal scroll at 360x640 with a wide font", () => {
   test.use({ viewport: VIEWPORTS[0] });
 
   for (const route of WIDE_FONT_ROUTES) {
-    test(`AC-004-11 (g) ${route}: the navbar fits with a wide fallback font`, async ({ page }) => {
-      await page.goto(route);
+    test(`${route.ac} ${route.path}: the page fits with a wide fallback font`, async ({ page }) => {
+      await page.goto(route.path);
       await waitForHydration(page, ["h1"]);
       await page.addStyleTag({ content: WIDE_FONT_CSS });
       await expect(page.locator("header button").first()).toHaveCSS("font-family", /Verdana/);
